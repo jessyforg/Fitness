@@ -8,3 +8,4 @@ export * from './Chip';
 export * from './NumberField';
 export * from './ConfirmDialog';
 export * from './tabBar';
+export * from './TextField';

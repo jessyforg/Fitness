@@ -1,0 +1,71 @@
+import { StyleSheet, TextInput, View } from 'react-native';
+
+import { Text } from './Text';
+import { colors, radii, spacing, touchTarget, typography } from './tokens';
+
+export type TextFieldProps = {
+  label: string;
+  value: string;
+  onChangeText: (text: string) => void;
+  /** Shown under the field and announced with it. */
+  error?: string;
+  placeholder?: string;
+  multiline?: boolean;
+  maxLength?: number;
+  /** Hide the visible label (e.g. a search box); screen readers still get it. */
+  labelHidden?: boolean;
+};
+
+export function TextField({
+  label,
+  value,
+  onChangeText,
+  error,
+  placeholder,
+  multiline = false,
+  maxLength,
+  labelHidden = false,
+}: TextFieldProps) {
+  return (
+    <View style={styles.container}>
+      {labelHidden ? null : (
+        <Text variant="label" color="textSecondary">
+          {label}
+        </Text>
+      )}
+      <TextInput
+        accessibilityLabel={label}
+        accessibilityHint={error}
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={colors.textMuted}
+        multiline={multiline}
+        maxLength={maxLength}
+        style={[styles.input, multiline && styles.multiline, error ? styles.inputError : null]}
+      />
+      {error ? (
+        <Text variant="label" color="danger">
+          {error}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { gap: spacing.xs },
+  input: {
+    ...typography.body,
+    minHeight: touchTarget,
+    color: colors.textPrimary,
+    backgroundColor: colors.surfaceRaised,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  multiline: { minHeight: 96, textAlignVertical: 'top' },
+  inputError: { borderColor: colors.danger },
+});

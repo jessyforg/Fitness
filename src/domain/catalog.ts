@@ -67,7 +67,8 @@ export const EQUIPMENT_LABELS: Record<Equipment, string> = {
   machine: 'Machine',
   cable: 'Cable',
   band: 'Band',
-  bodyweight: 'Bodyweight',
+  // Exercises that need a bar, rings or dip station but no added load.
+  bodyweight: 'Bars and rings',
   other: 'Other',
 };
 
