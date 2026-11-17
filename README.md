@@ -10,15 +10,15 @@ React Native, Expo, TypeScript (strict), Expo Router, Expo SQLite, Zustand, Luci
 
 ## Documentation
 
-| Document | Contents |
-|---|---|
-| [Project overview](docs/PROJECT_OVERVIEW.md) | Vision, audience, principles |
+| Document                                             | Contents                                           |
+| ---------------------------------------------------- | -------------------------------------------------- |
+| [Project overview](docs/PROJECT_OVERVIEW.md)         | Vision, audience, principles                       |
 | [Product requirements](docs/PRODUCT_REQUIREMENTS.md) | What each module must do, and what is out of scope |
-| [Architecture](docs/ARCHITECTURE.md) | Code structure, layering, key technical decisions |
-| [Database schema](docs/DATABASE_SCHEMA.md) | Tables, conventions, integrity rules |
-| [Development roadmap](docs/DEVELOPMENT_ROADMAP.md) | Phases and acceptance criteria |
-| [Feature status](docs/FEATURE_STATUS.md) | Planned / in progress / implemented / tested |
-| [Testing strategy](docs/TESTING_STRATEGY.md) | What is tested and how |
+| [Architecture](docs/ARCHITECTURE.md)                 | Code structure, layering, key technical decisions  |
+| [Database schema](docs/DATABASE_SCHEMA.md)           | Tables, conventions, integrity rules               |
+| [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)   | Phases and acceptance criteria                     |
+| [Feature status](docs/FEATURE_STATUS.md)             | Planned / in progress / implemented / tested       |
+| [Testing strategy](docs/TESTING_STRATEGY.md)         | What is tested and how                             |
 
 ## Getting started
 
