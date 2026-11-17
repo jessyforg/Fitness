@@ -1,6 +1,6 @@
 # Architecture
 
-Status: design agreed on 2026-11-17. Nothing here is implemented yet.
+Status: design agreed on 2026-11-17. Implemented so far (Phase 2): project setup, design system, navigation shell. Everything else is design only.
 
 ## Approaches considered
 
@@ -26,7 +26,9 @@ Added, with reasons:
 | `jest-expo`, `@testing-library/react-native`               | Tests                                              |
 | ESLint (Expo config), Prettier                             | Linting and formatting                             |
 
-The Expo SDK version is the latest stable release at scaffold time and is recorded here in Phase 2. The app stays Expo Go compatible throughout the MVP: no custom native code.
+**Installed in Phase 2:** Expo SDK 58 (React Native 0.88, React 19.3, TypeScript 6), Expo Router 58, Lucide, `react-native-svg`, Zustand, Jest 30 with `jest-expo`, React Native Testing Library 14 (+ `test-renderer` 1.3), ESLint 9 with `eslint-config-expo`, Prettier, `@types/node`. The other packages listed above arrive with the phase that needs them. The app stays Expo Go compatible throughout the MVP: no custom native code.
+
+**Typography:** the platform system font (Roboto on Android). No custom font package for now; this can be revisited during release polish.
 
 ## Layers
 

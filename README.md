@@ -2,7 +2,7 @@
 
 A personal fitness tracking app for Android and iOS: plan activities, log workouts, and analyse progress across strength, bodyweight, cardio, HIIT, mobility and sports. Local-first and fully usable offline.
 
-**Status:** Phase 1 (architecture) complete. No application code exists yet. See [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md).
+**Status:** Phase 2 (app shell, design system, navigation) complete, awaiting review. No fitness features yet. See [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md).
 
 ## Stack
 
@@ -22,4 +22,18 @@ React Native, Expo, TypeScript (strict), Expo Router, Expo SQLite, Zustand, Luci
 
 ## Getting started
 
-Setup instructions will be added in Phase 2, when the project is scaffolded.
+Requirements: Node.js 22.13+ or 24+, and the **Expo Go** app (SDK 58) on your Android phone. The phone and computer must be on the same network.
+
+```bash
+npm install
+npx expo start
+```
+
+Scan the QR code with Expo Go. In development builds, Profile → **Component gallery** shows every shared UI component.
+
+| Command             | What it does                                  |
+| ------------------- | --------------------------------------------- |
+| `npm run typecheck` | TypeScript check (strict)                     |
+| `npm run lint`      | ESLint (Expo config + Prettier compatibility) |
+| `npm test`          | Jest test suite                               |
+| `npm run format`    | Format all files with Prettier                |

@@ -1,6 +1,6 @@
 # Testing strategy
 
-Status: plan. No tests exist yet; the tooling is set up in Phase 2.
+Status: tooling in place since Phase 2 (Jest 30 + jest-expo, React Native Testing Library 14). Current suite: design tokens and contrast, number parsing, shared components, tab navigation.
 
 ## Principles
 
@@ -37,6 +37,18 @@ The Node SQLite engine (built-in `node:sqlite` or `better-sqlite3`) is chosen in
 | Analytics          | Results match hand-calculated values on fixture data; empty data yields empty results, not zeros presented as facts |
 | Backup             | Export then restore reproduces identical rows; invalid files are rejected with no data change                       |
 | Timezones          | `local_date` grouping is stable when the device timezone changes                                                    |
+
+## Device checklists
+
+### Phase 2 (pending, for the owner)
+
+Run `npx expo start`, open in Expo Go on Android, and check:
+
+1. The app opens on a dark background with a light status bar.
+2. All five tabs switch. From Profile → Component gallery, Android Back returns to Profile.
+3. Gallery number field: typing `62,5` shows value 62.5; − and + stop at 0 and 500; the keyboard does not cover the field.
+4. Gallery confirm dialog: Back and tapping outside the dialog both cancel ("Last pressed: cancelled discard").
+5. Android Settings → largest font size: tab labels and buttons stay readable and nothing is clipped.
 
 ## Known limits
 

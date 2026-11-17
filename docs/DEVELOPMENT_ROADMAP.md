@@ -4,8 +4,8 @@ Each phase ends with a report to the owner and waits for approval before the nex
 
 | Phase                                        | Status                    |
 | -------------------------------------------- | ------------------------- |
-| 1 Architecture                               | Complete, awaiting review |
-| 2 Setup, design system, navigation           | Not started               |
+| 1 Architecture                               | Complete                  |
+| 2 Setup, design system, navigation           | Complete, awaiting review |
 | 3 Database and catalogue                     | Not started               |
 | 4a Strength, bodyweight and cardio tracking  | Not started               |
 | 4b HIIT, mobility, sports and other tracking | Not started               |
