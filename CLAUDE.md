@@ -37,4 +37,18 @@ Read these before changing anything substantial:
 
 ## Commands
 
-To be filled in during Phase 2 (`typecheck`, `lint`, `test`, `start`).
+- `npm run typecheck`, `npm run lint`, `npm test` — all three must pass before reporting work done.
+- `npm run format` — Prettier. `npx expo start` — dev server for Expo Go.
+- `npx expo export --platform android --output-dir <scratch dir>` — confirms the Android bundle builds without a device.
+- `npx expo-doctor` — dependency and config health.
+
+## Expo and tooling notes
+
+- Expo SDK 58 (React Native 0.88, React 19.3, TypeScript 6). Expo changes between SDKs: check the versioned docs at `https://docs.expo.dev/versions/v58.0.0/` rather than relying on memory.
+- Add packages with `npx expo install <pkg>` (dev: `npx expo install -- --save-dev <pkg>`) so versions match the SDK. Only modules bundled in Expo Go may be used.
+- Routes live in root `app/`. Never create `src/app/`: Expo Router would switch to it.
+- `.npmrc` sets `legacy-peer-deps=true` because of an optional `react-dom` peer conflict. Use `npx expo-doctor` to catch real dependency problems.
+- React Native Testing Library 14 is async: `await render(...)`, `await fireEvent.press(...)`. Its guide is at `node_modules/@testing-library/react-native/docs/guides/llm-guidelines.md`.
+- Router tests: `renderRouter(path.resolve(__dirname, '<to>/app'))`, never `'./app'`. On Windows a drive-letter case mismatch loads a second copy of React.
+- Jest maps `lucide-react-native` to its CommonJS build (see `jest.config.js`).
+- The React Compiler lint rules are on: no `setState` inside effects.

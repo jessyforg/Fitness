@@ -1,15 +1,15 @@
 # Architecture
 
-Status: design agreed on 2026-11-17. Nothing here is implemented yet.
+Status: design agreed on 2026-11-17. Implemented so far (Phase 2): project setup, design system, navigation shell. Everything else is design only.
 
 ## Approaches considered
 
-| Decision | Options | Chosen | Why |
-|---|---|---|---|
-| Database access | Hand-written SQL in typed repositories; Drizzle ORM | Hand-written SQL | Fewer dependencies, full control over queries, and the same SQL can run in tests on a Node SQLite engine |
-| Charts | `react-native-gifted-charts`; Victory Native (Skia) | `react-native-gifted-charts` | Works in Expo Go with light dependencies. Wrapped in our own components so it can be replaced |
-| Activity model | One table per activity; one generic JSON blob; shared session plus typed detail tables | Shared session plus typed detail tables | Common queries stay simple, each activity keeps validated columns, and new categories add little |
-| Tracking phase | One large phase; split in two | Split (4a, 4b) | Gets the two most-used trackers solid before widening |
+| Decision        | Options                                                                                | Chosen                                  | Why                                                                                                      |
+| --------------- | -------------------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Database access | Hand-written SQL in typed repositories; Drizzle ORM                                    | Hand-written SQL                        | Fewer dependencies, full control over queries, and the same SQL can run in tests on a Node SQLite engine |
+| Charts          | `react-native-gifted-charts`; Victory Native (Skia)                                    | `react-native-gifted-charts`            | Works in Expo Go with light dependencies. Wrapped in our own components so it can be replaced            |
+| Activity model  | One table per activity; one generic JSON blob; shared session plus typed detail tables | Shared session plus typed detail tables | Common queries stay simple, each activity keeps validated columns, and new categories add little         |
+| Tracking phase  | One large phase; split in two                                                          | Split (4a, 4b)                          | Gets the two most-used trackers solid before widening                                                    |
 
 ## Dependencies
 
@@ -17,16 +17,18 @@ Specified by the owner: React Native, Expo, TypeScript, Expo Router, Expo SQLite
 
 Added, with reasons:
 
-| Package | Reason |
-|---|---|
-| `react-native-gifted-charts`, `react-native-svg` | Analytics charts |
-| `zod` | Validating backup files on restore, and form input |
-| `expo-file-system`, `expo-sharing`, `expo-document-picker` | Export, backup, restore |
-| `expo-crypto` | UUID generation |
-| `jest-expo`, `@testing-library/react-native` | Tests |
-| ESLint (Expo config), Prettier | Linting and formatting |
+| Package                                                    | Reason                                             |
+| ---------------------------------------------------------- | -------------------------------------------------- |
+| `react-native-gifted-charts`, `react-native-svg`           | Analytics charts                                   |
+| `zod`                                                      | Validating backup files on restore, and form input |
+| `expo-file-system`, `expo-sharing`, `expo-document-picker` | Export, backup, restore                            |
+| `expo-crypto`                                              | UUID generation                                    |
+| `jest-expo`, `@testing-library/react-native`               | Tests                                              |
+| ESLint (Expo config), Prettier                             | Linting and formatting                             |
 
-The Expo SDK version is the latest stable release at scaffold time and is recorded here in Phase 2. The app stays Expo Go compatible throughout the MVP: no custom native code.
+**Installed in Phase 2:** Expo SDK 58 (React Native 0.88, React 19.3, TypeScript 6), Expo Router 58, Lucide, `react-native-svg`, Zustand, Jest 30 with `jest-expo`, React Native Testing Library 14 (+ `test-renderer` 1.3), ESLint 9 with `eslint-config-expo`, Prettier, `@types/node`. The other packages listed above arrive with the phase that needs them. The app stays Expo Go compatible throughout the MVP: no custom native code.
+
+**Typography:** the platform system font (Roboto on Android). No custom font package for now; this can be revisited during release polish.
 
 ## Layers
 
@@ -78,13 +80,13 @@ src/
 
 Every recorded activity is a **session**. A session has an **activity type** (Running, Weight Training, Yoga…), which belongs to a **category**. Each category declares a **tracking mode**:
 
-| Tracking mode | Used by | Data beyond the shared session |
-|---|---|---|
-| `strength` | Strength, bodyweight and calisthenics | Session exercises and sets |
-| `cardio` | Running, walking, cycling, other cardio | Cardio details |
-| `interval` | HIIT, circuits | Interval details, plus exercises and sets per round |
-| `mobility` | Yoga, mobility, flexibility | Exercises or poses with hold times |
-| `general` | Sports and other | Optional cardio details and custom metrics |
+| Tracking mode | Used by                                 | Data beyond the shared session                      |
+| ------------- | --------------------------------------- | --------------------------------------------------- |
+| `strength`    | Strength, bodyweight and calisthenics   | Session exercises and sets                          |
+| `cardio`      | Running, walking, cycling, other cardio | Cardio details                                      |
+| `interval`    | HIIT, circuits                          | Interval details, plus exercises and sets per round |
+| `mobility`    | Yoga, mobility, flexibility             | Exercises or poses with hold times                  |
+| `general`     | Sports and other                        | Optional cardio details and custom metrics          |
 
 A tracker registry maps each tracking mode to its tracking screen and its summary view. Adding a category that fits an existing mode is a data change only. Adding a new mode means one detail table (if needed), one tracker and one registry entry; no other tracker changes.
 
@@ -128,11 +130,11 @@ Not built. The design keeps it possible: UUID primary keys, `updated_at` on muta
 
 ## Risks
 
-| Risk | Mitigation |
-|---|---|
-| Large MVP scope | Phased delivery with approval gates; tracking split into 4a and 4b |
-| `expo-sqlite` cannot run under Jest | Repositories use a thin driver interface; tests run the same SQL on a Node SQLite engine; manual on-device check each phase |
-| iOS unverified | Avoid platform-specific code; verify during public-release preparation |
-| Notification limits in Expo Go on Android | Rest timers work without notifications; notifications are an enhancement |
-| Chart library limits or abandonment | All charts go through our wrapper components |
-| Steps and heart rate have no sensor source | Manual entry only in the MVP |
+| Risk                                       | Mitigation                                                                                                                  |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Large MVP scope                            | Phased delivery with approval gates; tracking split into 4a and 4b                                                          |
+| `expo-sqlite` cannot run under Jest        | Repositories use a thin driver interface; tests run the same SQL on a Node SQLite engine; manual on-device check each phase |
+| iOS unverified                             | Avoid platform-specific code; verify during public-release preparation                                                      |
+| Notification limits in Expo Go on Android  | Rest timers work without notifications; notifications are an enhancement                                                    |
+| Chart library limits or abandonment        | All charts go through our wrapper components                                                                                |
+| Steps and heart rate have no sensor source | Manual entry only in the MVP                                                                                                |

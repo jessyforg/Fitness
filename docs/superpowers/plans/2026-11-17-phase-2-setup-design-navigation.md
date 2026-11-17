@@ -68,11 +68,13 @@ __tests__ mirror: tests live next to code as *.test.ts(x)
 ### Task 1: Scaffold, tooling and scripts
 
 **Files:**
+
 - Create: everything the `blank-typescript` template produces, then `app/` routes stub, `eslint.config.js`, `.prettierrc`, `jest.config.js`, `jest.setup.ts`, `src/lib/sanity.test.ts`
 - Modify: `package.json` (scripts, `main`), `app.json`, `tsconfig.json`, `.gitignore`
 - Preserve untouched: `README.md`, `CLAUDE.md`, `docs/`
 
 **Interfaces:**
+
 - Produces: npm scripts `start`, `android`, `typecheck` (`tsc --noEmit`), `lint` (`expo lint`), `format` (`prettier --write .`), `test` (`jest`); alias `@/`.
 
 - [ ] **Step 1: Scaffold in the scratchpad** (the repo is non-empty, so `create-expo-app` cannot target it directly)
@@ -117,34 +119,36 @@ Run: `npx expo start` and open in Expo Go on the Android phone. Expected: "FitTr
 ### Task 2: Design tokens and contrast check
 
 **Files:**
+
 - Create: `src/design/tokens.ts`, `src/lib/contrast.ts`, `src/lib/contrast.test.ts`, `src/design/tokens.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `contrastRatio(fg: string, bg: string): number` — WCAG 2.x relative-luminance ratio for `#RRGGBB`; throws on other formats.
   - `export const colors`, `spacing`, `radii`, `typography`, `touchTarget` (all `as const`), and `export type TextVariant = keyof typeof typography`, `ColorToken = keyof typeof colors`.
 
 Token values (decided here):
 
-| Token | Value |
-|---|---|
-| colors.bg | `#0B0D10` |
-| colors.surface | `#14171C` |
-| colors.surfaceRaised | `#1B1F26` |
-| colors.border | `#262B33` |
-| colors.textPrimary | `#F2F4F7` |
-| colors.textSecondary | `#A3ABB8` |
-| colors.textMuted | `#7D8593` |
-| colors.accent | `#B8F34A` |
-| colors.onAccent | `#0B0D10` |
-| colors.danger | `#F87171` |
-| colors.warning | `#FBBF24` |
-| colors.success | `#4ADE80` |
-| colors.info | `#60A5FA` |
-| spacing | `xs 4, sm 8, md 12, lg 16, xl 24, xxl 32` |
-| radii | `sm 8, md 12, lg 16, pill 999` |
+| Token                               | Value                                                                                                                                                            |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| colors.bg                           | `#0B0D10`                                                                                                                                                        |
+| colors.surface                      | `#14171C`                                                                                                                                                        |
+| colors.surfaceRaised                | `#1B1F26`                                                                                                                                                        |
+| colors.border                       | `#262B33`                                                                                                                                                        |
+| colors.textPrimary                  | `#F2F4F7`                                                                                                                                                        |
+| colors.textSecondary                | `#A3ABB8`                                                                                                                                                        |
+| colors.textMuted                    | `#7D8593`                                                                                                                                                        |
+| colors.accent                       | `#B8F34A`                                                                                                                                                        |
+| colors.onAccent                     | `#0B0D10`                                                                                                                                                        |
+| colors.danger                       | `#F87171`                                                                                                                                                        |
+| colors.warning                      | `#FBBF24`                                                                                                                                                        |
+| colors.success                      | `#4ADE80`                                                                                                                                                        |
+| colors.info                         | `#60A5FA`                                                                                                                                                        |
+| spacing                             | `xs 4, sm 8, md 12, lg 16, xl 24, xxl 32`                                                                                                                        |
+| radii                               | `sm 8, md 12, lg 16, pill 999`                                                                                                                                   |
 | typography (size/lineHeight/weight) | `display 32/40/700, title 22/28/600, heading 17/24/600, body 15/22/400, label 13/18/500, caption 12/16/400, numeric 28/34/600 with fontVariant ['tabular-nums']` |
-| touchTarget | `48` |
+| touchTarget                         | `48`                                                                                                                                                             |
 
 - [ ] **Step 1: Failing tests**
 
@@ -175,9 +179,11 @@ expect(touchTarget).toBeGreaterThanOrEqual(48);
 ### Task 3: Primitives and state components
 
 **Files:**
+
 - Create: `src/design/{Text,Button,Card,Screen,ListRow,Chip,NumberField,ConfirmDialog,index}.tsx|ts`, `src/components/{EmptyState,LoadingState,ErrorState,index}.tsx|ts`, `src/lib/parseDecimal.ts`, tests: `src/lib/parseDecimal.test.ts`, `src/design/NumberField.test.tsx`, `src/design/Button.test.tsx`, `src/design/ConfirmDialog.test.tsx`, `src/components/EmptyState.test.tsx`
 
 **Interfaces:**
+
 - Consumes: tokens from Task 2.
 - Produces:
   - `parseDecimal(text: string): number | null` — trims; accepts one `.` or `,` as decimal separator; optional leading `-`; returns `null` for empty or invalid.
@@ -199,7 +205,8 @@ expect(parseDecimal('62.5')).toBe(62.5);
 expect(parseDecimal('62,5')).toBe(62.5);
 expect(parseDecimal(' 10 ')).toBe(10);
 expect(parseDecimal('-2')).toBe(-2);
-for (const bad of ['', ' ', '.', ',', 'abc', '1.2.3', '1,2,3', '1e5', '--1']) expect(parseDecimal(bad)).toBeNull();
+for (const bad of ['', ' ', '.', ',', 'abc', '1.2.3', '1,2,3', '1e5', '--1'])
+  expect(parseDecimal(bad)).toBeNull();
 ```
 
 ```tsx
@@ -224,10 +231,12 @@ for (const bad of ['', ' ', '.', ',', 'abc', '1.2.3', '1,2,3', '1e5', '--1']) ex
 ### Task 4: Five-tab navigation, empty-state screens, dev gallery
 
 **Files:**
+
 - Modify: `app/_layout.tsx`, `app/(tabs)/_layout.tsx`, `app/(tabs)/index.tsx`
 - Create: `app/(tabs)/{plans,track,insights,profile}.tsx`, `app/dev/gallery.tsx`, `src/features/{home,plans,track,insights,profile,dev}/*Screen.tsx`, `src/features/navigation.test.tsx`, `src/{domain,db,state}/.gitkeep`
 
 **Interfaces:**
+
 - Consumes: Task 3 primitives.
 - Produces: routes `/`, `/plans`, `/track`, `/insights`, `/profile`, `/dev/gallery`. Each route file is one line: `export { default } from '@/features/<x>/<X>Screen';`.
 
@@ -235,13 +244,13 @@ Tabs (order, label, Lucide icon): Home `House`, Plans `CalendarDays`, Track `Cir
 
 Empty-state copy (exact):
 
-| Screen | Title | Message |
-|---|---|---|
-| Home | Welcome to FitTrack | Your activity summary will appear here after you log your first session. |
-| Plans | No plans yet | Built-in programs and your own routines will live here. |
-| Track | Ready when you are | Activity tracking arrives in an upcoming update. |
-| Insights | Nothing to analyse yet | Charts and history appear once you have logged activities. |
-| Profile | Your profile | Goals, units and data settings will be configured here. |
+| Screen   | Title                  | Message                                                                  |
+| -------- | ---------------------- | ------------------------------------------------------------------------ |
+| Home     | Welcome to FitTrack    | Your activity summary will appear here after you log your first session. |
+| Plans    | No plans yet           | Built-in programs and your own routines will live here.                  |
+| Track    | Ready when you are     | Activity tracking arrives in an upcoming update.                         |
+| Insights | Nothing to analyse yet | Charts and history appear once you have logged activities.               |
+| Profile  | Your profile           | Goals, units and data settings will be configured here.                  |
 
 Profile also shows, only when `__DEV__`, a `ListRow` "Component gallery" → `router.push('/dev/gallery')`. Gallery renders every primitive and state component in each variant (including a working NumberField with min 0, max 500, step 2.5, decimals 1, unit "kg", and a ConfirmDialog opened by a danger Button).
 
@@ -264,6 +273,7 @@ Profile also shows, only when `__DEV__`, a `ListRow` "Component gallery" → `ro
 ### Task 5: Device check and documentation
 
 **Files:**
+
 - Modify: `README.md` (Getting started), `CLAUDE.md` (Commands), `docs/ARCHITECTURE.md` (Expo SDK 58 recorded; system-font decision), `docs/FEATURE_STATUS.md`, `docs/DEVELOPMENT_ROADMAP.md` (Phase 2 status)
 
 - [ ] **Step 1: Manual device checklist** on the Android phone in Expo Go, record pass/fail for each:

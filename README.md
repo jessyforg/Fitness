@@ -2,7 +2,7 @@
 
 A personal fitness tracking app for Android and iOS: plan activities, log workouts, and analyse progress across strength, bodyweight, cardio, HIIT, mobility and sports. Local-first and fully usable offline.
 
-**Status:** Phase 1 (architecture) complete. No application code exists yet. See [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md).
+**Status:** Phase 2 (app shell, design system, navigation) complete, awaiting review. No fitness features yet. See [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md).
 
 ## Stack
 
@@ -10,16 +10,30 @@ React Native, Expo, TypeScript (strict), Expo Router, Expo SQLite, Zustand, Luci
 
 ## Documentation
 
-| Document | Contents |
-|---|---|
-| [Project overview](docs/PROJECT_OVERVIEW.md) | Vision, audience, principles |
+| Document                                             | Contents                                           |
+| ---------------------------------------------------- | -------------------------------------------------- |
+| [Project overview](docs/PROJECT_OVERVIEW.md)         | Vision, audience, principles                       |
 | [Product requirements](docs/PRODUCT_REQUIREMENTS.md) | What each module must do, and what is out of scope |
-| [Architecture](docs/ARCHITECTURE.md) | Code structure, layering, key technical decisions |
-| [Database schema](docs/DATABASE_SCHEMA.md) | Tables, conventions, integrity rules |
-| [Development roadmap](docs/DEVELOPMENT_ROADMAP.md) | Phases and acceptance criteria |
-| [Feature status](docs/FEATURE_STATUS.md) | Planned / in progress / implemented / tested |
-| [Testing strategy](docs/TESTING_STRATEGY.md) | What is tested and how |
+| [Architecture](docs/ARCHITECTURE.md)                 | Code structure, layering, key technical decisions  |
+| [Database schema](docs/DATABASE_SCHEMA.md)           | Tables, conventions, integrity rules               |
+| [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)   | Phases and acceptance criteria                     |
+| [Feature status](docs/FEATURE_STATUS.md)             | Planned / in progress / implemented / tested       |
+| [Testing strategy](docs/TESTING_STRATEGY.md)         | What is tested and how                             |
 
 ## Getting started
 
-Setup instructions will be added in Phase 2, when the project is scaffolded.
+Requirements: Node.js 22.13+ or 24+, and the **Expo Go** app (SDK 58) on your Android phone. The phone and computer must be on the same network.
+
+```bash
+npm install
+npx expo start
+```
+
+Scan the QR code with Expo Go. In development builds, Profile → **Component gallery** shows every shared UI component.
+
+| Command             | What it does                                  |
+| ------------------- | --------------------------------------------- |
+| `npm run typecheck` | TypeScript check (strict)                     |
+| `npm run lint`      | ESLint (Expo config + Prettier compatibility) |
+| `npm test`          | Jest test suite                               |
+| `npm run format`    | Format all files with Prettier                |

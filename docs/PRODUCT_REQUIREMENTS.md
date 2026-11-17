@@ -6,13 +6,13 @@ This is the working statement of what the MVP must do. Implementation status is 
 
 Five bottom tabs:
 
-| Tab | Purpose |
-|---|---|
-| Home | Dashboard and fitness overview |
-| Plans | Built-in programs and custom routines |
-| Track | Activity selection and tracking |
-| Insights | Analytics, history and progress |
-| Profile | Goals, preferences and data management |
+| Tab      | Purpose                                |
+| -------- | -------------------------------------- |
+| Home     | Dashboard and fitness overview         |
+| Plans    | Built-in programs and custom routines  |
+| Track    | Activity selection and tracking        |
+| Insights | Analytics, history and progress        |
+| Profile  | Goals, preferences and data management |
 
 An active session stays reachable from every screen through a persistent bar above the tab bar.
 
@@ -27,15 +27,15 @@ An active session stays reachable from every screen through a persistent bar abo
 
 Each category gets a tracking screen suited to it, on shared session infrastructure.
 
-| Category | What is recorded |
-|---|---|
-| Strength training | Exercises, sets, reps, weight (kg or lb), rest, volume, records, per-exercise history |
-| Bodyweight and calisthenics | Exercises, sets, reps, hold duration, added weight, assisted variations, history |
-| Running and walking | Distance, duration, pace, speed, steps (manual), notes |
-| Cycling and cardio | Duration, distance, speed, pace where relevant, resistance or intensity, manual heart rate, indoor or outdoor |
-| HIIT and circuits | Exercises, rounds, work and rest intervals, duration, exercise completion |
-| Yoga, mobility, flexibility | Activity type, duration, poses or exercises, intensity, notes |
-| Sports and other | Activity type (swimming, hiking, dance, custom), duration, optional distance, intensity, notes, custom metrics |
+| Category                    | What is recorded                                                                                               |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Strength training           | Exercises, sets, reps, weight (kg or lb), rest, volume, records, per-exercise history                          |
+| Bodyweight and calisthenics | Exercises, sets, reps, hold duration, added weight, assisted variations, history                               |
+| Running and walking         | Distance, duration, pace, speed, steps (manual), notes                                                         |
+| Cycling and cardio          | Duration, distance, speed, pace where relevant, resistance or intensity, manual heart rate, indoor or outdoor  |
+| HIIT and circuits           | Exercises, rounds, work and rest intervals, duration, exercise completion                                      |
+| Yoga, mobility, flexibility | Activity type, duration, poses or exercises, intensity, notes                                                  |
+| Sports and other            | Activity type (swimming, hiking, dance, custom), duration, optional distance, intensity, notes, custom metrics |
 
 Distance and duration can be entered by hand. GPS is out of scope.
 
@@ -59,13 +59,13 @@ Distance and duration can be entered by hand. GPS is out of scope.
 
 ## Module E — Progress and analytics
 
-| Area | Content |
-|---|---|
-| Activity | Totals, frequency, duration, weekly distribution, monthly trend, category split |
-| Strength | Weight progression, volume, records, exercise history, period comparisons |
-| Cardio | Distance, pace, speed, duration, frequency over time |
-| Consistency | Streaks, weekly and monthly goals, training calendar, completion rate |
-| Body | Weight history, measurements, historical comparison |
+| Area        | Content                                                                         |
+| ----------- | ------------------------------------------------------------------------------- |
+| Activity    | Totals, frequency, duration, weekly distribution, monthly trend, category split |
+| Strength    | Weight progression, volume, records, exercise history, period comparisons       |
+| Cardio      | Distance, pace, speed, duration, frequency over time                            |
+| Consistency | Streaks, weekly and monthly goals, training calendar, completion rate           |
+| Body        | Weight history, measurements, historical comparison                             |
 
 - Weekly, monthly and historical views; per-exercise charts; category and date-range filters.
 - Missing data is shown as missing, never filled in.
@@ -114,11 +114,11 @@ Nothing is added to the MVP without the owner's approval.
 
 These were not specified by the owner and are open to change.
 
-| Term | Proposed definition |
-|---|---|
-| Day streak | Consecutive calendar days with at least one completed session |
-| Week streak | Consecutive weeks in which the weekly session target was met |
-| Training volume | Sum of reps × weight over completed, non-warm-up sets |
-| Estimated one-rep max | Epley formula, shown only for sets of 1–10 reps and always labelled as an estimate |
-| Completion rate | Scheduled activities completed ÷ scheduled activities, for past dates only |
-| Active duration | The session's recorded duration; for timed sessions, end minus start, editable afterwards |
+| Term                  | Proposed definition                                                                       |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| Day streak            | Consecutive calendar days with at least one completed session                             |
+| Week streak           | Consecutive weeks in which the weekly session target was met                              |
+| Training volume       | Sum of reps × weight over completed, non-warm-up sets                                     |
+| Estimated one-rep max | Epley formula, shown only for sets of 1–10 reps and always labelled as an estimate        |
+| Completion rate       | Scheduled activities completed ÷ scheduled activities, for past dates only                |
+| Active duration       | The session's recorded duration; for timed sessions, end minus start, editable afterwards |

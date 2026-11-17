@@ -2,18 +2,18 @@
 
 Each phase ends with a report to the owner and waits for approval before the next begins. Every phase also updates the docs and runs typecheck, lint and tests.
 
-| Phase | Status |
-|---|---|
-| 1 Architecture | Complete, awaiting review |
-| 2 Setup, design system, navigation | Not started |
-| 3 Database and catalogue | Not started |
-| 4a Strength, bodyweight and cardio tracking | Not started |
-| 4b HIIT, mobility, sports and other tracking | Not started |
-| 5 Programs and routines | Not started |
-| 6 History, analytics, records, goals | Not started |
-| 7 Profile, settings, export, backup | Not started |
-| 8 Testing, optimisation, bug fixing | Not started |
-| 9 Personal deployment, release preparation | Not started |
+| Phase                                        | Status                    |
+| -------------------------------------------- | ------------------------- |
+| 1 Architecture                               | Complete                  |
+| 2 Setup, design system, navigation           | Complete, awaiting review |
+| 3 Database and catalogue                     | Not started               |
+| 4a Strength, bodyweight and cardio tracking  | Not started               |
+| 4b HIIT, mobility, sports and other tracking | Not started               |
+| 5 Programs and routines                      | Not started               |
+| 6 History, analytics, records, goals         | Not started               |
+| 7 Profile, settings, export, backup          | Not started               |
+| 8 Testing, optimisation, bug fixing          | Not started               |
+| 9 Personal deployment, release preparation   | Not started               |
 
 ## Phase 1 — Architecture
 

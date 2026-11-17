@@ -1,0 +1,42 @@
+import { Pressable, StyleSheet } from 'react-native';
+
+import { Text } from './Text';
+import { colors, radii, spacing, touchTarget } from './tokens';
+
+export type ChipProps = {
+  label: string;
+  selected?: boolean;
+  onPress?: () => void;
+};
+
+export function Chip({ label, selected = false, onPress }: ChipProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      disabled={!onPress}
+      // The visible pill is compact; hitSlop keeps the touch area at the 48dp minimum.
+      hitSlop={(touchTarget - 36) / 2}
+      style={[styles.chip, selected && styles.selected]}
+    >
+      <Text variant="label" color={selected ? 'onAccent' : 'textPrimary'}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  chip: {
+    minHeight: 36,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceRaised,
+    justifyContent: 'center',
+    alignSelf: 'flex-start',
+  },
+  selected: { backgroundColor: colors.accent, borderColor: colors.accent },
+});
