@@ -46,7 +46,7 @@ Run `npx expo start`, open in Expo Go on Android, and check:
 
 1. The app opens on a dark background with a light status bar.
 2. All five tabs switch. From Profile → Component gallery, Android Back returns to Profile.
-3. Gallery number field: typing `62,5` shows value 62.5; − and + stop at 0 and 500; the keyboard does not cover the field.
+3. Gallery number field: typing `62,5` shows value 62.5; − and + stop at 0 and 500; typing `9999` then tapping elsewhere changes it to 500; the keyboard does not cover the field.
 4. Gallery confirm dialog: Back and tapping outside the dialog both cancel ("Last pressed: cancelled discard").
 5. Android Settings → largest font size: tab labels and buttons stay readable and nothing is clipped.
 

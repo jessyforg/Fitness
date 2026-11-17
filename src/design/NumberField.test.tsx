@@ -41,6 +41,40 @@ describe('NumberField', () => {
     expect(input()).toHaveDisplayValue('7');
   });
 
+  test.each([
+    { typed: '9999', expected: 500, shown: '500' },
+    { typed: '-2', expected: 0, shown: '0' },
+    { typed: '62,55', expected: 62.6, shown: '62.6' },
+  ])(
+    'on blur, typed $typed is clamped and rounded to $expected',
+    async ({ typed, expected, shown }) => {
+      const onChange = jest.fn();
+      await render(
+        <NumberField
+          label="Weight"
+          value={null}
+          min={0}
+          max={500}
+          decimals={1}
+          onChange={onChange}
+        />,
+      );
+      await fireEvent.changeText(input(), typed);
+      await fireEvent(input(), 'blur');
+      expect(onChange).toHaveBeenLastCalledWith(expected);
+      expect(input()).toHaveDisplayValue(shown);
+    },
+  );
+
+  test('on blur, invalid text is left for the user to correct', async () => {
+    const onChange = jest.fn();
+    await render(<NumberField label="Weight" value={null} onChange={onChange} />);
+    await fireEvent.changeText(input(), 'abc');
+    await fireEvent(input(), 'blur');
+    expect(onChange).toHaveBeenLastCalledWith(null);
+    expect(input()).toHaveDisplayValue('abc');
+  });
+
   test('increase is disabled at max and does not fire', async () => {
     const onChange = jest.fn();
     await render(<NumberField label="Weight" value={5} max={5} onChange={onChange} />);

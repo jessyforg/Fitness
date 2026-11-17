@@ -60,6 +60,16 @@ export function NumberField({
     onChange(parseDecimal(next));
   };
 
+  // Typing reports raw values so partial input works; leaving the field enforces
+  // the min/max/decimals contract. Invalid text stays visible for the user to fix.
+  const handleBlur = () => {
+    const parsed = parseDecimal(text);
+    if (parsed === null) return;
+    const settled = clamp(roundTo(parsed, decimals), min, max);
+    setText(format(settled));
+    if (settled !== parsed) onChange(settled);
+  };
+
   const stepBy = (direction: 1 | -1) => {
     const base = value ?? min ?? 0;
     const next = value === null && direction === -1 ? base : base + direction * step;
@@ -85,6 +95,7 @@ export function NumberField({
           accessibilityLabel={label}
           value={text}
           onChangeText={handleText}
+          onBlur={handleBlur}
           keyboardType="decimal-pad"
           inputMode="decimal"
           selectTextOnFocus

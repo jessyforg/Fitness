@@ -24,10 +24,18 @@ describe('tab navigation', () => {
 
   test.each(tabs)('the $tab tab shows "$title" and no invented numbers', async ({ tab, title }) => {
     await renderRouter(APP_DIR, { initialUrl: tab === 'Home' ? '/plans' : '/' });
-    // React Navigation exposes tab buttons as role "button", labelled "<Title>, tab, N of 5".
-    await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${tab}, tab`) }));
+    // Tab buttons are role "button" named by their visible label (as on Android).
+    await fireEvent.press(screen.getByRole('button', { name: tab }));
     expect(screen.getByText(title)).toBeOnTheScreen();
     expect(screen.queryByText(FAKE_STAT)).not.toBeOnTheScreen();
+  });
+
+  test('tab labels cap font scaling and shrink to fit instead of clipping', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/' });
+    const label = screen.getByText('Insights');
+    expect(label.props.maxFontSizeMultiplier).toBe(1.3);
+    expect(label.props.adjustsFontSizeToFit).toBe(true);
+    expect(label.props.numberOfLines).toBe(1);
   });
 
   test('the component gallery route renders', async () => {
