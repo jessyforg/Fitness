@@ -1,0 +1,90 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+
+import { NumberField } from './NumberField';
+
+const increase = () => screen.getByRole('button', { name: 'Increase Weight' });
+const decrease = () => screen.getByRole('button', { name: 'Decrease Weight' });
+const input = () => screen.getByLabelText('Weight');
+
+describe('NumberField', () => {
+  test('accepts a comma decimal separator', async () => {
+    const onChange = jest.fn();
+    await render(<NumberField label="Weight" value={null} onChange={onChange} decimals={1} />);
+    await fireEvent.changeText(input(), '62,5');
+    expect(onChange).toHaveBeenLastCalledWith(62.5);
+  });
+
+  test('reports null for invalid text and keeps what was typed', async () => {
+    const onChange = jest.fn();
+    await render(<NumberField label="Weight" value={null} onChange={onChange} />);
+    await fireEvent.changeText(input(), 'abc');
+    expect(onChange).toHaveBeenLastCalledWith(null);
+    expect(input()).toHaveDisplayValue('abc');
+  });
+
+  test('keeps a partial entry like "62," while the value is 62', async () => {
+    const onChange = jest.fn();
+    const { rerender } = await render(
+      <NumberField label="Weight" value={null} onChange={onChange} decimals={1} />,
+    );
+    await fireEvent.changeText(input(), '62,');
+    expect(onChange).toHaveBeenLastCalledWith(62);
+    await rerender(<NumberField label="Weight" value={62} onChange={onChange} decimals={1} />);
+    expect(input()).toHaveDisplayValue('62,');
+  });
+
+  test('shows a new value set from outside', async () => {
+    const { rerender } = await render(
+      <NumberField label="Weight" value={5} onChange={jest.fn()} />,
+    );
+    await rerender(<NumberField label="Weight" value={7} onChange={jest.fn()} />);
+    expect(input()).toHaveDisplayValue('7');
+  });
+
+  test('increase is disabled at max and does not fire', async () => {
+    const onChange = jest.fn();
+    await render(<NumberField label="Weight" value={5} max={5} onChange={onChange} />);
+    expect(increase()).toBeDisabled();
+    await fireEvent.press(increase());
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  test('decrease is disabled at min', async () => {
+    await render(<NumberField label="Weight" value={0} min={0} onChange={jest.fn()} />);
+    expect(decrease()).toBeDisabled();
+  });
+
+  test('stepping from empty starts at min (default 0)', async () => {
+    const onChange = jest.fn();
+    await render(
+      <NumberField label="Weight" value={null} step={2.5} decimals={1} onChange={onChange} />,
+    );
+    await fireEvent.press(increase());
+    expect(onChange).toHaveBeenLastCalledWith(2.5);
+  });
+
+  test('stepping clamps to max instead of overshooting', async () => {
+    const onChange = jest.fn();
+    await render(
+      <NumberField
+        label="Weight"
+        value={499}
+        max={500}
+        step={2.5}
+        decimals={1}
+        onChange={onChange}
+      />,
+    );
+    await fireEvent.press(increase());
+    expect(onChange).toHaveBeenLastCalledWith(500);
+  });
+
+  test('stepping rounds away floating point error', async () => {
+    const onChange = jest.fn();
+    await render(
+      <NumberField label="Weight" value={9.9} step={0.1} decimals={1} onChange={onChange} />,
+    );
+    await fireEvent.press(increase());
+    expect(onChange).toHaveBeenLastCalledWith(10);
+  });
+});
