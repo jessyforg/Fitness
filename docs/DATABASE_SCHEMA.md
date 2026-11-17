@@ -1,6 +1,17 @@
 # Database schema
 
-Status: initial design, 2026-11-17. Not yet implemented. Column lists may be refined in Phase 3; any change is recorded here.
+Status: implemented in Phase 3 as migrations `001_initial` (schema) and `002_seed_catalogue` (built-in catalogue), in `src/db/migrations/`. The SQL there is authoritative; this document explains it.
+
+## Changes made during implementation
+
+| Change                                                                                                                                                                                                      | Why                                                                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Seed ids are readable stable slugs (`builtin:exercise:barbell-bench-press`); user rows use UUID v4                                                                                                          | Easier to maintain than fixed UUIDs, and the prefix can never collide with a UUID |
+| `exercises.category_id` (NOT NULL, references `activity_categories`)                                                                                                                                        | The library browses exercises by category                                         |
+| `exercises.instructions` stores newline-separated steps                                                                                                                                                     | Simple numbered display without JSON                                              |
+| Muscles are validated against a fixed list in `src/domain/catalog.ts`, not a SQL CHECK                                                                                                                      | One list shared by validation, filters and labels                                 |
+| Extra CHECKs: `ended_at >= started_at`; personal records reference exactly one of exercise or activity type; scheduled activities need a routine or activity type; `user_profile.id = 1`; heart rate 20-250 | They encode rules already stated below                                            |
+| `local_date` columns have a shape CHECK only (`YYYY-MM-DD`); calendar validity is checked in `src/domain/dates.ts`                                                                                          | SQLite has no date validator                                                      |
 
 ## Conventions
 

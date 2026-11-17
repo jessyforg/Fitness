@@ -1,6 +1,6 @@
 # Architecture
 
-Status: design agreed on 2026-11-17. Implemented so far (Phase 2): project setup, design system, navigation shell. Everything else is design only.
+Status: design agreed on 2026-11-17. Implemented so far: project setup, design system and navigation (Phase 2); database, migrations, catalogue, session lifecycle and exercise library (Phase 3). Everything else is design only.
 
 ## Approaches considered
 
@@ -26,7 +26,7 @@ Added, with reasons:
 | `jest-expo`, `@testing-library/react-native`               | Tests                                              |
 | ESLint (Expo config), Prettier                             | Linting and formatting                             |
 
-**Installed in Phase 2:** Expo SDK 58 (React Native 0.88, React 19.3, TypeScript 6), Expo Router 58, Lucide, `react-native-svg`, Zustand, Jest 30 with `jest-expo`, React Native Testing Library 14 (+ `test-renderer` 1.3), ESLint 9 with `eslint-config-expo`, Prettier, `@types/node`. The other packages listed above arrive with the phase that needs them. The app stays Expo Go compatible throughout the MVP: no custom native code.
+**Installed in Phase 2:** Expo SDK 58 (React Native 0.88, React 19.3, TypeScript 6), Expo Router 58, Lucide, `react-native-svg`, Zustand, Jest 30 with `jest-expo`, React Native Testing Library 14 (+ `test-renderer` 1.3), ESLint 9 with `eslint-config-expo`, Prettier, `@types/node`. **Added in Phase 3:** `expo-sqlite`, `expo-crypto`, and `expo-asset` (required by `expo-sqlite`). The other packages listed above arrive with the phase that needs them. The app stays Expo Go compatible throughout the MVP: no custom native code.
 
 **Typography:** the platform system font (Roboto on Android). No custom font package for now; this can be revisited during release polish.
 
@@ -98,6 +98,16 @@ Session lifecycle, shared by all modes: start → incremental saves → finish (
 - Zustand holds: active session id, in-progress UI state (rest timer target time, expanded rows), and cached preferences such as units.
 - Screens read data through hooks that query repositories and re-query when a relevant write happens (a simple per-table change notifier in `db/`).
 - No server-state library; the database is local and queries are fast.
+
+## Database access (implemented in Phase 3)
+
+- `src/db/driver.ts` defines `Db`: `run`, `get`, `all`, `exec`, `transaction`. Repositories only ever see this.
+- `src/db/serialDb.ts` turns a raw SQLite binding into a `Db` over **one connection** with every operation queued in order. A transaction holds the queue until it commits or rolls back, so unrelated work can never land inside it. Inside a transaction, always use the `tx` handle: calling the outer `db` there would wait on itself forever.
+- `expoDriver.ts` (device) and `testing/nodeDriver.ts` (tests, `node:sqlite`) are thin adapters over `createSerialDb`, so tests run the app's real queueing, transaction and SQL code. `expo-sqlite`'s own exclusive transactions are deliberately not used: they open a second connection where foreign keys are not enforced.
+- `migrate.ts` applies numbered migrations; each migration and its `PRAGMA user_version` bump commit together.
+- `DatabaseProvider` opens and migrates the database at startup, with a loading state and an error state that offers a retry.
+- `changes.ts`: repositories call `notifyChange([...tables])` after a committed write; `useQuery(load, deps, tables)` re-runs when one of its tables changes.
+- User-created ids come from `src/lib/ids.ts` (`expo-crypto` UUID v4).
 
 ## Persistence and reliability
 

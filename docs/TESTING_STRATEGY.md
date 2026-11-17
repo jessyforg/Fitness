@@ -1,6 +1,6 @@
 # Testing strategy
 
-Status: tooling in place since Phase 2 (Jest 30 + jest-expo, React Native Testing Library 14). Current suite: design tokens and contrast, number parsing, shared components, tab navigation.
+Status: tooling in place since Phase 2 (Jest 30 + jest-expo, React Native Testing Library 14). Current suite: design tokens and contrast, number parsing, shared components, navigation, unit and date conversion, migrations and schema constraints, seed catalogue validity, catalogue repository, session lifecycle and persistence, database provider and live queries, exercise library workflows.
 
 ## Principles
 
@@ -18,7 +18,7 @@ Status: tooling in place since Phase 2 (Jest 30 + jest-expo, React Native Testin
 | Component and flow tests     | Key flows: log a set, finish a session, resume an interrupted session, build a routine, adopt a program                                  | React Native Testing Library                                                     |
 | Manual device checks         | Behaviour on the real Android phone: force-close recovery, keyboard handling, performance, notifications                                 | Checklist per phase, results recorded in the phase report                        |
 
-The Node SQLite engine (built-in `node:sqlite` or `better-sqlite3`) is chosen in Phase 3, based on which works cleanly with Jest on this machine.
+Repository tests use Node's built-in `node:sqlite` (no extra dependency) through `src/db/testing/`. `createTestDb()` returns a migrated in-memory database; pass a file path to test closing and reopening. In app-level tests, `jest.setup.ts` replaces the device driver with an empty `node:sqlite` database, which `DatabaseProvider` migrates as on a first launch.
 
 ## Required coverage
 
@@ -39,6 +39,15 @@ The Node SQLite engine (built-in `node:sqlite` or `better-sqlite3`) is chosen in
 | Timezones          | `local_date` grouping is stable when the device timezone changes                                                    |
 
 ## Device checklists
+
+### Phase 3 (pending, for the owner)
+
+1. First launch shows "Preparing your data…" briefly, then the app.
+2. Track → Exercise library: built-in exercises are listed; searching "bench" narrows the list; tapping a muscle chip filters it; "zzz" shows "No exercises match", and Clear filters resets.
+3. Open an exercise: its muscles and numbered steps show.
+4. New exercise: Save with nothing filled in shows what is missing. Create one, then find it by search.
+5. Force-close the app (swipe it away) and reopen it: your custom exercise is still there.
+6. Archive the custom exercise: it disappears from the list.
 
 ### Phase 2 (pending, for the owner)
 

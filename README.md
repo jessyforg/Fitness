@@ -2,7 +2,7 @@
 
 A personal fitness tracking app for Android and iOS: plan activities, log workouts, and analyse progress across strength, bodyweight, cardio, HIIT, mobility and sports. Local-first and fully usable offline.
 
-**Status:** Phase 2 (app shell, design system, navigation) complete, awaiting review. No fitness features yet. See [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md).
+**Status:** Phase 3 (local database, exercise library, session foundations) complete, awaiting review. Workout tracking arrives in Phase 4. See [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md).
 
 ## Stack
 
