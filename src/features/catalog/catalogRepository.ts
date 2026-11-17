@@ -1,0 +1,244 @@
+import { notifyChange } from '@/db/changes';
+import type { Db, SqlValue } from '@/db/driver';
+import type { Equipment, ExerciseMeasure, Muscle, TrackingMode } from '@/domain/catalog';
+import {
+  validateExerciseInput,
+  type ExerciseInput,
+  type ExerciseInputErrors,
+} from '@/domain/exerciseInput';
+import { newId } from '@/lib/ids';
+
+import type {
+  ActivityCategory,
+  ActivityType,
+  ExerciseDetail,
+  ExerciseFilters,
+  ExerciseSummary,
+} from './types';
+
+/** Tracking modes whose sessions are built from exercises. */
+const EXERCISE_MODES: TrackingMode[] = ['strength', 'interval', 'mobility'];
+
+type CategoryRow = { id: string; key: string; name: string; tracking_mode: TrackingMode };
+type ActivityTypeRow = {
+  id: string;
+  category_id: string;
+  name: string;
+  supports_distance: number;
+  is_builtin: number;
+};
+type ExerciseRow = {
+  id: string;
+  name: string;
+  category_id: string;
+  equipment: Equipment;
+  is_builtin: number;
+};
+type ExerciseDetailRow = ExerciseRow & {
+  description: string | null;
+  instructions: string | null;
+  measure: ExerciseMeasure;
+  archived_at: number | null;
+};
+type MuscleRow = { exercise_id: string; muscle: Muscle; role: 'primary' | 'secondary' };
+
+export async function listCategories(db: Db): Promise<ActivityCategory[]> {
+  const rows = await db.all<CategoryRow>(
+    'SELECT id, key, name, tracking_mode FROM activity_categories ORDER BY sort_order, name',
+  );
+  return rows.map((r) => ({ id: r.id, key: r.key, name: r.name, trackingMode: r.tracking_mode }));
+}
+
+export async function listActivityTypes(db: Db, categoryId?: string): Promise<ActivityType[]> {
+  const rows = await db.all<ActivityTypeRow>(
+    `SELECT id, category_id, name, supports_distance, is_builtin FROM activity_types
+     WHERE archived_at IS NULL AND (? IS NULL OR category_id = ?)
+     ORDER BY name COLLATE NOCASE`,
+    [categoryId ?? null, categoryId ?? null],
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    categoryId: r.category_id,
+    name: r.name,
+    supportsDistance: r.supports_distance === 1,
+    isBuiltin: r.is_builtin === 1,
+  }));
+}
+
+export async function createCustomActivityType(
+  db: Db,
+  input: { categoryId: string; name: string; supportsDistance: boolean },
+): Promise<string> {
+  const name = input.name.trim();
+  if (!name) throw new Error('Activity type name is required');
+  const id = newId();
+  await db.run(
+    `INSERT INTO activity_types (id, category_id, name, supports_distance, is_builtin)
+     VALUES (?, ?, ?, ?, 0)`,
+    [id, input.categoryId, name, input.supportsDistance ? 1 : 0],
+  );
+  notifyChange(['activity_types']);
+  return id;
+}
+
+/** Escapes LIKE wildcards so user search text is matched literally. */
+function likePattern(text: string): string {
+  return `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+}
+
+async function musclesFor(db: Db, ids: string[]): Promise<MuscleRow[]> {
+  if (ids.length === 0) return [];
+  const placeholders = ids.map(() => '?').join(', ');
+  return db.all<MuscleRow>(
+    `SELECT exercise_id, muscle, role FROM exercise_muscles
+     WHERE exercise_id IN (${placeholders}) ORDER BY muscle`,
+    ids,
+  );
+}
+
+export async function searchExercises(
+  db: Db,
+  filters: ExerciseFilters,
+): Promise<ExerciseSummary[]> {
+  const where = ['e.archived_at IS NULL'];
+  const params: SqlValue[] = [];
+  const query = filters.query?.trim();
+  if (query) {
+    where.push("e.name LIKE ? ESCAPE '\\'");
+    params.push(likePattern(query));
+  }
+  if (filters.categoryId) {
+    where.push('e.category_id = ?');
+    params.push(filters.categoryId);
+  }
+  if (filters.equipment) {
+    where.push('e.equipment = ?');
+    params.push(filters.equipment);
+  }
+  if (filters.muscle) {
+    where.push(
+      "EXISTS (SELECT 1 FROM exercise_muscles m WHERE m.exercise_id = e.id AND m.role = 'primary' AND m.muscle = ?)",
+    );
+    params.push(filters.muscle);
+  }
+
+  const rows = await db.all<ExerciseRow>(
+    `SELECT e.id, e.name, e.category_id, e.equipment, e.is_builtin FROM exercises e
+     WHERE ${where.join(' AND ')} ORDER BY e.name COLLATE NOCASE`,
+    params,
+  );
+  const muscles = await musclesFor(
+    db,
+    rows.map((r) => r.id),
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    categoryId: r.category_id,
+    equipment: r.equipment,
+    primaryMuscles: muscles
+      .filter((m) => m.exercise_id === r.id && m.role === 'primary')
+      .map((m) => m.muscle),
+    isBuiltin: r.is_builtin === 1,
+  }));
+}
+
+export async function getExercise(db: Db, id: string): Promise<ExerciseDetail | null> {
+  const row = await db.get<ExerciseDetailRow>(
+    `SELECT id, name, category_id, equipment, is_builtin, description, instructions, measure, archived_at
+     FROM exercises WHERE id = ?`,
+    [id],
+  );
+  if (!row) return null;
+  const muscles = await musclesFor(db, [id]);
+  const byRole = (role: MuscleRow['role']) =>
+    muscles.filter((m) => m.role === role).map((m) => m.muscle);
+  return {
+    id: row.id,
+    name: row.name,
+    categoryId: row.category_id,
+    equipment: row.equipment,
+    isBuiltin: row.is_builtin === 1,
+    description: row.description ?? '',
+    instructions: (row.instructions ?? '').split('\n').filter((line) => line.trim() !== ''),
+    measure: row.measure,
+    primaryMuscles: byRole('primary'),
+    secondaryMuscles: byRole('secondary'),
+    archived: row.archived_at !== null,
+  };
+}
+
+export type CreateExerciseResult =
+  { ok: true; id: string } | { ok: false; errors: ExerciseInputErrors };
+
+export async function createCustomExercise(
+  db: Db,
+  input: ExerciseInput,
+  now: number,
+): Promise<CreateExerciseResult> {
+  const validation = validateExerciseInput(input);
+  if (!validation.ok) return validation;
+  const value = validation.value;
+
+  const category = await db.get<{ tracking_mode: TrackingMode }>(
+    'SELECT tracking_mode FROM activity_categories WHERE id = ?',
+    [value.categoryId],
+  );
+  if (!category || !EXERCISE_MODES.includes(category.tracking_mode)) {
+    return { ok: false, errors: { categoryId: 'Choose a category' } };
+  }
+
+  const duplicate = await db.get(
+    'SELECT 1 FROM exercises WHERE archived_at IS NULL AND lower(trim(name)) = lower(?)',
+    [value.name],
+  );
+  if (duplicate) {
+    return { ok: false, errors: { name: 'An exercise with this name already exists' } };
+  }
+
+  const id = newId();
+  await db.transaction(async (tx) => {
+    await tx.run(
+      `INSERT INTO exercises (id, category_id, name, description, instructions, equipment, measure, is_builtin, created_at, updated_at)
+       VALUES (?, ?, ?, ?, NULL, ?, ?, 0, ?, ?)`,
+      [
+        id,
+        value.categoryId,
+        value.name,
+        value.description || null,
+        value.equipment,
+        value.measure,
+        now,
+        now,
+      ],
+    );
+    const muscles = [
+      ...value.primaryMuscles.map((m) => [m, 'primary'] as const),
+      ...value.secondaryMuscles.map((m) => [m, 'secondary'] as const),
+    ];
+    for (const [muscle, role] of muscles) {
+      await tx.run('INSERT INTO exercise_muscles (exercise_id, muscle, role) VALUES (?, ?, ?)', [
+        id,
+        muscle,
+        role,
+      ]);
+    }
+  });
+  notifyChange(['exercises']);
+  return { ok: true, id };
+}
+
+/** Hides a custom exercise. History that references it keeps working. */
+export async function archiveExercise(db: Db, id: string, now: number): Promise<void> {
+  const row = await db.get<{ is_builtin: number }>(
+    'SELECT is_builtin FROM exercises WHERE id = ?',
+    [id],
+  );
+  if (!row) throw new Error(`Exercise ${id} not found`);
+  if (row.is_builtin === 1) throw new Error('Built-in exercises cannot be archived');
+  await db.run(
+    'UPDATE exercises SET archived_at = ?, updated_at = ? WHERE id = ? AND archived_at IS NULL',
+    [now, now, id],
+  );
+  notifyChange(['exercises']);
+}
