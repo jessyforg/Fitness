@@ -22,7 +22,8 @@
     "plugins": [
       "expo-router",
       "expo-status-bar",
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-asset"
     ],
     "scheme": "fittrack",
     "backgroundColor": "#0B0D10",

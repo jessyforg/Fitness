@@ -7,6 +7,12 @@ jest.mock('expo-crypto', () => ({
   randomUUID: () => require('node:crypto').randomUUID(),
 }));
 
+// The device database (expo-sqlite) is native. In tests the app gets an empty in-memory
+// node:sqlite database instead, which DatabaseProvider migrates exactly as on a first launch.
+jest.mock('@/db/expoDriver', () => ({
+  openExpoDb: async () => require('@/db/testing/nodeDriver').openNodeDb(),
+}));
+
 jest.mock(
   'react-native-safe-area-context',
   () => require('react-native-safe-area-context/jest/mock').default,
