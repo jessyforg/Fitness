@@ -24,6 +24,10 @@ test('text on accent meets 4.5:1', () => {
   expect(contrastRatio(colors.onAccent, colors.accent)).toBeGreaterThanOrEqual(4.5);
 });
 
+test('text on the danger button meets 4.5:1', () => {
+  expect(contrastRatio(colors.onAccent, colors.danger)).toBeGreaterThanOrEqual(4.5);
+});
+
 test('touch target is at least 48dp', () => {
   expect(touchTarget).toBeGreaterThanOrEqual(48);
 });

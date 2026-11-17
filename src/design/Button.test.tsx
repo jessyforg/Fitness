@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Play } from 'lucide-react-native';
 
 import { Button } from './Button';
 
@@ -17,6 +18,14 @@ describe('Button', () => {
     expect(button).toBeDisabled();
     await fireEvent.press(button);
     expect(onPress).not.toHaveBeenCalled();
+  });
+
+  test('label can shrink and wrap beside an icon', async () => {
+    await render(<Button label="Start a long workout session" icon={Play} onPress={jest.fn()} />);
+    expect(screen.getByText('Start a long workout session')).toHaveStyle({
+      flexShrink: 1,
+      textAlign: 'center',
+    });
   });
 
   test('is busy and does not fire while loading', async () => {

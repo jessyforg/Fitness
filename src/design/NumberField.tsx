@@ -92,7 +92,7 @@ export function NumberField({
           onPress={() => stepBy(-1)}
         />
         <TextInput
-          accessibilityLabel={label}
+          accessibilityLabel={unit ? `${label} in ${unit}` : label}
           value={text}
           onChangeText={handleText}
           onBlur={handleBlur}

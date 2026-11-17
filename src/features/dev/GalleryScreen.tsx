@@ -31,7 +31,7 @@ export default function GalleryScreen() {
   const [lastAction, setLastAction] = useState('none');
 
   return (
-    <Screen title="Component gallery">
+    <Screen title="Component gallery" bottomSafeArea>
       <Section title="Colours">
         <View style={styles.swatches}>
           {swatches.map((name) => (

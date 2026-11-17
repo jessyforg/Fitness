@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from './Button';
@@ -24,6 +25,23 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  // Only the first answer counts until the dialog is reopened, so a fast double tap
+  // during the fade-out cannot run a destructive action twice.
+  const [answered, setAnswered] = useState(false);
+  const [prevVisible, setPrevVisible] = useState(visible);
+  if (visible !== prevVisible) {
+    setPrevVisible(visible);
+    if (visible) setAnswered(false);
+  }
+
+  const answerWith = (handler: () => void) => () => {
+    if (answered) return;
+    setAnswered(true);
+    handler();
+  };
+  const confirm = answerWith(onConfirm);
+  const cancel = answerWith(onCancel);
+
   return (
     <Modal
       testID="confirm-dialog"
@@ -31,14 +49,14 @@ export function ConfirmDialog({
       transparent
       animationType="fade"
       statusBarTranslucent
-      onRequestClose={onCancel}
+      onRequestClose={cancel}
     >
       <View style={styles.overlay}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Dismiss dialog"
           style={StyleSheet.absoluteFill}
-          onPress={onCancel}
+          onPress={cancel}
         />
         <View style={styles.dialog} accessibilityViewIsModal>
           <Text variant="title" accessibilityRole="header">
@@ -47,13 +65,13 @@ export function ConfirmDialog({
           <Text color="textSecondary">{message}</Text>
           <View style={styles.actions}>
             <View style={styles.action}>
-              <Button label="Cancel" variant="secondary" onPress={onCancel} />
+              <Button label="Cancel" variant="secondary" onPress={cancel} />
             </View>
             <View style={styles.action}>
               <Button
                 label={confirmLabel}
                 variant={destructive ? 'danger' : 'primary'}
-                onPress={onConfirm}
+                onPress={confirm}
               />
             </View>
           </View>

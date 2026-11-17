@@ -2,6 +2,8 @@ import path from 'node:path';
 
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
+import { tabScreenOptions } from '../../app/(tabs)/_layout';
+
 // Absolute path from this file, not process.cwd(): on Windows the shell's drive-letter case can
 // differ from Jest's rootDir, which would load a second copy of expo-router and React.
 const APP_DIR = path.resolve(__dirname, '../../app');
@@ -36,6 +38,24 @@ describe('tab navigation', () => {
     expect(label.props.maxFontSizeMultiplier).toBe(1.3);
     expect(label.props.adjustsFontSizeToFit).toBe(true);
     expect(label.props.numberOfLines).toBe(1);
+  });
+
+  test('the component gallery redirects home in release builds', async () => {
+    const g = globalThis as unknown as { __DEV__: boolean };
+    const dev = g.__DEV__;
+    g.__DEV__ = false;
+    try {
+      await renderRouter(APP_DIR, { initialUrl: '/dev/gallery' });
+      expect(screen.getByText('Welcome to FitTrack')).toBeOnTheScreen();
+      expect(screen.queryByText('Component gallery')).not.toBeOnTheScreen();
+    } finally {
+      g.__DEV__ = dev;
+    }
+  });
+
+  test('the tab bar hides while the keyboard is open', async () => {
+    // Checked through the layout's exported options to keep the test independent of keyboard events.
+    expect(tabScreenOptions.tabBarHideOnKeyboard).toBe(true);
   });
 
   test('the component gallery route renders', async () => {

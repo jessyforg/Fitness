@@ -12,7 +12,9 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
   return (
     <View style={styles.container} accessibilityRole="alert">
       <TriangleAlert size={28} color={colors.danger} />
-      <Text variant="heading">Something went wrong</Text>
+      <Text variant="heading" style={styles.center}>
+        Something went wrong
+      </Text>
       <Text color="textSecondary" style={styles.center}>
         {message}
       </Text>

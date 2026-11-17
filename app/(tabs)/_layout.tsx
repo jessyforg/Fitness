@@ -39,6 +39,15 @@ function options(title: string, icon: LucideIcon) {
   return { title, tabBarIcon: tabIcon(icon), tabBarLabel: tabLabel(title) };
 }
 
+/** Static tab options; the bar's height depends on font scale and insets, so it is set below. */
+export const tabScreenOptions = {
+  headerShown: false,
+  tabBarActiveTintColor: colors.accent,
+  tabBarInactiveTintColor: colors.textSecondary,
+  // On Android the keyboard would otherwise push the tab bar up over form fields.
+  tabBarHideOnKeyboard: true,
+} as const;
+
 export default function TabsLayout() {
   const { fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -46,9 +55,7 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.textSecondary,
+        ...tabScreenOptions,
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,

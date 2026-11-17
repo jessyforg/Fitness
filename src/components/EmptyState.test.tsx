@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Dumbbell } from 'lucide-react-native';
 
 import { EmptyState } from './EmptyState';
+import { ErrorState } from './ErrorState';
 
 describe('EmptyState', () => {
   test('renders title and message', async () => {
@@ -23,4 +24,9 @@ describe('EmptyState', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Browse programs' }));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+});
+
+test('ErrorState centres its heading', async () => {
+  await render(<ErrorState message="Failed." />);
+  expect(screen.getByText('Something went wrong')).toHaveStyle({ textAlign: 'center' });
 });

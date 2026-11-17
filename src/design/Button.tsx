@@ -56,7 +56,7 @@ export function Button({
         ) : (
           Icon && <Icon size={20} color={colors[v.text]} />
         )}
-        <Text variant="heading" color={v.text}>
+        <Text variant="heading" color={v.text} style={styles.label}>
           {label}
         </Text>
       </View>
@@ -79,6 +79,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.sm,
   },
+  // Lets long labels wrap within the button instead of overflowing beside an icon.
+  label: { flexShrink: 1, textAlign: 'center' },
   disabled: { opacity: 0.4 },
   pressed: { opacity: 0.75 },
 });

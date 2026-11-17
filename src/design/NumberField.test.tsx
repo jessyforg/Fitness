@@ -88,7 +88,7 @@ describe('NumberField', () => {
     expect(decrease()).toBeDisabled();
   });
 
-  test('stepping from empty starts at min (default 0)', async () => {
+  test('stepping up from empty starts one step above min (default 0)', async () => {
     const onChange = jest.fn();
     await render(
       <NumberField label="Weight" value={null} step={2.5} decimals={1} onChange={onChange} />,
@@ -121,4 +121,9 @@ describe('NumberField', () => {
     await fireEvent.press(increase());
     expect(onChange).toHaveBeenLastCalledWith(10);
   });
+});
+
+test('screen readers hear the unit with the label', async () => {
+  await render(<NumberField label="Weight" unit="kg" value={null} onChange={jest.fn()} />);
+  expect(screen.getByLabelText('Weight in kg')).toBeOnTheScreen();
 });

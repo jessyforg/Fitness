@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from './Text';
 import { colors, spacing } from './tokens';
@@ -8,11 +8,21 @@ import { colors, spacing } from './tokens';
 export type ScreenProps = {
   title?: string;
   scroll?: boolean;
+  /**
+   * Pad content above the system navigation bar. Use on full-screen (stack) pages;
+   * tab pages leave it off because the tab bar already covers the bottom inset.
+   */
+  bottomSafeArea?: boolean;
   children: ReactNode;
 };
 
 /** Page container: safe area, theme background, keyboard avoidance, optional title. */
-export function Screen({ title, scroll = true, children }: ScreenProps) {
+export function Screen({ title, scroll = true, bottomSafeArea = false, children }: ScreenProps) {
+  const insets = useSafeAreaInsets();
+  const contentStyle = [
+    styles.content,
+    { paddingBottom: spacing.lg + (bottomSafeArea ? insets.bottom : 0) },
+  ];
   const body = (
     <>
       {title ? (
@@ -31,11 +41,17 @@ export function Screen({ title, scroll = true, children }: ScreenProps) {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         {scroll ? (
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            testID="screen-content"
+            contentContainerStyle={contentStyle}
+            keyboardShouldPersistTaps="handled"
+          >
             {body}
           </ScrollView>
         ) : (
-          <View style={[styles.flex, styles.content]}>{body}</View>
+          <View testID="screen-content" style={[styles.flex, contentStyle]}>
+            {body}
+          </View>
         )}
       </KeyboardAvoidingView>
     </SafeAreaView>

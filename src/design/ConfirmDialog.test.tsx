@@ -27,6 +27,31 @@ describe('ConfirmDialog', () => {
     expect(onCancel).not.toHaveBeenCalled();
   });
 
+  test('a fast double tap on confirm calls onConfirm once', async () => {
+    const { onConfirm } = await renderDialog();
+    const confirm = screen.getByRole('button', { name: 'Discard' });
+    await fireEvent.press(confirm);
+    await fireEvent.press(confirm);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  test('confirm works again after the dialog is closed and reopened', async () => {
+    const onConfirm = jest.fn();
+    const props = {
+      title: 'Discard session?',
+      message: 'm',
+      confirmLabel: 'Discard',
+      onConfirm,
+      onCancel: jest.fn(),
+    };
+    const { rerender } = await render(<ConfirmDialog visible {...props} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Discard' }));
+    await rerender(<ConfirmDialog visible={false} {...props} />);
+    await rerender(<ConfirmDialog visible {...props} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Discard' }));
+    expect(onConfirm).toHaveBeenCalledTimes(2);
+  });
+
   test('cancel button calls onCancel only', async () => {
     const { onConfirm, onCancel } = await renderDialog();
     await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
@@ -43,8 +68,8 @@ describe('ConfirmDialog', () => {
 
   test('backdrop press cancels', async () => {
     const { onConfirm, onCancel } = await renderDialog();
-    // The backdrop is a touch target only; screen readers are confined to the modal dialog
-    // (accessibilityViewIsModal) and use Cancel or Back instead, so it is a hidden element.
+    // accessibilityViewIsModal hides the backdrop from VoiceOver (iOS) and from this query.
+    // TalkBack (Android) can still reach it as "Dismiss dialog", which also just cancels.
     await fireEvent.press(
       screen.getByRole('button', { name: 'Dismiss dialog', includeHiddenElements: true }),
     );
