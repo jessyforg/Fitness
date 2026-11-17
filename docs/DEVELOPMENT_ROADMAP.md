@@ -1,0 +1,85 @@
+# Development roadmap
+
+Each phase ends with a report to the owner and waits for approval before the next begins. Every phase also updates the docs and runs typecheck, lint and tests.
+
+| Phase | Status |
+|---|---|
+| 1 Architecture | Complete, awaiting review |
+| 2 Setup, design system, navigation | Not started |
+| 3 Database and catalogue | Not started |
+| 4a Strength, bodyweight and cardio tracking | Not started |
+| 4b HIIT, mobility, sports and other tracking | Not started |
+| 5 Programs and routines | Not started |
+| 6 History, analytics, records, goals | Not started |
+| 7 Profile, settings, export, backup | Not started |
+| 8 Testing, optimisation, bug fixing | Not started |
+| 9 Personal deployment, release preparation | Not started |
+
+## Phase 1 — Architecture
+
+- **Objective:** agree requirements, architecture, schema and plan before any code.
+- **Tasks:** inspect the repository; evaluate the stack; design the domain model, schema and navigation; write the docs.
+- **Acceptance:** the docs in this folder exist and the owner has reviewed them.
+- **Limitations:** the schema is a design; details may shift when implemented in Phase 3.
+
+## Phase 2 — Setup, design system, navigation
+
+- **Objective:** a running app shell with the shared visual language.
+- **Tasks:** scaffold Expo with strict TypeScript; ESLint, Prettier, Jest; folder structure; design tokens and primitives; five tabs with placeholder screens that use real empty states; component gallery screen for development.
+- **Acceptance:** app opens in Expo Go on Android; all five tabs navigate; primitives render in the gallery; typecheck, lint and a sample test pass.
+- **Tests:** token and primitive render tests.
+
+## Phase 3 — Database, catalogue, shared activity infrastructure
+
+- **Objective:** the persistence foundation and the library.
+- **Tasks:** driver interface and Expo driver; migration runner; full schema; seed catalogue; repositories for catalogue and sessions; session lifecycle service; unit and date domain functions; library screens (browse, search, filter, detail, create custom).
+- **Acceptance:** migrations run from an empty database and are repeatable; the seeded catalogue is browsable and searchable; custom exercises persist across restart; the one-active-session rule holds.
+- **Tests:** migration tests, repository integration tests, unit conversion tests.
+
+## Phase 4a — Strength, bodyweight and cardio tracking
+
+- **Objective:** the two most-used trackers, fully reliable.
+- **Tasks:** active-session bar; strength tracker (exercises, sets, reps, weight, rest timer, previous performance); bodyweight support (holds, added weight, assistance); cardio tracker (manual and timed entry, pace and speed); finish, discard and resume flows.
+- **Acceptance:** a session logged set by set survives force-closing the app at any point; resume restores it exactly; finishing twice cannot duplicate it; kg and lb entry round-trip exactly; pace and speed are correct.
+- **Tests:** session persistence and recovery, volume, pace, speed, conversion, duplicate-action tests.
+
+## Phase 4b — HIIT, mobility, sports and other tracking
+
+- **Objective:** the remaining trackers on the same infrastructure.
+- **Tasks:** interval tracker with work and rest timer and rounds; mobility tracker; general tracker with custom metrics; custom activity types.
+- **Acceptance:** same reliability guarantees as 4a; adding these required no changes to the 4a trackers beyond shared components.
+- **Tests:** interval and round logic, custom metric validation.
+
+## Phase 5 — Programs and routines
+
+- **Objective:** planning.
+- **Tasks:** seed built-in programs; program browse, filter and detail; adopt as editable copy; routine builder (create, edit, delete, duplicate, reorder, targets); scheduling; start a session from a routine; today's plan on Home.
+- **Acceptance:** adopting a program never alters the built-in; editing a routine never alters past sessions; scheduled activities appear on the right day and are marked complete by their session.
+- **Tests:** adoption, routine CRUD and reorder, scheduling, history-isolation tests.
+
+## Phase 6 — History, analytics, records, goals
+
+- **Objective:** the insight layer.
+- **Tasks:** history list and calendar with search and filters; session detail and edit; personal record engine; activity, strength, cardio, consistency and body analytics with charts; goals and progress; dashboard completed with real data.
+- **Acceptance:** every displayed figure matches a hand-checked fixture dataset; editing a session recomputes records; empty and sparse data produce honest states; no cross-activity composite score.
+- **Tests:** analytics, streak, record and goal-progress calculations against fixtures.
+
+## Phase 7 — Profile, settings, export, backup
+
+- **Objective:** user control over preferences and data.
+- **Tasks:** profile and preferences; units; body measurements entry; JSON backup and restore; CSV export; restore validation; reset data with confirmation.
+- **Acceptance:** backup then restore on an empty install reproduces identical data; a corrupt or wrong-version file is rejected with a clear message and no data change.
+- **Tests:** backup round-trip, invalid-file rejection, unit preference tests.
+
+## Phase 8 — Testing, optimisation, bug fixing
+
+- **Objective:** hardening.
+- **Tasks:** end-to-end workflow tests; performance check with several years of generated data; accessibility pass (contrast, touch targets, screen-reader labels); bug fixing; documentation review.
+- **Acceptance:** all tests pass; lists and charts stay responsive on the large dataset; no known data-loss bugs.
+
+## Phase 9 — Personal deployment and release preparation
+
+- **Objective:** a standalone build on the owner's Android phone.
+- **Tasks:** app icon, splash and identifiers; Android APK build; install and smoke test; written checklist for public release (privacy policy, store requirements, iOS verification, optional sync).
+- **Acceptance:** the installed app runs without the development server and keeps data across updates.
+- **Limitations:** iOS build and store submission are documented, not performed.

@@ -1,0 +1,138 @@
+# Architecture
+
+Status: design agreed on 2026-11-17. Nothing here is implemented yet.
+
+## Approaches considered
+
+| Decision | Options | Chosen | Why |
+|---|---|---|---|
+| Database access | Hand-written SQL in typed repositories; Drizzle ORM | Hand-written SQL | Fewer dependencies, full control over queries, and the same SQL can run in tests on a Node SQLite engine |
+| Charts | `react-native-gifted-charts`; Victory Native (Skia) | `react-native-gifted-charts` | Works in Expo Go with light dependencies. Wrapped in our own components so it can be replaced |
+| Activity model | One table per activity; one generic JSON blob; shared session plus typed detail tables | Shared session plus typed detail tables | Common queries stay simple, each activity keeps validated columns, and new categories add little |
+| Tracking phase | One large phase; split in two | Split (4a, 4b) | Gets the two most-used trackers solid before widening |
+
+## Dependencies
+
+Specified by the owner: React Native, Expo, TypeScript, Expo Router, Expo SQLite, Zustand, Lucide React Native, Expo Notifications.
+
+Added, with reasons:
+
+| Package | Reason |
+|---|---|
+| `react-native-gifted-charts`, `react-native-svg` | Analytics charts |
+| `zod` | Validating backup files on restore, and form input |
+| `expo-file-system`, `expo-sharing`, `expo-document-picker` | Export, backup, restore |
+| `expo-crypto` | UUID generation |
+| `jest-expo`, `@testing-library/react-native` | Tests |
+| ESLint (Expo config), Prettier | Linting and formatting |
+
+The Expo SDK version is the latest stable release at scaffold time and is recorded here in Phase 2. The app stays Expo Go compatible throughout the MVP: no custom native code.
+
+## Layers
+
+```
+app/ (routes)  →  features (screens, hooks, repositories)  →  domain (pure logic)
+                                   ↓
+                              db (driver, migrations, seed)
+```
+
+Rules:
+
+- `app/` contains routing only. Each route file renders a screen from a feature.
+- Screens and components call hooks. Hooks call repositories and domain functions.
+- Repositories are the only code that runs SQL. They return typed domain objects.
+- `domain/` is pure TypeScript with no React, Expo or database imports.
+- Features may import `domain`, `db`, `design`, `components`, `state` and `lib`. Features do not import each other's internals; shared needs move down into `domain` or `components`.
+
+## Folder structure
+
+```
+app/
+  _layout.tsx                 root providers, database bootstrap
+  (tabs)/                     home, plans, track, insights, profile
+  session/[id].tsx            active tracker (full screen)
+  history/[id].tsx            session detail and edit
+  exercise/[id].tsx           exercise detail and history
+  program/[id].tsx, routine/[id].tsx, library/…
+src/
+  design/                     tokens, theme, primitives (Text, Button, Card, NumberField…)
+  components/                 shared composites (charts, EmptyState, ActiveSessionBar…)
+  db/                         driver interface, Expo driver, migrations/, seed/, transactions
+  domain/                     types and pure logic: units, pace, volume, records, streaks, dates
+  features/
+    catalog/                  library, custom exercises and activity types
+    sessions/                 shared session lifecycle and repository
+    tracking/
+      strength/ cardio/ interval/ mobility/ general/
+    plans/                    programs, routines, scheduling
+    analytics/                queries and chart view-models
+    history/
+    goals/
+    profile/
+    data/                     export, backup, restore
+  state/                      Zustand stores
+  lib/                        ids, formatting, small utilities
+```
+
+## Activity domain model
+
+Every recorded activity is a **session**. A session has an **activity type** (Running, Weight Training, Yoga…), which belongs to a **category**. Each category declares a **tracking mode**:
+
+| Tracking mode | Used by | Data beyond the shared session |
+|---|---|---|
+| `strength` | Strength, bodyweight and calisthenics | Session exercises and sets |
+| `cardio` | Running, walking, cycling, other cardio | Cardio details |
+| `interval` | HIIT, circuits | Interval details, plus exercises and sets per round |
+| `mobility` | Yoga, mobility, flexibility | Exercises or poses with hold times |
+| `general` | Sports and other | Optional cardio details and custom metrics |
+
+A tracker registry maps each tracking mode to its tracking screen and its summary view. Adding a category that fits an existing mode is a data change only. Adding a new mode means one detail table (if needed), one tracker and one registry entry; no other tracker changes.
+
+Session lifecycle, shared by all modes: start → incremental saves → finish (or discard) → post-finish record calculation.
+
+## State management
+
+- SQLite is the single source of truth.
+- Zustand holds: active session id, in-progress UI state (rest timer target time, expanded rows), and cached preferences such as units.
+- Screens read data through hooks that query repositories and re-query when a relevant write happens (a simple per-table change notifier in `db/`).
+- No server-state library; the database is local and queries are fast.
+
+## Persistence and reliability
+
+- WAL mode, foreign keys on.
+- Every logged set or field change in an active session is written immediately.
+- Only one session may be in progress, enforced by a unique index.
+- On launch, an in-progress session triggers a resume, finish or discard prompt.
+- Timers are derived from stored timestamps, never from in-memory counters, so they survive the app being killed.
+- Multi-row operations (finish session, adopt program, restore backup) run in transactions.
+- Migrations are numbered, forward-only, and tracked with `PRAGMA user_version`.
+
+## Units and time
+
+- Canonical storage: grams, metres, seconds, as integers. Conversion happens at the input and display edges only.
+- Instants are UTC epoch milliseconds. Dated records also carry a `local_date` captured when they were made, so the calendar and streaks do not shift when the device timezone changes.
+
+## Design system
+
+- Tokens: colour (dark-first, with a light theme possible later), spacing scale, radii, typography scale, minimum touch target of 48 dp.
+- Primitives built once and used everywhere: text styles, buttons, cards, list rows, numeric input with steppers, chips, sheets, confirmation dialog, empty, loading and error states.
+- Chart wrappers apply the tokens so every chart looks the same.
+
+## Backup format
+
+A single JSON file containing a format version, the schema version, an export timestamp and all user tables. Restore validates the whole file with zod, then replaces data inside one transaction; a failure leaves the existing data untouched. CSV export of sessions is offered separately for use in spreadsheets.
+
+## Future cloud sync
+
+Not built. The design keeps it possible: UUID primary keys, `updated_at` on mutable rows, and archive-rather-than-delete.
+
+## Risks
+
+| Risk | Mitigation |
+|---|---|
+| Large MVP scope | Phased delivery with approval gates; tracking split into 4a and 4b |
+| `expo-sqlite` cannot run under Jest | Repositories use a thin driver interface; tests run the same SQL on a Node SQLite engine; manual on-device check each phase |
+| iOS unverified | Avoid platform-specific code; verify during public-release preparation |
+| Notification limits in Expo Go on Android | Rest timers work without notifications; notifications are an enhancement |
+| Chart library limits or abandonment | All charts go through our wrapper components |
+| Steps and heart rate have no sensor source | Manual entry only in the MVP |
