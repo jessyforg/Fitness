@@ -1,0 +1,35 @@
+import { isLocalDate, toLocalDate } from './dates';
+
+describe('toLocalDate', () => {
+  test('east of UTC rolls into the next day', () => {
+    // 20:00 UTC on 1 Jan is 04:00 on 2 Jan in UTC+8 (JS offset -480).
+    expect(toLocalDate(Date.UTC(2026, 0, 1, 20, 0), -480)).toBe('2026-01-02');
+  });
+
+  test('west of UTC rolls back to the previous day and year', () => {
+    // 02:00 UTC on 1 Jan is 21:00 on 31 Dec in UTC-5 (JS offset 300).
+    expect(toLocalDate(Date.UTC(2026, 0, 1, 2, 0), 300)).toBe('2025-12-31');
+  });
+
+  test('UTC offset 0', () => {
+    expect(toLocalDate(Date.UTC(2026, 10, 17, 23, 59), 0)).toBe('2026-11-17');
+  });
+
+  test('defaults to the device offset for that instant', () => {
+    const instant = Date.UTC(2026, 5, 15, 12, 0);
+    expect(toLocalDate(instant)).toBe(toLocalDate(instant, new Date(instant).getTimezoneOffset()));
+  });
+});
+
+describe('isLocalDate', () => {
+  test.each(['2026-11-17', '2028-02-29', '2000-02-29'])('accepts %s', (s) => {
+    expect(isLocalDate(s)).toBe(true);
+  });
+
+  test.each(['2026-02-29', '1900-02-29', '2026-1-1', '2026-13-01', '2026-04-31', '', 'today'])(
+    'rejects %p',
+    (s) => {
+      expect(isLocalDate(s)).toBe(false);
+    },
+  );
+});
