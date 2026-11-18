@@ -100,8 +100,16 @@ export async function resumeIntervalTimer(db: Db, sessionId: string, now: number
   });
 }
 
-/** Jumps to the start of the next phase (work → rest, rest → next round). */
-export async function skipIntervalPhase(db: Db, sessionId: string, now: number): Promise<void> {
+/**
+ * Jumps to the start of the next phase (work → rest, rest → next round). When the screen
+ * passes the phase it showed (e.g. "work-3"), a second tap after that phase ended does nothing.
+ */
+export async function skipIntervalPhase(
+  db: Db,
+  sessionId: string,
+  now: number,
+  expectedPhaseKey?: string,
+): Promise<void> {
   await write(db, async (tx) => {
     const row = await requireConfigured(tx, sessionId);
     const clock = intervalClock(
@@ -115,6 +123,7 @@ export async function skipIntervalPhase(db: Db, sessionId: string, now: number):
       now,
     );
     if (clock.phase !== 'work' && clock.phase !== 'rest') return;
+    if (expectedPhaseKey && expectedPhaseKey !== `${clock.phase}-${clock.round}`) return;
     await tx.run('UPDATE interval_details SET skipped_ms = ? WHERE session_id = ?', [
       row.skipped_ms + Math.ceil(clock.phaseRemainingMs),
       sessionId,
@@ -122,11 +131,15 @@ export async function skipIntervalPhase(db: Db, sessionId: string, now: number):
   });
 }
 
-/** Marks an exercise done in a round (a completed set with that round number), or undoes it. */
-export async function toggleRoundExercise(
+/**
+ * Marks an exercise done (or not) in a round. Setting rather than toggling means a repeated
+ * tap, or a tap that lands as the round changes, can never undo a different round.
+ */
+export async function setRoundExercise(
   db: Db,
   sessionExerciseId: string,
   roundNo: number,
+  done: boolean,
   now: number,
 ): Promise<void> {
   await write(db, async (tx) => {
@@ -135,10 +148,11 @@ export async function toggleRoundExercise(
       'SELECT id FROM session_sets WHERE session_exercise_id = ? AND round_no = ?',
       [sessionExerciseId, roundNo],
     );
-    if (existing) {
-      await tx.run('DELETE FROM session_sets WHERE id = ?', [existing.id]);
+    if (!done) {
+      if (existing) await tx.run('DELETE FROM session_sets WHERE id = ?', [existing.id]);
       return;
     }
+    if (existing) return;
     const { n } = (await tx.get<{ n: number }>(
       'SELECT COUNT(*) AS n FROM session_sets WHERE session_exercise_id = ?',
       [sessionExerciseId],
@@ -170,8 +184,8 @@ export async function setSessionMetric(
   metricId: string,
   value: number | null,
 ): Promise<void> {
-  if (value !== null && (!Number.isFinite(value) || value < 0 || value > 1_000_000)) {
-    throw new RangeError('Enter a number from 0 to 1,000,000');
+  if (value !== null && (!Number.isInteger(value) || value < 0 || value > 1_000_000)) {
+    throw new RangeError('Enter a whole number from 0 to 1,000,000');
   }
   await write(db, async (tx) => {
     await requireInProgress(tx, sessionId);

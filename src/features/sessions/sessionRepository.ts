@@ -98,7 +98,6 @@ export async function startSession(
   return requireSession(db, id);
 }
 
-/** Completes an in-progress session. Calling it again on a completed session is a no-op. */
 /** For interval sessions, store how many rounds were actually completed when it ended. */
 async function recordRoundsCompleted(tx: Db, id: string, endedAt: number): Promise<void> {
   const row = await tx.get<{
@@ -131,6 +130,7 @@ async function recordRoundsCompleted(tx: Db, id: string, endedAt: number): Promi
   ]);
 }
 
+/** Completes an in-progress session. Calling it again on a completed session is a no-op. */
 export async function finishSession(db: Db, id: string, now: number): Promise<Session> {
   const changed = await db.transaction(async (tx) => {
     const session = await requireSession(tx, id);

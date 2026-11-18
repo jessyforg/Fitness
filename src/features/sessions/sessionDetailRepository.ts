@@ -216,7 +216,8 @@ export async function previousPerformance(
     `SELECT se.id FROM session_exercises se JOIN sessions s ON s.id = se.session_id
      WHERE se.exercise_id = ? AND s.status = 'completed' AND s.id <> ?
        AND EXISTS (SELECT 1 FROM session_sets ss
-                   WHERE ss.session_exercise_id = se.id AND ss.completed_at IS NOT NULL)
+                   WHERE ss.session_exercise_id = se.id AND ss.completed_at IS NOT NULL
+                     AND ss.round_no IS NULL)
      ORDER BY s.started_at DESC, se.position DESC LIMIT 1`,
     [exerciseId, beforeSessionId],
   );
@@ -228,7 +229,8 @@ export async function previousPerformance(
     load_mode: LoadMode;
   }>(
     `SELECT reps, weight_g, hold_s, load_mode FROM session_sets
-     WHERE session_exercise_id = ? AND completed_at IS NOT NULL ORDER BY position`,
+     WHERE session_exercise_id = ? AND completed_at IS NOT NULL AND round_no IS NULL
+     ORDER BY position`,
     [last.id],
   );
   return rows.map((r) => ({

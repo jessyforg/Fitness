@@ -36,8 +36,9 @@ export function SimpleTracker({ session }: { session: SessionDetail }) {
 function ResultsCard({ session, save }: { session: SessionDetail; save: Save }) {
   const db = useDb();
   const definitions = useQuery((d) => listMetricDefinitions(d), [], []);
-  // Results added this session stay visible even while empty; stored ones always show.
-  const [added, setAdded] = useState<string[]>([]);
+  // Fields stay for the life of the screen once shown (stored at mount, or added), so
+  // clearing one to retype it does not make it disappear mid-edit.
+  const [added, setAdded] = useState<string[]>(() => session.metrics.map((m) => m.metricId));
   const shownIds = new Set([...session.metrics.map((m) => m.metricId), ...added]);
   const all = definitions.data ?? [];
   const shown = all.filter((d) => shownIds.has(d.id));

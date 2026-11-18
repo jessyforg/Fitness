@@ -13,7 +13,7 @@ import {
   setSessionMetric,
   skipIntervalPhase,
   startIntervalTimer,
-  toggleRoundExercise,
+  setRoundExercise,
 } from './intervalRepository';
 import { addSessionExercise, getSessionDetail } from './sessionDetailRepository';
 import { finishSession, startSession } from './sessionRepository';
@@ -107,12 +107,12 @@ describe('interval timer', () => {
   test('ticking an exercise in a round records a completed set for that round', async () => {
     const { db, session } = await hiit();
     const ex = await addSessionExercise(db, session.id, 'builtin:exercise:burpee');
-    await toggleRoundExercise(db, ex, 2, s(70));
+    await setRoundExercise(db, ex, 2, true, s(70));
     let sets = (await getSessionDetail(db, session.id))!.exercises[0]!.sets;
     expect(sets.filter((x) => x.roundNo === 2)).toEqual([
       expect.objectContaining({ roundNo: 2, completedAt: s(70) }),
     ]);
-    await toggleRoundExercise(db, ex, 2, s(75));
+    await setRoundExercise(db, ex, 2, false, s(75));
     sets = (await getSessionDetail(db, session.id))!.exercises[0]!.sets;
     expect(sets.filter((x) => x.roundNo === 2)).toEqual([]);
   });

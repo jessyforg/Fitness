@@ -71,8 +71,12 @@ export function SessionSummary({ session }: { session: SessionDetail }) {
         ))}
       </Card>
       {session.exercises.map((exercise) => {
-        const done = exercise.sets.filter((s) => s.completedAt !== null);
-        if (done.length === 0) return null;
+        const done = exercise.sets.filter((s) => s.completedAt !== null && s.roundNo === null);
+        const rounds = exercise.sets
+          .filter((s) => s.completedAt !== null && s.roundNo !== null)
+          .map((s) => s.roundNo!)
+          .sort((a, b) => a - b);
+        if (done.length === 0 && rounds.length === 0) return null;
         return (
           <Card key={exercise.id} style={styles.card}>
             <Text variant="heading">{exercise.name}</Text>
@@ -81,6 +85,9 @@ export function SessionSummary({ session }: { session: SessionDetail }) {
                 {formatSet(set, weightUnit)}
               </Text>
             ))}
+            {rounds.length > 0 ? (
+              <Text color="textSecondary">{`Done in rounds ${rounds.join(', ')}`}</Text>
+            ) : null}
           </Card>
         );
       })}

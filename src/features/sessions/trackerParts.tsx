@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { useDb } from '@/db';
-import { View } from 'react-native';
-
 import { Card, Chip, NumberField, spacing, Text, TextField } from '@/design';
 
 import { updateSessionFields } from './sessionDetailRepository';
@@ -102,18 +101,11 @@ const LEVELS = Array.from({ length: 10 }, (_, i) => i + 1);
 export function IntensityPicker({ session, save }: { session: SessionDetail; save: Save }) {
   const db = useDb();
   return (
-    <Card style={{ gap: spacing.md }}>
+    <Card style={styles.card}>
       <Text variant="label" color="textSecondary" accessibilityRole="header">
         How hard was it? (1 easy – 10 maximal)
       </Text>
-      <View
-        style={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          gap: spacing.sm,
-          paddingVertical: spacing.xs,
-        }}
-      >
+      <View style={styles.levels}>
         {LEVELS.map((level) => (
           <Chip
             key={level}
@@ -133,3 +125,8 @@ export function IntensityPicker({ session, save }: { session: SessionDetail; sav
     </Card>
   );
 }
+
+const styles = StyleSheet.create({
+  card: { gap: spacing.md },
+  levels: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingVertical: spacing.xs },
+});
