@@ -3,6 +3,7 @@ import type { Db, SqlValue } from '@/db/driver';
 import type { Equipment, ExerciseMeasure, Muscle, TrackingMode } from '@/domain/catalog';
 import {
   nameKey,
+  normaliseName,
   validateExerciseInput,
   type ExerciseInput,
   type ExerciseInputErrors,
@@ -68,20 +69,38 @@ export async function listActivityTypes(db: Db, categoryId?: string): Promise<Ac
   }));
 }
 
+export type CreateActivityTypeResult =
+  { ok: true; id: string } | { ok: false; errors: { name?: string; categoryId?: string } };
+
+/** A user-defined activity (e.g. "Padel"). Names are unique ignoring case and spaces. */
 export async function createCustomActivityType(
   db: Db,
   input: { categoryId: string; name: string; supportsDistance: boolean },
-): Promise<string> {
-  const name = input.name.trim();
-  if (!name) throw new Error('Activity type name is required');
+): Promise<CreateActivityTypeResult> {
+  const name = normaliseName(input.name);
+  if (!name) return { ok: false, errors: { name: 'Enter a name' } };
+  if (name.length > 60) return { ok: false, errors: { name: 'Use 60 characters or fewer' } };
   const id = newId();
-  await db.run(
-    `INSERT INTO activity_types (id, category_id, name, supports_distance, is_builtin)
-     VALUES (?, ?, ?, ?, 0)`,
-    [id, input.categoryId, name, input.supportsDistance ? 1 : 0],
-  );
-  notifyChange(['activity_types']);
-  return id;
+  const result = await db.transaction(async (tx): Promise<CreateActivityTypeResult> => {
+    const category = await tx.get('SELECT 1 FROM activity_categories WHERE id = ?', [
+      input.categoryId,
+    ]);
+    if (!category) return { ok: false, errors: { categoryId: 'Choose a category' } };
+    const existing = await tx.all<{ name: string }>(
+      'SELECT name FROM activity_types WHERE archived_at IS NULL',
+    );
+    if (existing.some((row) => nameKey(row.name) === nameKey(name))) {
+      return { ok: false, errors: { name: 'An activity with this name already exists' } };
+    }
+    await tx.run(
+      `INSERT INTO activity_types (id, category_id, name, supports_distance, is_builtin)
+       VALUES (?, ?, ?, ?, 0)`,
+      [id, input.categoryId, name, input.supportsDistance ? 1 : 0],
+    );
+    return { ok: true, id };
+  });
+  if (result.ok) notifyChange(['activity_types']);
+  return result;
 }
 
 /** Escapes LIKE wildcards so user search text is matched literally. */

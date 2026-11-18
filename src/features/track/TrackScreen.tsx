@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
+import { Plus } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ErrorState, LoadingState } from '@/components';
 import { useDb, useQuery } from '@/db';
-import { Card, Chip, ConfirmDialog, Screen, spacing, Text } from '@/design';
+import { Button, Card, Chip, ConfirmDialog, Screen, spacing, Text } from '@/design';
 import { LibraryEntryCard, listActivityTypes, listCategories } from '@/features/catalog';
 import { ActiveSessionError, startSession } from '@/features/sessions';
 
@@ -68,6 +69,12 @@ export default function TrackScreen() {
           </Card>
         );
       })}
+      <Button
+        label="Add an activity"
+        icon={Plus}
+        variant="secondary"
+        onPress={() => router.push('/activity/new')}
+      />
       <LibraryEntryCard />
       <ConfirmDialog
         visible={activeId !== null}

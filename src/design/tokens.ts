@@ -43,6 +43,7 @@ export const typography = {
   label: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
   caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' },
   numeric: { fontSize: 28, lineHeight: 34, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  timer: { fontSize: 72, lineHeight: 84, fontWeight: '700', fontVariant: ['tabular-nums'] },
 } as const satisfies Record<string, TypeStyle>;
 
 /** Minimum size, in dp, of anything the user can press. */

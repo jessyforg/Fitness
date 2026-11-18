@@ -1,6 +1,7 @@
 import { notifyChange } from '@/db/changes';
 import type { Db } from '@/db/driver';
 import { toLocalDate } from '@/domain/dates';
+import { intervalClock } from '@/domain/intervals';
 import { newId } from '@/lib/ids';
 
 import type { Session, SessionStatus } from './types';
@@ -97,6 +98,38 @@ export async function startSession(
   return requireSession(db, id);
 }
 
+/** For interval sessions, store how many rounds were actually completed when it ended. */
+async function recordRoundsCompleted(tx: Db, id: string, endedAt: number): Promise<void> {
+  const row = await tx.get<{
+    rounds_planned: number | null;
+    work_s: number | null;
+    rest_s: number | null;
+    timer_started_at: number | null;
+    paused_at: number | null;
+    paused_ms: number;
+    skipped_ms: number;
+  }>(
+    `SELECT rounds_planned, work_s, rest_s, timer_started_at, paused_at, paused_ms, skipped_ms
+     FROM interval_details WHERE session_id = ?`,
+    [id],
+  );
+  if (!row || row.rounds_planned === null || row.work_s === null || row.rest_s === null) return;
+  const clock = intervalClock(
+    { rounds: row.rounds_planned, workS: row.work_s, restS: row.rest_s },
+    {
+      startedAt: row.timer_started_at,
+      pausedAt: row.paused_at,
+      pausedMs: row.paused_ms,
+      skippedMs: row.skipped_ms,
+    },
+    endedAt,
+  );
+  await tx.run('UPDATE interval_details SET rounds_completed = ? WHERE session_id = ?', [
+    clock.roundsCompleted,
+    id,
+  ]);
+}
+
 /** Completes an in-progress session. Calling it again on a completed session is a no-op. */
 export async function finishSession(db: Db, id: string, now: number): Promise<Session> {
   const changed = await db.transaction(async (tx) => {
@@ -114,6 +147,7 @@ export async function finishSession(db: Db, id: string, now: number): Promise<Se
        WHERE id = ? AND status = 'in_progress'`,
       [endedAt, durationS, now, id],
     );
+    await recordRoundsCompleted(tx, id, endedAt);
     return true;
   });
   if (changed) notifyChange(['sessions']);

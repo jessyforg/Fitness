@@ -111,7 +111,7 @@ Session lifecycle, shared by all modes: start → incremental saves → finish (
 
 ## Session tracking (Phase 4a)
 
-- `src/features/sessions/trackers.tsx` maps each tracking mode to a tracker component: strength → `StrengthTracker`, cardio → `CardioTracker`, interval/mobility/general → `SimpleTracker` (until Phase 4b). A new mode adds one entry.
+- `src/features/sessions/trackers.tsx` maps each tracking mode to a tracker component: strength → `StrengthTracker`, cardio → `CardioTracker`, interval → `IntervalTracker` (Phase 4b), mobility → `MobilityTracker` (reuses `ExerciseCard`), general → `SimpleTracker` with a results card. A new mode adds one entry.
 - Every field writes through `sessionDetailRepository` as it changes (one short transaction per edit); only in-progress sessions accept writes.
 - Timers (elapsed, rest) are computed from stored timestamps and `useNow()`, so they are correct after the app was closed.
 - `ActiveSessionBar` is rendered above `BottomTabBar` through the tabs' custom `tabBar`; Home shows `ActiveSessionCard` (resume, finish, discard).

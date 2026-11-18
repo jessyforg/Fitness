@@ -1,4 +1,5 @@
 import type { ExerciseMeasure, TrackingMode } from '@/domain/catalog';
+import type { IntervalTimer } from '@/domain/intervals';
 import type { LoadMode } from '@/domain/loadMode';
 
 export type SessionStatus = 'in_progress' | 'completed' | 'discarded';
@@ -31,6 +32,8 @@ export type SessionSet = {
   weightG: number | null;
   /** Seconds, for hold and duration exercises. */
   holdS: number | null;
+  /** Round number for interval sessions. */
+  roundNo: number | null;
   completedAt: number | null;
 };
 
@@ -64,6 +67,26 @@ export type SessionDetail = Session & {
   categoryKey: string;
   exercises: SessionExercise[];
   cardio: CardioDetails | null;
+  intervals: IntervalDetails | null;
+  metrics: SessionMetric[];
+};
+
+export type IntervalDetails = {
+  rounds: number;
+  workS: number;
+  restS: number;
+  roundsCompleted: number;
+  timer: IntervalTimer;
+};
+
+export type MetricDefinition = { id: string; key: string; name: string; unit: string | null };
+
+export type SessionMetric = {
+  metricId: string;
+  key: string;
+  name: string;
+  unit: string | null;
+  value: number;
 };
 
 export type PreviousSet = {
