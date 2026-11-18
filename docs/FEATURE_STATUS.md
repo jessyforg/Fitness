@@ -1,6 +1,6 @@
 # Feature status
 
-Last updated: 2026-11-17 (end of Phase 3).
+Last updated: 2026-11-18 (end of Phase 3.5).
 
 Legend:
 
@@ -19,6 +19,7 @@ Phase 2 and 3 items are covered by automated tests and the Android bundle builds
 | Data       | Database driver and migrations                    | Tested (device check pending)                              | 3                   |
 | Data       | Schema and seed catalogue                         | Tested (device check pending)                              | 3                   |
 | Library    | Browse, search, filter, detail                    | Tested (device check pending)                              | 3                   |
+| Library    | Exercise drawings and credits screen              | Tested (device check pending)                              | 3.5                 |
 | Library    | Custom exercises and activity types               | In progress (exercises tested; activity-type screen in 4b) | 3, 4b               |
 | Tracking   | Shared session lifecycle and recovery             | In progress (data layer tested; screens in 4a)             | 3, 4a               |
 | Tracking   | Active-session bar                                | Planned                                                    | 4a                  |

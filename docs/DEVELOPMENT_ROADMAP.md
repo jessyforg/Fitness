@@ -6,7 +6,8 @@ Each phase ends with a report to the owner and waits for approval before the nex
 | -------------------------------------------- | ------------------------- |
 | 1 Architecture                               | Complete                  |
 | 2 Setup, design system, navigation           | Complete                  |
-| 3 Database and catalogue                     | Complete, awaiting review |
+| 3 Database and catalogue                     | Complete                  |
+| 3.5 Exercise illustrations, larger catalogue | Complete, awaiting review |
 | 4a Strength, bodyweight and cardio tracking  | Not started               |
 | 4b HIIT, mobility, sports and other tracking | Not started               |
 | 5 Programs and routines                      | Not started               |
@@ -35,6 +36,14 @@ Each phase ends with a report to the owner and waits for approval before the nex
 - **Tasks:** driver interface and Expo driver; migration runner; full schema; seed catalogue; repositories for catalogue and sessions; session lifecycle service; unit and date domain functions; library screens (browse, search, filter, detail, create custom).
 - **Acceptance:** migrations run from an empty database and are repeatable; the seeded catalogue is browsable and searchable; custom exercises persist across restart; the one-active-session rule holds.
 - **Tests:** migration tests, repository integration tests, unit conversion tests.
+
+## Phase 3.5 — Exercise illustrations and larger catalogue
+
+Added at the owner's request after Phase 3. Plan: [docs/superpowers/plans/2026-11-18-phase-3-5-exercise-illustrations.md](superpowers/plans/2026-11-18-phase-3-5-exercise-illustrations.md).
+
+- **Objective:** drawings for exercises, a catalogue of 295 exercises, in-app credits.
+- **Acceptance:** 289 exercises show three frames and a thumbnail; every new exercise has our own description and instructions; credits screen present; upgrades keep custom exercises.
+- **Limitations:** 6 built-in exercises and all custom exercises have no drawing. Muscle and category assignments for the imported exercises were curated by the developer and have not been reviewed by a coach.
 
 ## Phase 4a — Strength, bodyweight and cardio tracking
 

@@ -40,6 +40,14 @@ Repository tests use Node's built-in `node:sqlite` (no extra dependency) through
 
 ## Device checklists
 
+### Phase 3.5 (pending, for the owner)
+
+1. Exercise library: most rows show a small drawing; scrolling the long list stays smooth.
+2. Open "Barbell bench press": three drawings show the movement; the credit line under them opens About and credits.
+3. Profile → About and credits: the links open in the browser.
+4. With Android's largest font size, the three drawings wrap onto more rows instead of overflowing.
+5. Existing install: your custom exercises from Phase 3 are still there after updating.
+
 ### Phase 3 (pending, for the owner)
 
 1. First launch shows "Preparing your data…" briefly, then the app.
