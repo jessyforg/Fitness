@@ -2,6 +2,7 @@ import { notifyChange } from '@/db/changes';
 import type { Db, SqlValue } from '@/db/driver';
 import type { Equipment, ExerciseMeasure, Muscle, TrackingMode } from '@/domain/catalog';
 import {
+  nameKey,
   validateExerciseInput,
   type ExerciseInput,
   type ExerciseInputErrors,
@@ -188,16 +189,17 @@ export async function createCustomExercise(
     return { ok: false, errors: { categoryId: 'Choose a category' } };
   }
 
-  const duplicate = await db.get(
-    'SELECT 1 FROM exercises WHERE archived_at IS NULL AND lower(trim(name)) = lower(?)',
-    [value.name],
-  );
-  if (duplicate) {
-    return { ok: false, errors: { name: 'An exercise with this name already exists' } };
-  }
-
   const id = newId();
-  await db.transaction(async (tx) => {
+  // The duplicate check and the insert share one transaction, so two saves of the same
+  // name cannot both pass the check. Names are compared in JavaScript because SQLite's
+  // lower() only folds ASCII letters.
+  const created = await db.transaction(async (tx) => {
+    const key = nameKey(value.name);
+    const existing = await tx.all<{ name: string }>(
+      'SELECT name FROM exercises WHERE archived_at IS NULL',
+    );
+    if (existing.some((row) => nameKey(row.name) === key)) return false;
+
     await tx.run(
       `INSERT INTO exercises (id, category_id, name, description, instructions, equipment, measure, is_builtin, created_at, updated_at)
        VALUES (?, ?, ?, ?, NULL, ?, ?, 0, ?, ?)`,
@@ -223,7 +225,11 @@ export async function createCustomExercise(
         role,
       ]);
     }
+    return true;
   });
+  if (!created) {
+    return { ok: false, errors: { name: 'An exercise with this name already exists' } };
+  }
   notifyChange(['exercises']);
   return { ok: true, id };
 }

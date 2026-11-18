@@ -45,7 +45,11 @@ export function createSerialDb(adapter: SqlAdapter): Db {
           await adapter.exec('COMMIT');
           return result;
         } catch (error) {
-          await adapter.exec('ROLLBACK');
+          try {
+            await adapter.exec('ROLLBACK');
+          } catch {
+            // SQLite may already have rolled back by itself (e.g. disk full); keep the real error.
+          }
           throw error;
         }
       }),

@@ -225,3 +225,48 @@ describe('archiveExercise', () => {
     );
   });
 });
+
+describe('duplicate names (review fixes)', () => {
+  test('a name differing only by inner spaces is a duplicate', async () => {
+    const db = await createTestDb();
+    const result = await createCustomExercise(
+      db,
+      { ...input, name: 'Barbell   bench  press' },
+      NOW,
+    );
+    expect(result).toEqual({
+      ok: false,
+      errors: { name: 'An exercise with this name already exists' },
+    });
+  });
+
+  test('a name differing only by accented-letter case is a duplicate', async () => {
+    const db = await createTestDb();
+    expect((await createCustomExercise(db, { ...input, name: 'Élévation latérale' }, NOW)).ok).toBe(
+      true,
+    );
+    const again = await createCustomExercise(db, { ...input, name: 'élévation LATÉRALE' }, NOW);
+    expect(again.ok).toBe(false);
+  });
+
+  test('two simultaneous saves of the same name create one exercise', async () => {
+    const db = await createTestDb();
+    const results = await Promise.all([
+      createCustomExercise(db, input, NOW),
+      createCustomExercise(db, input, NOW),
+    ]);
+    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    expect(await searchExercises(db, { query: 'landmine' })).toHaveLength(1);
+  });
+
+  test('a name with % or _ is found by searching for it literally', async () => {
+    const db = await createTestDb();
+    await createCustomExercise(db, { ...input, name: '50% squat_hold' }, NOW);
+    expect((await searchExercises(db, { query: '50%' })).map((e) => e.name)).toEqual([
+      '50% squat_hold',
+    ]);
+    expect((await searchExercises(db, { query: 't_h' })).map((e) => e.name)).toEqual([
+      '50% squat_hold',
+    ]);
+  });
+});

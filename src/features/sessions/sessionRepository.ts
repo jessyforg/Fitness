@@ -99,30 +99,38 @@ export async function startSession(
 
 /** Completes an in-progress session. Calling it again on a completed session is a no-op. */
 export async function finishSession(db: Db, id: string, now: number): Promise<Session> {
-  const session = await requireSession(db, id);
-  if (session.status === 'completed') return session;
-  if (session.status === 'discarded') throw new Error('A discarded session cannot be finished');
-  if (now < session.startedAt) throw new Error('A session cannot end before it started');
+  const changed = await db.transaction(async (tx) => {
+    const session = await requireSession(tx, id);
+    if (session.status === 'completed') return false;
+    if (session.status === 'discarded') throw new Error('A discarded session cannot be finished');
 
-  const durationS = Math.round((now - session.startedAt) / 1000);
-  await db.run(
-    `UPDATE sessions SET status = 'completed', ended_at = ?, duration_s = ?, updated_at = ?
-     WHERE id = ? AND status = 'in_progress'`,
-    [now, durationS, now, id],
-  );
-  notifyChange(['sessions']);
+    // If the device clock moved backwards since the start, never strand the workout:
+    // end it at its start time with zero duration.
+    const endedAt = Math.max(now, session.startedAt);
+    const durationS = Math.round((endedAt - session.startedAt) / 1000);
+    await tx.run(
+      `UPDATE sessions SET status = 'completed', ended_at = ?, duration_s = ?, updated_at = ?
+       WHERE id = ? AND status = 'in_progress'`,
+      [endedAt, durationS, now, id],
+    );
+    return true;
+  });
+  if (changed) notifyChange(['sessions']);
   return requireSession(db, id);
 }
 
 /** Abandons an in-progress session. It stays stored but is excluded from history and analytics. */
 export async function discardSession(db: Db, id: string, now: number): Promise<void> {
-  const session = await requireSession(db, id);
-  if (session.status === 'discarded') return;
-  if (session.status === 'completed') throw new Error('A completed session cannot be discarded');
-  await db.run(
-    `UPDATE sessions SET status = 'discarded', ended_at = ?, updated_at = ?
-     WHERE id = ? AND status = 'in_progress'`,
-    [Math.max(now, session.startedAt), now, id],
-  );
-  notifyChange(['sessions']);
+  const changed = await db.transaction(async (tx) => {
+    const session = await requireSession(tx, id);
+    if (session.status === 'discarded') return false;
+    if (session.status === 'completed') throw new Error('A completed session cannot be discarded');
+    await tx.run(
+      `UPDATE sessions SET status = 'discarded', ended_at = ?, updated_at = ?
+       WHERE id = ? AND status = 'in_progress'`,
+      [Math.max(now, session.startedAt), now, id],
+    );
+    return true;
+  });
+  if (changed) notifyChange(['sessions']);
 }

@@ -69,3 +69,8 @@ describe('validateExerciseInput', () => {
     if (!result.ok) expect(Object.keys(result.errors).sort()).toEqual(['name', 'primaryMuscles']);
   });
 });
+
+test('collapses repeated spaces inside the name', () => {
+  const result = validateExerciseInput({ ...valid, name: '  Landmine    press ' });
+  expect(result.ok && result.value.name).toBe('Landmine press');
+});

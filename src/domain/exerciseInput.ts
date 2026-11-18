@@ -27,12 +27,27 @@ const DESCRIPTION_MAX = 500;
 const isOneOf = <T extends string>(list: readonly T[], value: string): value is T =>
   (list as readonly string[]).includes(value);
 
+/** Trims a name and collapses runs of whitespace to single spaces. */
+export function normaliseName(name: string): string {
+  return name.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Key for "is this the same name?": Unicode-normalised, whitespace-collapsed, lower-cased.
+ * Uses toLowerCase (not toLocaleLowerCase) so the result does not depend on the device locale.
+ */
+export function nameKey(name: string): string {
+  // Guarded: if a JavaScript engine lacks String.prototype.normalize, fall back to the raw text.
+  const normalised = typeof name.normalize === 'function' ? name.normalize('NFKC') : name;
+  return normaliseName(normalised).toLowerCase();
+}
+
 /** Checks a custom exercise form. Returns trimmed values, or one message per invalid field. */
 export function validateExerciseInput(
   input: ExerciseInput,
 ): ValidationResult<ExerciseInput, ExerciseInputErrors> {
   const errors: ExerciseInputErrors = {};
-  const name = input.name.trim();
+  const name = normaliseName(input.name);
   const description = input.description?.trim() ?? '';
 
   if (!name) errors.name = 'Enter a name';

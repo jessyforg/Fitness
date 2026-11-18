@@ -100,11 +100,23 @@ describe('finishSession', () => {
     await expect(finishSession(db, id, START + 2000)).rejects.toThrow(/discarded/i);
   });
 
-  test('rejects an end time before the start', async () => {
+  test('a clock that moved backwards still finishes the workout, with zero duration', async () => {
     const db = await createTestDb();
     const { id } = await startSession(db, { activityTypeId: RUNNING, now: START });
-    await expect(finishSession(db, id, START - 1)).rejects.toThrow();
-    expect((await getSession(db, id))?.status).toBe('in_progress');
+    const done = await finishSession(db, id, START - 60_000);
+    expect(done).toMatchObject({ status: 'completed', endedAt: START, durationS: 0 });
+  });
+
+  test('finishing a session that is discarded at the same moment reports the conflict', async () => {
+    const db = await createTestDb();
+    const { id } = await startSession(db, { activityTypeId: RUNNING, now: START });
+    const [discarded, finished] = await Promise.allSettled([
+      discardSession(db, id, START + 1000),
+      finishSession(db, id, START + 1000),
+    ]);
+    expect(discarded.status).toBe('fulfilled');
+    expect(finished.status).toBe('rejected');
+    expect((await getSession(db, id))?.status).toBe('discarded');
   });
 
   test('throws for an unknown session', async () => {

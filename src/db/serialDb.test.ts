@@ -1,3 +1,4 @@
+import { createSerialDb } from './serialDb';
 import { openNodeDb } from './testing/nodeDriver';
 
 describe('serialised database access', () => {
@@ -39,4 +40,21 @@ describe('serialised database access', () => {
     await expect(db.run('NOT SQL')).rejects.toThrow();
     await expect(db.get('SELECT 1 AS one')).resolves.toEqual({ one: 1 });
   });
+});
+
+test('a failing rollback does not hide the original error', async () => {
+  // SQLite can roll back by itself (disk full, I/O error); the explicit ROLLBACK then fails.
+  const db = createSerialDb({
+    run: async () => ({ changes: 1 }),
+    get: async () => null,
+    all: async () => [],
+    exec: async (sql) => {
+      if (sql === 'ROLLBACK') throw new Error('cannot rollback - no transaction is active');
+    },
+  });
+  await expect(
+    db.transaction(async () => {
+      throw new Error('database or disk is full');
+    }),
+  ).rejects.toThrow('database or disk is full');
 });

@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { ChipGroup } from '@/components';
 import { useDb, useQuery } from '@/db';
-import { Button, Screen, TextField } from '@/design';
+import { Button, Screen, Text, TextField } from '@/design';
 import {
   EQUIPMENT,
   EQUIPMENT_LABELS,
@@ -44,6 +44,7 @@ export default function NewExerciseScreen() {
   const [description, setDescription] = useState('');
   const [errors, setErrors] = useState<ExerciseInputErrors>({});
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string>();
 
   const categoryId = chosenCategory ?? options[0]?.value ?? '';
 
@@ -60,6 +61,7 @@ export default function NewExerciseScreen() {
   const save = async () => {
     if (saving) return;
     setSaving(true);
+    setSaveError(undefined);
     try {
       const result = await createCustomExercise(
         db,
@@ -79,6 +81,10 @@ export default function NewExerciseScreen() {
         return;
       }
       setErrors(result.errors);
+    } catch (error) {
+      setSaveError(
+        `The exercise could not be saved: ${error instanceof Error ? error.message : String(error)}`,
+      );
     } finally {
       setSaving(false);
     }
@@ -138,6 +144,11 @@ export default function NewExerciseScreen() {
         maxLength={500}
         error={errors.description}
       />
+      {saveError ? (
+        <Text color="danger" accessibilityRole="alert">
+          {saveError}
+        </Text>
+      ) : null}
       <Button label="Save exercise" onPress={save} loading={saving} />
     </Screen>
   );
