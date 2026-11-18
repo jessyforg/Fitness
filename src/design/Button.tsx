@@ -13,6 +13,8 @@ export type ButtonProps = {
   icon?: LucideIcon;
   disabled?: boolean;
   loading?: boolean;
+  /** Spoken name when the visible label needs context (e.g. "Add set to Bench press"). */
+  accessibilityLabel?: string;
 };
 
 const variantStyles: Record<
@@ -32,6 +34,7 @@ export function Button({
   icon: Icon,
   disabled = false,
   loading = false,
+  accessibilityLabel,
 }: ButtonProps) {
   const v = variantStyles[variant];
   const inactive = disabled || loading;
@@ -39,7 +42,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
       onPress={onPress}

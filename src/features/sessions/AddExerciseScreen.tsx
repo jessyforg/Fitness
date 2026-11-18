@@ -1,0 +1,71 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { SearchX } from 'lucide-react-native';
+import { useState } from 'react';
+import { FlatList, StyleSheet, View } from 'react-native';
+
+import { EmptyState } from '@/components';
+import { useDb, useQuery } from '@/db';
+import { colors, ListRow, Screen, spacing, Text, TextField } from '@/design';
+import { searchExercises } from '@/features/catalog';
+
+import { addSessionExercise } from './sessionDetailRepository';
+
+/** Picks an exercise for the active session from the library. */
+export default function AddExerciseScreen() {
+  const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
+  const db = useDb();
+  const [query, setQuery] = useState('');
+  const [error, setError] = useState<string>();
+  const [adding, setAdding] = useState(false);
+  const results = useQuery((d) => searchExercises(d, { query }), [query], ['exercises']);
+
+  const add = async (exerciseId: string) => {
+    if (adding) return;
+    setAdding(true);
+    try {
+      await addSessionExercise(db, sessionId, exerciseId);
+      router.back();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setAdding(false);
+    }
+  };
+
+  return (
+    <Screen scroll={false} bottomSafeArea>
+      <View style={styles.controls}>
+        <TextField
+          label="Search exercises"
+          labelHidden
+          placeholder="Search exercises"
+          value={query}
+          onChangeText={setQuery}
+        />
+        {error ? <Text color="danger">{error}</Text> : null}
+      </View>
+      <FlatList
+        style={styles.list}
+        data={results.data ?? []}
+        keyExtractor={(item) => item.id}
+        keyboardShouldPersistTaps="handled"
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ListEmptyComponent={
+          results.data ? (
+            <EmptyState
+              icon={SearchX}
+              title="No exercises match"
+              message="Try a different search, or create the exercise in the library."
+            />
+          ) : undefined
+        }
+        renderItem={({ item }) => <ListRow title={item.name} onPress={() => void add(item.id)} />}
+      />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  controls: { gap: spacing.sm },
+  list: { flex: 1 },
+  separator: { height: 1, backgroundColor: colors.border },
+});

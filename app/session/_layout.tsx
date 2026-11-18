@@ -14,6 +14,7 @@ export default function SessionLayout() {
       }}
     >
       <Stack.Screen name="[id]" options={{ title: 'Session' }} />
+      <Stack.Screen name="add-exercise" options={{ title: 'Add exercise' }} />
     </Stack>
   );
 }

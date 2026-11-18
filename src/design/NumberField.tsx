@@ -16,6 +16,8 @@ export type NumberFieldProps = {
   max?: number;
   unit?: string;
   decimals?: number;
+  /** Spoken name when the visible label is not unique on screen (e.g. "Set 2 reps"). */
+  accessibilityLabel?: string;
 };
 
 function roundTo(value: number, decimals: number): number {
@@ -43,7 +45,9 @@ export function NumberField({
   max,
   unit,
   decimals = 0,
+  accessibilityLabel,
 }: NumberFieldProps) {
+  const spokenName = accessibilityLabel ?? (unit ? `${label} in ${unit}` : label);
   // Local text keeps partial entries such as "62," that a number cannot represent.
   const [text, setText] = useState(format(value));
   const [prevValue, setPrevValue] = useState(value);
@@ -87,12 +91,12 @@ export function NumberField({
       <View style={styles.row}>
         <StepButton
           icon={Minus}
-          label={`Decrease ${label}`}
+          label={`Decrease ${spokenName}`}
           disabled={atMin}
           onPress={() => stepBy(-1)}
         />
         <TextInput
-          accessibilityLabel={unit ? `${label} in ${unit}` : label}
+          accessibilityLabel={spokenName}
           value={text}
           onChangeText={handleText}
           onBlur={handleBlur}
@@ -105,7 +109,7 @@ export function NumberField({
         />
         <StepButton
           icon={Plus}
-          label={`Increase ${label}`}
+          label={`Increase ${spokenName}`}
           disabled={atMax}
           onPress={() => stepBy(1)}
         />
