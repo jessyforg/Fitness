@@ -57,24 +57,41 @@ describe('categories and activity types', () => {
 
   test('creates a custom activity type', async () => {
     const db = await createTestDb();
-    const id = await createCustomActivityType(db, {
+    const result = await createCustomActivityType(db, {
       categoryId: 'builtin:category:sports-other',
       name: ' Padel ',
       supportsDistance: false,
     });
+    if (!result.ok) throw new Error('expected success');
     const types = await listActivityTypes(db, 'builtin:category:sports-other');
-    expect(types.find((t) => t.id === id)).toMatchObject({ name: 'Padel', isBuiltin: false });
+    expect(types.find((t) => t.id === result.id)).toMatchObject({
+      name: 'Padel',
+      isBuiltin: false,
+    });
   });
 
-  test('rejects a blank custom activity type name', async () => {
+  test.each([
+    ['  ', { name: 'Enter a name' }],
+    [' running ', { name: 'An activity with this name already exists' }],
+  ])('rejects the custom activity name %p', async (name, errors) => {
     const db = await createTestDb();
-    await expect(
-      createCustomActivityType(db, {
-        categoryId: 'builtin:category:sports-other',
-        name: '  ',
+    const result = await createCustomActivityType(db, {
+      categoryId: 'builtin:category:sports-other',
+      name,
+      supportsDistance: false,
+    });
+    expect(result).toEqual({ ok: false, errors });
+  });
+
+  test('rejects an unknown category for a custom activity', async () => {
+    const db = await createTestDb();
+    expect(
+      await createCustomActivityType(db, {
+        categoryId: 'nope',
+        name: 'Padel',
         supportsDistance: false,
       }),
-    ).rejects.toThrow();
+    ).toEqual({ ok: false, errors: { categoryId: 'Choose a category' } });
   });
 });
 

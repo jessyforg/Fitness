@@ -55,6 +55,7 @@ type SetRow = {
   reps: number | null;
   weight_g: number | null;
   hold_s: number | null;
+  round_no: number | null;
   completed_at: number | null;
 };
 
@@ -89,7 +90,7 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
   );
   const setRows = await db.all<SetRow>(
     `SELECT ss.id, ss.session_exercise_id, ss.position, ss.set_kind, ss.load_mode, ss.reps,
-            ss.weight_g, ss.hold_s, ss.completed_at
+            ss.weight_g, ss.hold_s, ss.round_no, ss.completed_at
      FROM session_sets ss JOIN session_exercises se ON se.id = ss.session_exercise_id
      WHERE se.session_id = ? ORDER BY ss.position`,
     [id],
@@ -97,6 +98,34 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
   const cardio = await db.get<CardioRow>(
     `SELECT distance_m, steps, avg_hr_bpm, max_hr_bpm, resistance_level, environment
      FROM cardio_details WHERE session_id = ?`,
+    [id],
+  );
+
+  const interval = await db.get<{
+    rounds_planned: number | null;
+    work_s: number | null;
+    rest_s: number | null;
+    rounds_completed: number;
+    timer_started_at: number | null;
+    paused_at: number | null;
+    paused_ms: number;
+    skipped_ms: number;
+  }>(
+    `SELECT rounds_planned, work_s, rest_s, rounds_completed, timer_started_at, paused_at,
+            paused_ms, skipped_ms
+     FROM interval_details WHERE session_id = ?`,
+    [id],
+  );
+  const metricRows = await db.all<{
+    metric_id: string;
+    key: string;
+    name: string;
+    unit: string | null;
+    value: number;
+  }>(
+    `SELECT sm.metric_id, md.key, md.name, md.unit, sm.value
+     FROM session_metrics sm JOIN metric_definitions md ON md.id = sm.metric_id
+     WHERE sm.session_id = ? ORDER BY md.name`,
     [id],
   );
 
@@ -108,6 +137,7 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
     reps: s.reps,
     weightG: s.weight_g,
     holdS: s.hold_s,
+    roundNo: s.round_no,
     completedAt: s.completed_at,
   });
   const exercises: SessionExercise[] = exerciseRows.map((e) => ({
@@ -148,6 +178,31 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
           environment: cardio.environment,
         }
       : null,
+    intervals:
+      interval &&
+      interval.rounds_planned !== null &&
+      interval.work_s !== null &&
+      interval.rest_s !== null
+        ? {
+            rounds: interval.rounds_planned,
+            workS: interval.work_s,
+            restS: interval.rest_s,
+            roundsCompleted: interval.rounds_completed,
+            timer: {
+              startedAt: interval.timer_started_at,
+              pausedAt: interval.paused_at,
+              pausedMs: interval.paused_ms,
+              skippedMs: interval.skipped_ms,
+            },
+          }
+        : null,
+    metrics: metricRows.map((m) => ({
+      metricId: m.metric_id,
+      key: m.key,
+      name: m.name,
+      unit: m.unit,
+      value: m.value,
+    })),
   };
 }
 
@@ -186,7 +241,7 @@ export async function previousPerformance(
 
 // ---- writing ------------------------------------------------------------------------------
 
-async function requireInProgress(tx: Db, sessionId: string): Promise<void> {
+export async function requireInProgress(tx: Db, sessionId: string): Promise<void> {
   const row = await tx.get<{ status: string }>('SELECT status FROM sessions WHERE id = ?', [
     sessionId,
   ]);
@@ -194,7 +249,7 @@ async function requireInProgress(tx: Db, sessionId: string): Promise<void> {
   if (row.status !== 'in_progress') throw new Error('Only a session in progress can be changed');
 }
 
-async function sessionOfExercise(tx: Db, sessionExerciseId: string): Promise<string> {
+export async function sessionOfExercise(tx: Db, sessionExerciseId: string): Promise<string> {
   const row = await tx.get<{ session_id: string }>(
     'SELECT session_id FROM session_exercises WHERE id = ?',
     [sessionExerciseId],

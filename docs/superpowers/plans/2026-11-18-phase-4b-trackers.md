@@ -10,16 +10,16 @@
 
 ## Decisions
 
-| Decision | Why |
-|---|---|
-| Migration 005: `interval_details.timer_started_at`, `paused_at`, `paused_ms`, `skipped_ms`; seed built-in metric definitions | A paused or skipped timer must stay correct after a restart |
-| `intervalClock(config, timer, now)` in `src/domain/intervals.ts` returns round, phase (`ready`, `work`, `rest`, `done`), seconds left, and rounds completed | Pure and table-tested; no in-memory ticking state |
-| No rest after the last round | Common HIIT convention; total = rounds × work + (rounds − 1) × rest |
-| `finishSession` stores `rounds_completed` from the clock when interval details exist | "Finishing early" is recorded honestly |
-| HIIT exercises reuse `session_exercises`; ticking an exercise in a round creates a completed set with `round_no` | No new tables |
-| Mobility = exercise list with holds, duration, intensity, notes; picker opens on the Mobility category; no rest timer | Holds already work in 4a |
-| Built-in metrics: laps, goals, points, sets won, games won, elevation gain (m), rounds | Common numbers for sports; custom metrics later if needed |
-| Custom activity type: name (unique, case/space-insensitive), category, distance yes/no | Deferred from the Phase 3 review |
+| Decision                                                                                                                                                    | Why                                                                 |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Migration 005: `interval_details.timer_started_at`, `paused_at`, `paused_ms`, `skipped_ms`; seed built-in metric definitions                                | A paused or skipped timer must stay correct after a restart         |
+| `intervalClock(config, timer, now)` in `src/domain/intervals.ts` returns round, phase (`ready`, `work`, `rest`, `done`), seconds left, and rounds completed | Pure and table-tested; no in-memory ticking state                   |
+| No rest after the last round                                                                                                                                | Common HIIT convention; total = rounds × work + (rounds − 1) × rest |
+| `finishSession` stores `rounds_completed` from the clock when interval details exist                                                                        | "Finishing early" is recorded honestly                              |
+| HIIT exercises reuse `session_exercises`; ticking an exercise in a round creates a completed set with `round_no`                                            | No new tables                                                       |
+| Mobility = exercise list with holds, duration, intensity, notes; picker opens on the Mobility category; no rest timer                                       | Holds already work in 4a                                            |
+| Built-in metrics: laps, goals, points, sets won, games won, elevation gain (m), rounds                                                                      | Common numbers for sports; custom metrics later if needed           |
+| Custom activity type: name (unique, case/space-insensitive), category, distance yes/no                                                                      | Deferred from the Phase 3 review                                    |
 
 ## Review Focus
 
@@ -32,10 +32,12 @@
 ---
 
 ### Task 1: Migration 005 and the interval clock
+
 - Migration as decided; metric definitions seeded with ids `builtin:metric:<key>`.
 - `intervalClock` with tests: before start (`ready`); mid-work; mid-rest; last round has no rest; `done` after total; pause freezes time; resume continues; skip advances to the next phase; rounds completed counts finished work phases.
 
 ### Task 2: Interval and metric repositories
+
 - `configureIntervals(db, sessionId, { rounds, workS, restS })` (only before the timer starts), `startIntervalTimer`, `pauseIntervalTimer`, `resumeIntervalTimer`, `skipIntervalPhase(now)`, `toggleRoundExercise(db, sessionExerciseId, roundNo, now)`.
 - `listMetricDefinitions`, `setSessionMetric(db, sessionId, metricId, value | null)`.
 - `getSessionDetail` adds `intervals` and `metrics`. `finishSession` stores `rounds_completed`.
@@ -43,12 +45,15 @@
 - Tests for each, including restart (reopen a file database mid-pause).
 
 ### Task 3: IntervalTracker
+
 Setup (rounds, work, rest; "Start timer"), then a large countdown with phase, round "3 of 8", pause/resume, skip, and the circuit's exercises with a per-round done toggle. Summary shows rounds completed. Tests including restart mid-pause.
 
 ### Task 4: MobilityTracker and shared ExerciseList
+
 Extract the 4a exercise cards into `ExerciseList` (props: `restTimer`, `pickerCategory`). Mobility: exercise list (holds), duration, intensity, notes. The 4a strength tests must pass unchanged.
 
 ### Task 5: Metrics and custom activity types
+
 `MetricsCard` for general activities (add a metric from the list, value field, remove). Track: "Add an activity" → form (name, category, distance) → starts immediately. Tests.
 
 ### Task 6: Docs, verification, review.
