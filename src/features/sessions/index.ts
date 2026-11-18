@@ -2,5 +2,10 @@
 export { ActiveSessionBar } from './ActiveSessionBar';
 export { ActiveSessionCard } from './ActiveSessionCard';
 export { DEFAULT_REST_S } from './sessionDetailRepository';
-export { ActiveSessionError, finishSession, startSession } from './sessionRepository';
+export {
+  ActiveSessionError,
+  discardSession,
+  finishSession,
+  startSession,
+} from './sessionRepository';
 export type { Session } from './types';

@@ -1,5 +1,6 @@
 import { notifyChange } from '@/db/changes';
 import type { Db } from '@/db/driver';
+import { isLocalDate } from '@/domain/dates';
 import { newId } from '@/lib/ids';
 import { DEFAULT_REST_S, startSession, type Session } from '@/features/sessions';
 
@@ -66,4 +67,89 @@ export async function startFromRoutine(
   });
   notifyChange(['sessions', 'scheduled_activities']);
   return { ...session, title: routine.name };
+}
+
+export type ScheduledActivity = {
+  id: string;
+  localDate: string;
+  status: 'planned' | 'completed' | 'skipped';
+  routineId: string | null;
+  routineName: string;
+  activityName: string;
+  sessionId: string | null;
+};
+
+/** Plans a routine on a calendar day. */
+export async function scheduleRoutine(
+  db: Db,
+  routineId: string,
+  localDate: string,
+): Promise<string> {
+  if (!isLocalDate(localDate)) throw new RangeError(`Not a calendar date: ${localDate}`);
+  const id = newId();
+  await db.transaction(async (tx) => {
+    const routine = await tx.get<{ activity_type_id: string }>(
+      'SELECT activity_type_id FROM routines WHERE id = ? AND archived_at IS NULL',
+      [routineId],
+    );
+    if (!routine) throw new Error('That routine is not available');
+    await tx.run(
+      `INSERT INTO scheduled_activities (id, local_date, routine_id, activity_type_id, status)
+       VALUES (?, ?, ?, ?, 'planned')`,
+      [id, localDate, routineId, routine.activity_type_id],
+    );
+  });
+  notifyChange(['scheduled_activities']);
+  return id;
+}
+
+/** Removes a planned day. Completed days are history and stay. */
+export async function removeScheduled(db: Db, id: string): Promise<void> {
+  await db.run("DELETE FROM scheduled_activities WHERE id = ? AND status = 'planned'", [id]);
+  notifyChange(['scheduled_activities']);
+}
+
+export async function listScheduled(
+  db: Db,
+  from: string,
+  to: string,
+): Promise<ScheduledActivity[]> {
+  const rows = await db.all<{
+    id: string;
+    local_date: string;
+    status: ScheduledActivity['status'];
+    routine_id: string | null;
+    routine_name: string | null;
+    activity_name: string;
+    session_id: string | null;
+  }>(
+    `SELECT s.id, s.local_date, s.status, s.routine_id, r.name AS routine_name,
+            t.name AS activity_name, s.session_id
+     FROM scheduled_activities s
+     LEFT JOIN routines r ON r.id = s.routine_id
+     JOIN activity_types t ON t.id = COALESCE(s.activity_type_id, r.activity_type_id)
+     WHERE s.local_date BETWEEN ? AND ?
+     ORDER BY s.local_date, s.rowid`,
+    [from, to],
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    localDate: r.local_date,
+    status: r.status,
+    routineId: r.routine_id,
+    routineName: r.routine_name ?? r.activity_name,
+    activityName: r.activity_name,
+    sessionId: r.session_id,
+  }));
+}
+
+/** Starts the session for a planned day; finishing it marks the day completed. */
+export async function startScheduled(db: Db, id: string, now: number): Promise<Session> {
+  const row = await db.get<{ routine_id: string | null; status: string }>(
+    'SELECT routine_id, status FROM scheduled_activities WHERE id = ?',
+    [id],
+  );
+  if (!row || !row.routine_id) throw new Error('That plan is not available');
+  if (row.status !== 'planned') throw new Error('That plan was already done');
+  return startFromRoutine(db, row.routine_id, { now, scheduledActivityId: id });
 }

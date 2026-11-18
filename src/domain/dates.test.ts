@@ -1,4 +1,4 @@
-import { isLocalDate, toLocalDate } from './dates';
+import { addDays, isLocalDate, nextMonday, toLocalDate, weekday } from './dates';
 
 describe('toLocalDate', () => {
   test('east of UTC rolls into the next day', () => {
@@ -32,4 +32,32 @@ describe('isLocalDate', () => {
       expect(isLocalDate(s)).toBe(false);
     },
   );
+});
+
+describe('addDays', () => {
+  test.each([
+    ['2026-01-31', 1, '2026-02-01'],
+    ['2026-02-28', 1, '2026-03-01'],
+    ['2028-02-28', 1, '2028-02-29'],
+    ['2026-12-31', 1, '2027-01-01'],
+    ['2026-03-01', -1, '2026-02-28'],
+    ['2026-11-18', 0, '2026-11-18'],
+    ['2026-11-18', 49, '2027-01-06'],
+  ])('%s + %p days is %s', (date, days, expected) => {
+    expect(addDays(date, days)).toBe(expected);
+  });
+
+  test('rejects an invalid date', () => {
+    expect(() => addDays('2026-02-30', 1)).toThrow();
+  });
+});
+
+describe('weekday and next Monday', () => {
+  test('weekday is 0 (Sunday) to 6 (Saturday)', () => {
+    expect(weekday('2026-11-18')).toBe(3); // a Wednesday
+  });
+  test('next Monday after a Wednesday, and after a Monday', () => {
+    expect(nextMonday('2026-11-18')).toBe('2026-11-23');
+    expect(nextMonday('2026-11-23')).toBe('2026-11-30');
+  });
 });
