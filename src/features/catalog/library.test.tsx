@@ -103,3 +103,36 @@ describe('custom exercises', () => {
     expect(screen.getByRole('button', { name: 'Secondary: Chest' })).not.toBeSelected();
   });
 });
+
+describe('exercise drawings', () => {
+  test('the detail page shows three labelled movement frames and a credit', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/library/builtin:exercise:barbell-bench-press' });
+    expect(await screen.findByLabelText('Barbell bench press, position 1 of 3')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Barbell bench press, position 2 of 3')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Barbell bench press, position 3 of 3')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /Illustration credits/ })).toBeOnTheScreen();
+  });
+
+  test('an exercise without a drawing shows no frames or credit', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/library/builtin:exercise:kettlebell-thruster' });
+    expect(await screen.findByText('Kettlebell thruster')).toBeOnTheScreen();
+    expect(screen.queryByLabelText(/position 1 of 3/)).not.toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /Illustration credits/ })).not.toBeOnTheScreen();
+  });
+
+  test('list thumbnails appear only for exercises with a drawing and are hidden from screen readers', async () => {
+    await openLibrary();
+    await search('barbell bench press');
+    await screen.findByText('Barbell bench press');
+    expect(screen.queryAllByTestId('exercise-thumbnail')).toHaveLength(0); // hidden from accessibility
+    expect(
+      screen.getAllByTestId('exercise-thumbnail', { includeHiddenElements: true }),
+    ).toHaveLength(1);
+
+    await search('kettlebell thruster');
+    await screen.findByText('Kettlebell thruster');
+    expect(
+      screen.queryAllByTestId('exercise-thumbnail', { includeHiddenElements: true }),
+    ).toHaveLength(0);
+  });
+});

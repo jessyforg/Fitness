@@ -9,6 +9,7 @@ import { Button, Card, Chip, ConfirmDialog, Screen, spacing, Text } from '@/desi
 import { EQUIPMENT_LABELS, MEASURE_LABELS, MUSCLE_LABELS, type Muscle } from '@/domain/catalog';
 
 import { archiveExercise, getExercise, listCategories } from './catalogRepository';
+import { ExerciseFrames } from './ExerciseFrames';
 
 export default function ExerciseDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -55,6 +56,8 @@ export default function ExerciseDetailScreen() {
         </Text>
         {item.archived ? <Text color="warning">Archived</Text> : null}
       </View>
+
+      <ExerciseFrames name={item.name} mediaUri={item.mediaUri} />
 
       <MuscleList title="Primary muscles" muscles={item.primaryMuscles} />
       <MuscleList title="Secondary muscles" muscles={item.secondaryMuscles} />

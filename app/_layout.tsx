@@ -22,9 +22,18 @@ export default function RootLayout() {
     <ThemeProvider value={navigationTheme}>
       <StatusBar style="light" />
       <DatabaseProvider>
-        <Stack
-          screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
-        />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+          <Stack.Screen
+            name="about"
+            options={{
+              headerShown: true,
+              title: 'About and credits',
+              headerStyle: { backgroundColor: colors.surface },
+              headerTintColor: colors.textPrimary,
+              headerShadowVisible: false,
+            }}
+          />
+        </Stack>
       </DatabaseProvider>
     </ThemeProvider>
   );
