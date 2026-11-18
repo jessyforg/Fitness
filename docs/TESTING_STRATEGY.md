@@ -40,6 +40,18 @@ Repository tests use Node's built-in `node:sqlite` (no extra dependency) through
 
 ## Device checklists
 
+### Phase 4a (pending, for the owner)
+
+1. Track: tap "Weight training". The session opens and a green bar appears above the tabs on every tab.
+2. Add "Barbell bench press", enter a weight and reps, tick the set: a rest countdown appears; "+30 s" and "Skip" work.
+3. **Force-close the app mid-workout** (swipe it away), reopen: Home shows "Unfinished session"; Resume shows every set exactly as entered.
+4. Add a set: it starts with the previous set's values. Remove a set: it asks first.
+5. Finish: a summary shows sets and volume. Start the same exercise next time: "Last time: …" appears.
+6. Profile → Weight unit lb: the tracker shows pounds; switching back shows the same weights in kg.
+7. Track → Running: enter distance and duration; pace and speed appear. Finish and check the summary.
+8. Track → Yoga: intensity and notes save. Discard asks first and returns to Track.
+9. With the keyboard open on a weight field, the field stays visible.
+
 ### Phase 3.5 (pending, for the owner)
 
 1. Exercise library: most rows show a small drawing; scrolling the long list stays smooth.

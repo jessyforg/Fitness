@@ -7,8 +7,8 @@ Each phase ends with a report to the owner and waits for approval before the nex
 | 1 Architecture                               | Complete                  |
 | 2 Setup, design system, navigation           | Complete                  |
 | 3 Database and catalogue                     | Complete                  |
-| 3.5 Exercise illustrations, larger catalogue | Complete, awaiting review |
-| 4a Strength, bodyweight and cardio tracking  | Not started               |
+| 3.5 Exercise illustrations, larger catalogue | Complete                  |
+| 4a Strength, bodyweight and cardio tracking  | Complete, awaiting review |
 | 4b HIIT, mobility, sports and other tracking | Not started               |
 | 5 Programs and routines                      | Not started               |
 | 6 History, analytics, records, goals         | Not started               |
