@@ -60,7 +60,7 @@ Read these before changing anything substantial:
 - Expo SDK 58 (React Native 0.88, React 19.3, TypeScript 6). Expo changes between SDKs: check the versioned docs at `https://docs.expo.dev/versions/v58.0.0/` rather than relying on memory.
 - Add packages with `npx expo install <pkg>` (dev: `npx expo install -- --save-dev <pkg>`) so versions match the SDK. Only modules bundled in Expo Go may be used.
 - Routes live in root `app/`. Never create `src/app/`: Expo Router would switch to it.
-- `.npmrc` sets `legacy-peer-deps=true` because of an optional `react-dom` peer conflict. Use `npx expo-doctor` to catch real dependency problems.
+- `package.json` `overrides` pins `react-dom` to the installed React version (it is an unused optional peer). Do not reintroduce `legacy-peer-deps`: it stopped npm installing peers, which broke `expo start --tunnel` (`@expo/ws-tunnel` needs `ws` 8). Check with `npm ls` (no `invalid`/`UNMET`) and `npx expo-doctor`.
 - React Native Testing Library 14 is async: `await render(...)`, `await fireEvent.press(...)`. Its guide is at `node_modules/@testing-library/react-native/docs/guides/llm-guidelines.md`.
 - Router tests: `renderRouter(path.resolve(__dirname, '<to>/app'))`, never `'./app'`. On Windows a drive-letter case mismatch loads a second copy of React.
 - Jest maps `lucide-react-native` to its CommonJS build (see `jest.config.js`).
