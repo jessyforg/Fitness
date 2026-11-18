@@ -32,7 +32,6 @@ export function ExerciseFrames({ name, mediaUri }: { name: string; mediaUri: str
         accessibilityLabel={`Illustration credits: ${MEDIA_CREDIT.creator}, ${MEDIA_CREDIT.licence}`}
         onPress={() => router.push('/about')}
         style={styles.credit}
-        hitSlop={8}
       >
         <Text variant="caption" color="textMuted">
           {`Illustration: ${MEDIA_CREDIT.creator}, after ${MEDIA_CREDIT.adaptedFrom} · ${MEDIA_CREDIT.licence}`}
@@ -67,11 +66,10 @@ export function ExerciseThumbnail({ mediaUri }: { mediaUri: string | null }) {
 
 const styles = StyleSheet.create({
   container: { gap: spacing.sm },
-  // Wraps to fewer columns at large font scales or narrow screens instead of overflowing.
-  frames: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  // Three equal squares; on very narrow screens they shrink rather than wrap unevenly.
+  frames: { flexDirection: 'row', gap: spacing.sm },
   frame: {
-    flexGrow: 1,
-    flexBasis: 96,
+    flex: 1,
     aspectRatio: 1,
     backgroundColor: colors.surface,
     borderColor: colors.border,
@@ -80,7 +78,7 @@ const styles = StyleSheet.create({
     padding: spacing.xs,
   },
   image: { width: '100%', height: '100%' },
-  credit: { minHeight: touchTarget / 2, justifyContent: 'center' },
+  credit: { minHeight: touchTarget, justifyContent: 'center' },
   thumb: {
     width: touchTarget,
     height: touchTarget,

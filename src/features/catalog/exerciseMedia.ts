@@ -18,10 +18,13 @@ export const MEDIA_CREDIT = {
   creator: 'Bryl Lim',
   creatorUrl: 'https://bryllim.com',
   project: 'workout-guide',
-  projectUrl: 'https://github.com/bryllim/workout-guide',
+  // Pinned to the imported commit so the credited source cannot drift.
+  projectUrl:
+    'https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389',
   adaptedFrom: 'Everkinetic',
   adaptedFromUrl: 'https://github.com/everkinetic/data',
   licence: 'CC BY-SA 4.0',
   licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
   changes: 'Resized to 256 × 256 px and converted to WebP for the app.',
+  adaptationNotice: 'The resized drawings in FitTrack are also licensed under CC BY-SA 4.0.',
 } as const;

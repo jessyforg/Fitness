@@ -12,6 +12,7 @@
  * the artwork), copies the licence and attribution files, and regenerates
  * src/features/catalog/exerciseMedia.generated.ts (Metro needs literal require() paths).
  */
+import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -67,6 +68,35 @@ for (const file of ['LICENSE-ASSETS', 'ATTRIBUTION.md', 'LICENSES.md']) {
   const from = path.join(sourceDir, file);
   if (existsSync(from)) copyFileSync(from, path.join(outDir, `upstream-${file}`));
 }
+
+// Keep the exact source and each frame's upstream attribution (including the recorded
+// changes to Everkinetic-derived frames) next to the assets, as CC BY-SA 4.0 requires.
+const commit = execFileSync('git', ['-C', sourceDir, 'rev-parse', 'HEAD'], {
+  encoding: 'utf8',
+}).trim();
+writeFileSync(
+  path.join(outDir, 'upstream-manifest.json'),
+  `${JSON.stringify(
+    slugs.map((slug) => bySlug.get(slug)),
+    null,
+    2,
+  )}
+`,
+);
+writeFileSync(
+  path.join(outDir, 'SOURCE.md'),
+  `# Exercise drawings: source and licence
+
+- Source: https://github.com/bryllim/workout-guide at commit ${commit}
+  (https://github.com/bryllim/workout-guide/tree/${commit}/packages/workout-guide)
+- Creator: Bryl Lim (https://bryllim.com). Some frames are adapted from Everkinetic
+  (https://github.com/everkinetic/data), as recorded per frame in \`upstream-manifest.json\`.
+- Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). See \`upstream-LICENSE-ASSETS\`.
+- Changes made for FitTrack: each frame resized to 256 x 256 px and converted to WebP
+  (quality 60) by \`scripts/import-workout-guide.mjs\`.
+- The resized drawings in this folder are licensed under CC BY-SA 4.0 as well.
+`,
+);
 
 const lines = slugs.map((slug) => {
   const req = (i) => `require('../../../assets/exercises/workout-guide/${slug}/${i}.webp')`;

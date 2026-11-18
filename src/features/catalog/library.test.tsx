@@ -136,3 +136,9 @@ describe('exercise drawings', () => {
     ).toHaveLength(0);
   });
 });
+
+test('the illustration credit link meets the 48dp touch target', async () => {
+  await renderRouter(APP_DIR, { initialUrl: '/library/builtin:exercise:barbell-bench-press' });
+  const credit = await screen.findByRole('button', { name: /Illustration credits/ });
+  expect(credit).toHaveStyle({ minHeight: 48 });
+});

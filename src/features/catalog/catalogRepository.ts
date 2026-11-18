@@ -133,14 +133,19 @@ export async function searchExercises(
     db,
     rows.map((r) => r.id),
   );
+  const primaryByExercise = new Map<string, Muscle[]>();
+  for (const m of muscles) {
+    if (m.role !== 'primary') continue;
+    const list = primaryByExercise.get(m.exercise_id);
+    if (list) list.push(m.muscle);
+    else primaryByExercise.set(m.exercise_id, [m.muscle]);
+  }
   return rows.map((r) => ({
     id: r.id,
     name: r.name,
     categoryId: r.category_id,
     equipment: r.equipment,
-    primaryMuscles: muscles
-      .filter((m) => m.exercise_id === r.id && m.role === 'primary')
-      .map((m) => m.muscle),
+    primaryMuscles: primaryByExercise.get(r.id) ?? [],
     isBuiltin: r.is_builtin === 1,
     mediaUri: r.media_uri,
   }));

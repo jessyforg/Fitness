@@ -29,6 +29,7 @@ export default function AboutScreen() {
           {`Drawings by ${MEDIA_CREDIT.creator} from the ${MEDIA_CREDIT.project} project, partly adapted from artwork by ${MEDIA_CREDIT.adaptedFrom}. Licensed under ${MEDIA_CREDIT.licence}.`}
         </Text>
         <Text color="textSecondary">{`Changes: ${MEDIA_CREDIT.changes}`}</Text>
+        <Text color="textSecondary">{MEDIA_CREDIT.adaptationNotice}</Text>
         <ExternalLinkRow label="workout-guide on GitHub" url={MEDIA_CREDIT.projectUrl} />
         <ExternalLinkRow label="Everkinetic on GitHub" url={MEDIA_CREDIT.adaptedFromUrl} />
         <ExternalLinkRow label={`${MEDIA_CREDIT.licence} licence`} url={MEDIA_CREDIT.licenceUrl} />

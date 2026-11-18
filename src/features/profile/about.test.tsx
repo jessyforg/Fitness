@@ -13,6 +13,7 @@ describe('About and credits', () => {
     expect(screen.getByText(/adapted from artwork by Everkinetic/)).toBeOnTheScreen();
     expect(screen.getByText(/Resized to 256/)).toBeOnTheScreen();
     expect(screen.getByText(/stays on this device/)).toBeOnTheScreen();
+    expect(screen.getByText(/also licensed under CC BY-SA 4.0/)).toBeOnTheScreen();
   });
 
   test('licence and source links open in the browser', async () => {
@@ -21,7 +22,9 @@ describe('About and credits', () => {
     await fireEvent.press(await screen.findByRole('link', { name: 'CC BY-SA 4.0 licence' }));
     expect(openURL).toHaveBeenCalledWith('https://creativecommons.org/licenses/by-sa/4.0/');
     await fireEvent.press(screen.getByRole('link', { name: 'workout-guide on GitHub' }));
-    expect(openURL).toHaveBeenCalledWith('https://github.com/bryllim/workout-guide');
+    expect(openURL).toHaveBeenCalledWith(
+      'https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389',
+    );
     openURL.mockRestore();
   });
 
