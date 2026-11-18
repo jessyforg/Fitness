@@ -8,7 +8,9 @@ import { Screen, spacing, Text } from '@/design';
 import { elapsedSeconds, formatDuration } from '@/domain/workout';
 
 import { getSessionDetail } from './sessionDetailRepository';
-import { StrengthTracker } from './StrengthTracker';
+import { SessionActions } from './SessionActions';
+import { SessionSummary } from './SessionSummary';
+import { Tracker } from './trackers';
 import { useNow } from './useNow';
 
 /** One session: the tracker for its activity while in progress, a summary once finished. */
@@ -35,9 +37,14 @@ export default function SessionScreen() {
         </Text>
         {session.status === 'in_progress' ? <Elapsed startedAt={session.startedAt} /> : null}
       </View>
-      {session.status === 'in_progress' && session.trackingMode === 'strength' ? (
-        <StrengthTracker session={session} />
-      ) : null}
+      {session.status === 'in_progress' ? (
+        <>
+          <Tracker session={session} />
+          <SessionActions sessionId={session.id} />
+        </>
+      ) : (
+        <SessionSummary session={session} />
+      )}
     </Screen>
   );
 }

@@ -13,7 +13,6 @@ import {
   radii,
   spacing,
   Text,
-  TextField,
   touchTarget,
 } from '@/design';
 import { LOAD_LABELS } from '@/domain/loadMode';
@@ -29,24 +28,14 @@ import {
   removeSet,
   setCompleted,
   setRestTarget,
-  updateSessionFields,
   updateSet,
 } from './sessionDetailRepository';
 import type { SessionDetail, SessionExercise, SessionSet } from './types';
+import { NotesField, SaveError, type Save, useSave } from './trackerParts';
 import { useNow } from './useNow';
 
 /** Read the clock only in event handlers (React Compiler treats Date.now as impure). */
 const currentTime = () => Date.now();
-
-/** Shows write errors without losing what the user sees; every edit is saved immediately. */
-function useSave() {
-  const [error, setError] = useState<string>();
-  const save = (action: () => Promise<unknown>) => {
-    setError(undefined);
-    action().catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
-  };
-  return { error, save };
-}
 
 export function StrengthTracker({ session }: { session: SessionDetail }) {
   const prefs = useQuery((db) => getPreferences(db), [], ['user_profile']);
@@ -56,11 +45,7 @@ export function StrengthTracker({ session }: { session: SessionDetail }) {
   return (
     <>
       <RestBanner session={session} />
-      {error ? (
-        <Text color="danger" accessibilityRole="alert">
-          {`Not saved: ${error}`}
-        </Text>
-      ) : null}
+      <SaveError error={error} />
       {session.exercises.map((exercise) => (
         <ExerciseCard
           key={exercise.id}
@@ -82,8 +67,6 @@ export function StrengthTracker({ session }: { session: SessionDetail }) {
     </>
   );
 }
-
-type Save = (action: () => Promise<unknown>) => void;
 
 function ExerciseCard({
   sessionId,
@@ -319,23 +302,6 @@ function RestBanner({ session }: { session: SessionDetail }) {
         </Text>
       </Pressable>
     </View>
-  );
-}
-
-function NotesField({ session, save }: { session: SessionDetail; save: Save }) {
-  const db = useDb();
-  const [notes, setNotes] = useState(session.notes ?? '');
-  return (
-    <TextField
-      label="Notes"
-      value={notes}
-      multiline
-      maxLength={2000}
-      onChangeText={(text) => {
-        setNotes(text);
-        save(() => updateSessionFields(db, session.id, { notes: text }));
-      }}
-    />
   );
 }
 

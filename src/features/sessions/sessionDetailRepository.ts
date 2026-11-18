@@ -32,6 +32,7 @@ type DetailRow = {
   activity_name: string;
   supports_distance: number;
   tracking_mode: TrackingMode;
+  category_key: string;
 };
 
 type ExerciseRow = {
@@ -70,7 +71,7 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
   const row = await db.get<DetailRow>(
     `SELECT s.id, s.activity_type_id, s.status, s.title, s.started_at, s.ended_at, s.local_date,
             s.duration_s, s.notes, s.intensity, t.name AS activity_name, t.supports_distance,
-            c.tracking_mode
+            c.tracking_mode, c.key AS category_key
      FROM sessions s
      JOIN activity_types t ON t.id = s.activity_type_id
      JOIN activity_categories c ON c.id = t.category_id
@@ -135,6 +136,7 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
     activityName: row.activity_name,
     supportsDistance: row.supports_distance === 1,
     trackingMode: row.tracking_mode,
+    categoryKey: row.category_key,
     exercises,
     cardio: cardio
       ? {

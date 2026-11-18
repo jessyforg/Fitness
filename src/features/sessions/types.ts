@@ -60,6 +60,8 @@ export type SessionDetail = Session & {
   activityName: string;
   supportsDistance: boolean;
   trackingMode: TrackingMode;
+  /** Activity category key, e.g. 'running_walking'. */
+  categoryKey: string;
   exercises: SessionExercise[];
   cardio: CardioDetails | null;
 };
