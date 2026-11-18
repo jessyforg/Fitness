@@ -23,14 +23,24 @@ export function createSerialDb(adapter: SqlAdapter): Db {
     return result;
   }
 
-  // Operations on the transaction handle run directly: the transaction already holds the queue.
-  const inTransaction: Db = {
-    run: (sql, params = []) => adapter.run(sql, params),
-    get: (sql, params = []) => adapter.get(sql, params),
-    all: (sql, params = []) => adapter.all(sql, params),
-    exec: (sql) => adapter.exec(sql),
-    transaction: (fn) => fn(inTransaction),
-  };
+  /**
+   * A handle for one transaction. Its operations run directly (the transaction already holds
+   * the queue) and fail once the transaction has ended, so a leaked or un-awaited `tx` can
+   * never write outside its transaction.
+   */
+  function transactionHandle(): { tx: Db; end: () => void } {
+    let active = true;
+    const guard = <T>(op: () => Promise<T>): Promise<T> =>
+      active ? op() : Promise.reject(new Error('Transaction already finished'));
+    const tx: Db = {
+      run: (sql, params = []) => guard(() => adapter.run(sql, params)),
+      get: (sql, params = []) => guard(() => adapter.get(sql, params)),
+      all: (sql, params = []) => guard(() => adapter.all(sql, params)),
+      exec: (sql) => guard(() => adapter.exec(sql)),
+      transaction: (fn) => guard(() => fn(tx)),
+    };
+    return { tx, end: () => (active = false) };
+  }
 
   return {
     run: (sql, params = []) => enqueue(() => adapter.run(sql, params)),
@@ -40,11 +50,14 @@ export function createSerialDb(adapter: SqlAdapter): Db {
     transaction: (fn) =>
       enqueue(async () => {
         await adapter.exec('BEGIN IMMEDIATE');
+        const { tx, end } = transactionHandle();
         try {
-          const result = await fn(inTransaction);
+          const result = await fn(tx);
+          end();
           await adapter.exec('COMMIT');
           return result;
         } catch (error) {
+          end();
           try {
             await adapter.exec('ROLLBACK');
           } catch {

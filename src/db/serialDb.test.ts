@@ -1,3 +1,4 @@
+import type { Db } from './driver';
 import { createSerialDb } from './serialDb';
 import { openNodeDb } from './testing/nodeDriver';
 
@@ -57,4 +58,18 @@ test('a failing rollback does not hide the original error', async () => {
       throw new Error('database or disk is full');
     }),
   ).rejects.toThrow('database or disk is full');
+});
+
+test('a transaction handle stops working once its transaction has finished', async () => {
+  const db = openNodeDb();
+  await db.exec('CREATE TABLE t (n INTEGER)');
+  let leaked: Db | undefined;
+  await db.transaction(async (tx) => {
+    leaked = tx;
+    await tx.run('INSERT INTO t VALUES (1)');
+  });
+  await expect(leaked!.run('INSERT INTO t VALUES (2)')).rejects.toThrow(
+    'Transaction already finished',
+  );
+  expect(await db.all('SELECT n FROM t')).toEqual([{ n: 1 }]);
 });
