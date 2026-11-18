@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { SearchX } from 'lucide-react-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components';
@@ -16,18 +16,19 @@ export default function AddExerciseScreen() {
   const db = useDb();
   const [query, setQuery] = useState('');
   const [error, setError] = useState<string>();
-  const [adding, setAdding] = useState(false);
+  // A ref, not state: two taps in the same frame must not both add the exercise.
+  const adding = useRef(false);
   const results = useQuery((d) => searchExercises(d, { query }), [query], ['exercises']);
 
   const add = async (exerciseId: string) => {
-    if (adding) return;
-    setAdding(true);
+    if (adding.current) return;
+    adding.current = true;
     try {
       await addSessionExercise(db, sessionId, exerciseId);
       router.back();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
-      setAdding(false);
+      adding.current = false;
     }
   };
 

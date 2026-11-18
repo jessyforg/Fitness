@@ -37,18 +37,32 @@ export function ExerciseFrames({ name, mediaUri }: { name: string; mediaUri: str
 export function DrawingCreditLine() {
   const text = `Exercise drawings: ${MEDIA_CREDIT.creator}, after ${MEDIA_CREDIT.adaptedFrom}, resized, ${MEDIA_CREDIT.licence}`;
   return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={text}
-      onPress={() => {
-        void Linking.openURL(MEDIA_CREDIT.licenceUrl);
-      }}
-      style={styles.credit}
-    >
-      <Text variant="caption" color="textMuted">
-        {`Exercise drawings: ${MEDIA_CREDIT.creator}, after ${MEDIA_CREDIT.adaptedFrom} · resized · ${MEDIA_CREDIT.licence}`}
-      </Text>
-    </Pressable>
+    <View style={styles.creditRow}>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={text}
+        onPress={() => {
+          void Linking.openURL(MEDIA_CREDIT.licenceUrl);
+        }}
+        style={[styles.credit, styles.creditText]}
+      >
+        <Text variant="caption" color="textMuted">
+          {`Exercise drawings: ${MEDIA_CREDIT.creator}, after ${MEDIA_CREDIT.adaptedFrom} · resized · ${MEDIA_CREDIT.licence}`}
+        </Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel="Exercise drawings source"
+        onPress={() => {
+          void Linking.openURL(MEDIA_CREDIT.projectUrl);
+        }}
+        style={styles.credit}
+      >
+        <Text variant="caption" color="textMuted">
+          Source
+        </Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -90,6 +104,8 @@ const styles = StyleSheet.create({
   },
   image: { width: '100%', height: '100%' },
   credit: { minHeight: touchTarget, justifyContent: 'center', paddingVertical: spacing.sm },
+  creditRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  creditText: { flex: 1 },
   thumb: {
     width: touchTarget,
     height: touchTarget,

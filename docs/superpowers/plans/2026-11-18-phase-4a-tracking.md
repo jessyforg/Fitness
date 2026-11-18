@@ -18,16 +18,16 @@
 
 ## Decisions
 
-| Decision                                                                                                                | Why                                                                                                      |
-| ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `exercises.load_mode` (migration 004): `external`, `bodyweight`, `weighted`, `assisted`. Sets copy it                   | Records and volume (Phase 6) must not treat assistance or added load as ordinary weight (review finding) |
-| Weight field label follows load mode: "Weight", "Added weight", "Assistance"; none for `bodyweight`                     | The number means different things                                                                        |
-| Volume counts completed `normal` sets with `external` load only                                                         | Avoids rewarding assistance; bodyweight load is unknown                                                  |
-| Rest timer starts from the last completed set's `completed_at`; default 90 s, adjustable per exercise (`target_rest_s`) | Survives restarts with no extra state                                                                    |
-| Cardio duration = elapsed time, or a manual override the user enters                                                    | Supports logging after the fact (requirement: manual distance and duration)                              |
-| Interval, mobility and general modes get a simple tracker now (timer, intensity 1–10, notes)                            | Every activity is recordable today; 4b replaces it for interval and mobility                             |
-| Minimal units choice (kg/lb, km/mi) in Profile                                                                          | Logging weight is unusable for lb users without it; the full profile stays in Phase 7                    |
-| Exercise pages show "Illustration credits · CC BY-SA 4.0" without a name; the name stays on About                       | Owner request; the licence allows credit on a credits screen                                             |
+| Decision                                                                                                                                                        | Why                                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `exercises.load_mode` (migration 004): `external`, `bodyweight`, `weighted`, `assisted`. Sets copy it                                                           | Records and volume (Phase 6) must not treat assistance or added load as ordinary weight (review finding) |
+| Weight field label follows load mode: "Weight", "Added weight", "Assistance"; none for `bodyweight`                                                             | The number means different things                                                                        |
+| Volume counts completed `normal` sets with `external` load only                                                                                                 | Avoids rewarding assistance; bodyweight load is unknown                                                  |
+| Rest timer starts from the last completed set's `completed_at`; default 90 s, adjustable per exercise (`target_rest_s`)                                         | Survives restarts with no extra state                                                                    |
+| Cardio duration = elapsed time, or a manual override the user enters                                                                                            | Supports logging after the fact (requirement: manual distance and duration)                              |
+| Interval, mobility and general modes get a simple tracker now (timer, intensity 1–10, notes)                                                                    | Every activity is recordable today; 4b replaces it for interval and mobility                             |
+| Minimal units choice (kg/lb, km/mi) in Profile                                                                                                                  | Logging weight is unusable for lb users without it; the full profile stays in Phase 7                    |
+| Exercise pages show "Illustration credits · CC BY-SA 4.0" without a name; later (owner request) About was replaced by one credit line at the end of the library | Owner request; the licence allows credit on a credits screen                                             |
 
 ## Review Focus
 

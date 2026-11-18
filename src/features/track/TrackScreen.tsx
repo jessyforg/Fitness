@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ErrorState, LoadingState } from '@/components';
@@ -21,11 +21,12 @@ export default function TrackScreen() {
   );
   const [activeId, setActiveId] = useState<string | null>(null);
   const [error, setError] = useState<string>();
-  const [starting, setStarting] = useState(false);
+  // A ref, not state: two taps in the same frame must not both start a session.
+  const starting = useRef(false);
 
   const start = async (activityTypeId: string) => {
-    if (starting) return;
-    setStarting(true);
+    if (starting.current) return;
+    starting.current = true;
     setError(undefined);
     try {
       const session = await startSession(db, { activityTypeId, now: currentTime() });
@@ -34,7 +35,7 @@ export default function TrackScreen() {
       if (e instanceof ActiveSessionError) setActiveId(e.activeSessionId);
       else setError(e instanceof Error ? e.message : String(e));
     } finally {
-      setStarting(false);
+      starting.current = false;
     }
   };
 

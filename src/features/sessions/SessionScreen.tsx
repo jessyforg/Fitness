@@ -51,9 +51,10 @@ export default function SessionScreen() {
 
 function Elapsed({ startedAt }: { startedAt: number }) {
   const now = useNow();
+  const elapsed = formatDuration(elapsedSeconds(startedAt, now));
   return (
-    <Text variant="numeric" accessibilityLabel="Elapsed time">
-      {formatDuration(elapsedSeconds(startedAt, now))}
+    <Text variant="numeric" accessibilityLabel={`Elapsed time ${elapsed}`}>
+      {elapsed}
     </Text>
   );
 }

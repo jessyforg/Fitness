@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Check, Plus, Timer, Trash2, X } from 'lucide-react-native';
-import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
 
 import { useDb, useQuery } from '@/db';
 import {
@@ -44,7 +44,7 @@ export function StrengthTracker({ session }: { session: SessionDetail }) {
 
   return (
     <>
-      <RestBanner session={session} />
+      <RestBanner session={session} save={save} />
       <SaveError error={error} />
       {session.exercises.map((exercise) => (
         <ExerciseCard
@@ -83,7 +83,8 @@ function ExerciseCard({
   const previous = useQuery(
     (d) => previousPerformance(d, exercise.exerciseId, sessionId),
     [exercise.exerciseId, sessionId],
-    ['sessions'],
+    // The previous session never changes during this one; no need to reload on every edit.
+    [],
   );
   const [confirm, setConfirm] = useState<
     { kind: 'set'; set: SessionSet } | { kind: 'exercise' } | null
@@ -108,7 +109,7 @@ function ExerciseCard({
         </View>
         <IconButton
           icon={Trash2}
-          label={`Remove ${exercise.name}`}
+          label={`Remove ${exercise.name} from this session`}
           onPress={() => setConfirm({ kind: 'exercise' })}
         />
       </View>
@@ -183,18 +184,20 @@ function SetRow({
   const showReps = exercise.measure === 'reps_weight' || exercise.measure === 'reps';
   const timed = exercise.measure === 'hold' || exercise.measure === 'duration';
   const timeLabel = exercise.measure === 'hold' ? 'Hold' : 'Duration';
+  // Two decimals so fractional plates (1.25 kg, 0.25 lb) show exactly as entered.
   const displayWeight =
-    set.weightG === null ? null : Math.round(fromGrams(set.weightG, unit) * 10) / 10;
+    set.weightG === null ? null : Math.round(fromGrams(set.weightG, unit) * 100) / 100;
+  const name = `${exercise.name} set ${number}`;
 
   return (
     <View style={[styles.setRow, done && styles.setDone]}>
       <View style={styles.setHeader}>
         <Text variant="label" color="textSecondary">{`Set ${number}`}</Text>
         <View style={styles.setActions}>
-          <IconButton icon={X} label={`Remove set ${number}`} onPress={onRemove} />
+          <IconButton icon={X} label={`Remove ${name}`} onPress={onRemove} />
           <Pressable
             accessibilityRole="checkbox"
-            accessibilityLabel={`Set ${number} done`}
+            accessibilityLabel={`${name} done`}
             accessibilityState={{ checked: done }}
             onPress={() => save(() => setCompleted(db, set.id, done ? null : currentTime()))}
             style={[styles.check, done && styles.checkOn]}
@@ -209,9 +212,9 @@ function SetRow({
             <NumberField
               label={weightLabel}
               unit={unit}
-              accessibilityLabel={`Set ${number} ${weightLabel.toLowerCase()} in ${unit}`}
+              accessibilityLabel={`${name} ${weightLabel.toLowerCase()} in ${unit}`}
               value={displayWeight}
-              decimals={1}
+              decimals={2}
               step={unit === 'kg' ? 2.5 : 5}
               min={0}
               max={unit === 'kg' ? 1000 : 2200}
@@ -225,7 +228,7 @@ function SetRow({
           <View style={styles.field}>
             <NumberField
               label="Reps"
-              accessibilityLabel={`Set ${number} reps`}
+              accessibilityLabel={`${name} reps`}
               value={set.reps}
               min={0}
               max={1000}
@@ -240,7 +243,7 @@ function SetRow({
             <NumberField
               label={timeLabel}
               unit="s"
-              accessibilityLabel={`Set ${number} ${timeLabel.toLowerCase()} in seconds`}
+              accessibilityLabel={`${name} ${timeLabel.toLowerCase()} in seconds`}
               value={set.holdS}
               step={5}
               min={0}
@@ -257,7 +260,7 @@ function SetRow({
 }
 
 /** Rest countdown after the most recently completed set, from its stored completion time. */
-function RestBanner({ session }: { session: SessionDetail }) {
+function RestBanner({ session, save }: { session: SessionDetail; save: Save }) {
   const db = useDb();
   const now = useNow();
   const [skipped, setSkipped] = useState<number | null>(null);
@@ -270,13 +273,26 @@ function RestBanner({ session }: { session: SessionDetail }) {
       }
     }
   }
-  if (!latest || skipped === latest.completedAt) return null;
-  const remaining = restRemaining(latest.completedAt, latest.exercise.targetRestS, now);
-  if (remaining <= 0) return null;
-  const { exercise, completedAt } = latest;
+  const completedAt = latest?.completedAt ?? null;
+  const targetS = latest?.exercise.targetRestS ?? 0;
+  const remaining = latest ? restRemaining(latest.completedAt, targetS, now) : 0;
+  const running = latest !== null && skipped !== completedAt && remaining > 0;
+
+  // Announce the start once. The countdown itself is not a live region: screen readers
+  // would otherwise read it out every second.
+  useEffect(() => {
+    if (completedAt !== null && currentTime() - completedAt < targetS * 1000) {
+      AccessibilityInfo.announceForAccessibility(`Rest started, ${formatDuration(targetS)}`);
+    }
+    // Only a newly completed set starts a rest; a changed target is not a new rest.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [completedAt]);
+
+  if (!running || !latest) return null;
+  const { exercise } = latest;
 
   return (
-    <View style={styles.rest} accessibilityLiveRegion="polite">
+    <View style={styles.rest} testID="rest-banner">
       <Timer size={20} color={colors.onAccent} />
       <Text variant="heading" color="onAccent" style={styles.flex}>
         {`Rest ${formatDuration(remaining)}`}
@@ -284,7 +300,7 @@ function RestBanner({ session }: { session: SessionDetail }) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Add 30 seconds of rest"
-        onPress={() => void setRestTarget(db, exercise.id, exercise.targetRestS + 30)}
+        onPress={() => save(() => setRestTarget(db, exercise.id, exercise.targetRestS + 30))}
         style={styles.restButton}
       >
         <Text variant="label" color="onAccent">

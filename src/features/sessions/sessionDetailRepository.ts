@@ -322,8 +322,8 @@ export async function addSet(db: Db, sessionExerciseId: string): Promise<string>
 }
 
 export async function updateSet(db: Db, setId: string, patch: SetPatch): Promise<void> {
-  checkCount('Reps', patch.reps, 10_000);
-  checkCount('Weight', patch.weightG, 10_000_000);
+  checkCount('Reps', patch.reps, 1000);
+  checkCount('Weight', patch.weightG, 1_000_000); // 1000 kg
   checkCount('Hold', patch.holdS, 86_400);
   const columns: [string, SqlValue][] = [];
   if (patch.reps !== undefined) columns.push(['reps', patch.reps]);

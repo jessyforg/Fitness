@@ -127,3 +127,38 @@ test('screen readers hear the unit with the label', async () => {
   await render(<NumberField label="Weight" unit="kg" value={null} onChange={jest.fn()} />);
   expect(screen.getByLabelText('Weight in kg')).toBeOnTheScreen();
 });
+
+describe('while typing (review fixes)', () => {
+  test('a stale value arriving mid-typing does not overwrite the text', async () => {
+    const onChange = jest.fn();
+    const props = { label: 'Weight', onChange, decimals: 2 };
+    const { rerender } = await render(<NumberField {...props} value={null} />);
+    await fireEvent(input(), 'focus');
+    await fireEvent.changeText(input(), '6');
+    await fireEvent.changeText(input(), '62');
+    await rerender(<NumberField {...props} value={6} />); // reload of the "6" write lands late
+    expect(input()).toHaveDisplayValue('62');
+    await fireEvent.changeText(input(), '62.5');
+    await rerender(<NumberField {...props} value={62} />);
+    expect(input()).toHaveDisplayValue('62.5');
+    expect(onChange).toHaveBeenLastCalledWith(62.5);
+  });
+
+  test('rapid stepper taps all count, even before the value catches up', async () => {
+    const onChange = jest.fn();
+    await render(
+      <NumberField label="Weight" value={10} step={2.5} decimals={1} onChange={onChange} />,
+    );
+    for (let i = 0; i < 4; i++) await fireEvent.press(increase());
+    expect(onChange).toHaveBeenLastCalledWith(20);
+    expect(input()).toHaveDisplayValue('20');
+  });
+
+  test('a value changed elsewhere still shows when the field is not focused', async () => {
+    const { rerender } = await render(
+      <NumberField label="Weight" value={5} onChange={jest.fn()} />,
+    );
+    await rerender(<NumberField label="Weight" value={8} onChange={jest.fn()} />);
+    expect(input()).toHaveDisplayValue('8');
+  });
+});

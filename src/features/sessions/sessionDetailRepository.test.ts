@@ -236,3 +236,12 @@ describe('previousPerformance', () => {
     expect(await previousPerformance(db, BENCH, next.id)).toEqual([]);
   });
 });
+
+test('values outside what the fields allow are rejected by the repository too', async () => {
+  const { db, session } = await strengthSession();
+  await addSessionExercise(db, session.id, BENCH);
+  const set = (await getSessionDetail(db, session.id))!.exercises[0]!.sets[0]!.id;
+  await expect(updateSet(db, set, { reps: 1001 })).rejects.toThrow(/Reps/);
+  await expect(updateSet(db, set, { weightG: 1_000_001 })).rejects.toThrow(/Weight/);
+  await updateSet(db, set, { reps: 1000, weightG: 1_000_000 });
+});

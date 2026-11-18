@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ChipGroup } from '@/components';
@@ -28,6 +29,7 @@ export function CardioTracker({ session }: { session: SessionDetail }) {
   const unit = prefs.data?.distanceUnit ?? 'km';
   const { error, save } = useSave();
   const cardio = session.cardio;
+  const [hrError, setHrError] = useState<string>();
 
   const distanceM = cardio?.distanceM ?? 0;
   const durationS = session.durationS ?? elapsedSeconds(session.startedAt, now);
@@ -85,17 +87,25 @@ export function CardioTracker({ session }: { session: SessionDetail }) {
           label="Average heart rate"
           unit="bpm"
           value={cardio?.avgHrBpm ?? null}
-          min={20}
-          max={250}
+          step={5}
           onChange={(v) => {
-            // Partial typing ("1", "14") is not a heart rate yet; save once it is plausible.
+            // Partial typing ("1", "14") is not a heart rate yet: save only plausible values,
+            // and say so instead of silently clamping.
             if (v === null || (v >= 20 && v <= 250)) {
+              setHrError(undefined);
               save(() =>
                 updateCardio(db, session.id, { avgHrBpm: v === null ? null : Math.round(v) }),
               );
+            } else {
+              setHrError('Heart rate must be 20–250 bpm');
             }
           }}
         />
+        {hrError ? (
+          <Text variant="label" color="danger">
+            {hrError}
+          </Text>
+        ) : null}
         {session.categoryKey === 'running_walking' ? (
           <NumberField
             label="Steps"

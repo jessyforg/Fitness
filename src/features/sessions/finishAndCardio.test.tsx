@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
 import { createTestDb } from '@/db/testing/createTestDb';
 import type { NodeDb } from '@/db/testing/nodeDriver';
@@ -50,6 +50,10 @@ describe('cardio tracker', () => {
     const { db, session } = await start('builtin:activity:indoor-cycling');
     await renderRouter(APP_DIR, { initialUrl: `/session/${session.id}` });
     await fireEvent.press(await screen.findByRole('button', { name: 'Where: Indoor' }));
+    await fireEvent.changeText(screen.getByLabelText('Average heart rate in bpm'), '15');
+    await fireEvent(screen.getByLabelText('Average heart rate in bpm'), 'blur');
+    expect(screen.getByText('Heart rate must be 20–250 bpm')).toBeOnTheScreen();
+    expect((await getSessionDetail(db, session.id))?.cardio?.avgHrBpm ?? null).toBeNull();
     await fireEvent.changeText(screen.getByLabelText('Average heart rate in bpm'), '142');
     await fireEvent.changeText(screen.getByLabelText('Resistance level'), '8');
     const cardio = (await getSessionDetail(db, session.id))?.cardio;
@@ -109,9 +113,22 @@ describe('simple tracker', () => {
     await renderRouter(APP_DIR, { initialUrl: `/session/${session.id}` });
     await fireEvent.press(await screen.findByRole('button', { name: 'Intensity 7 of 10' }));
     await fireEvent.changeText(screen.getByLabelText('Notes'), 'Felt good');
+    // Notes save after a short pause in typing, not on every character.
+    expect((await getSessionDetail(db, session.id))?.notes).toBeNull();
+    await act(async () => {
+      jest.advanceTimersByTime(600);
+    });
     expect(await getSessionDetail(db, session.id)).toMatchObject({
       intensity: 7,
       notes: 'Felt good',
     });
   });
+});
+
+test('notes are saved when leaving the field even before the pause', async () => {
+  const { db, session } = await start('builtin:activity:yoga');
+  await renderRouter(APP_DIR, { initialUrl: `/session/${session.id}` });
+  await fireEvent.changeText(await screen.findByLabelText('Notes'), 'Quick note');
+  await fireEvent(screen.getByLabelText('Notes'), 'blur');
+  expect((await getSessionDetail(db, session.id))?.notes).toBe('Quick note');
 });

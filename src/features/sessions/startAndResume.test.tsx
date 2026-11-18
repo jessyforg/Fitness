@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { cleanup, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
 import { createTestDb } from '@/db/testing/createTestDb';
 import type { NodeDb } from '@/db/testing/nodeDriver';
@@ -8,6 +8,12 @@ import type { NodeDb } from '@/db/testing/nodeDriver';
 import { getActiveSession, getSession, startSession } from './sessionRepository';
 
 const APP_DIR = path.resolve(__dirname, '../../../app');
+
+/** Unmounts the running app and starts it again on the same database: a real restart. */
+async function restart(url: string) {
+  await cleanup();
+  await renderRouter(APP_DIR, { initialUrl: url });
+}
 const RUNNING = 'builtin:activity:running';
 
 type TestGlobal = { __fittrackTestDb?: NodeDb };
@@ -67,7 +73,7 @@ describe('an unfinished session after a restart', () => {
     await startSession(db, { activityTypeId: RUNNING, now: Date.now() });
     await renderRouter(APP_DIR, { initialUrl: '/' });
     expect(await screen.findByText('Unfinished session')).toBeOnTheScreen();
-    await renderRouter(APP_DIR, { initialUrl: '/' }); // restart with the same data
+    await restart('/');
     expect(await screen.findByText('Unfinished session')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Resume' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Finish' })).toBeOnTheScreen();

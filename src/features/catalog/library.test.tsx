@@ -149,6 +149,10 @@ describe('drawing credit', () => {
     expect(credit).toHaveStyle({ minHeight: 48 });
     await fireEvent.press(credit);
     expect(openURL).toHaveBeenCalledWith('https://creativecommons.org/licenses/by-sa/4.0/');
+    await fireEvent.press(screen.getByRole('link', { name: 'Exercise drawings source' }));
+    expect(openURL).toHaveBeenLastCalledWith(
+      'https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389',
+    );
     openURL.mockRestore();
   });
 
