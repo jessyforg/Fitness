@@ -68,7 +68,8 @@ export function StrengthTracker({ session }: { session: SessionDetail }) {
   );
 }
 
-function ExerciseCard({
+/** One exercise of a session with its sets. Shared by the strength and mobility trackers. */
+export function ExerciseCard({
   sessionId,
   exercise,
   unit,

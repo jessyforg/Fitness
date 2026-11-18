@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useDb } from '@/db';
-import { NumberField, Text, TextField } from '@/design';
+import { View } from 'react-native';
+
+import { Card, Chip, NumberField, spacing, Text, TextField } from '@/design';
 
 import { updateSessionFields } from './sessionDetailRepository';
 import type { SessionDetail } from './types';
@@ -91,5 +93,43 @@ export function DurationField({ session, save }: { session: SessionDetail; save:
         Leave empty to use the timer, or enter how long it took if you are logging it afterwards.
       </Text>
     </>
+  );
+}
+
+const LEVELS = Array.from({ length: 10 }, (_, i) => i + 1);
+
+/** Effort from 1 (easy) to 10 (maximal); tapping the chosen level clears it. */
+export function IntensityPicker({ session, save }: { session: SessionDetail; save: Save }) {
+  const db = useDb();
+  return (
+    <Card style={{ gap: spacing.md }}>
+      <Text variant="label" color="textSecondary" accessibilityRole="header">
+        How hard was it? (1 easy – 10 maximal)
+      </Text>
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: spacing.sm,
+          paddingVertical: spacing.xs,
+        }}
+      >
+        {LEVELS.map((level) => (
+          <Chip
+            key={level}
+            label={String(level)}
+            accessibilityLabel={`Intensity ${level} of 10`}
+            selected={session.intensity === level}
+            onPress={() =>
+              save(() =>
+                updateSessionFields(db, session.id, {
+                  intensity: session.intensity === level ? null : level,
+                }),
+              )
+            }
+          />
+        ))}
+      </View>
+    </Card>
   );
 }
