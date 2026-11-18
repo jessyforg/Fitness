@@ -45,6 +45,9 @@ export function SessionSummary({ session }: { session: SessionDetail }) {
     stats.push(['Average heart rate', `${session.cardio.avgHrBpm} bpm`]);
   if (session.cardio?.steps) stats.push(['Steps', String(session.cardio.steps)]);
   if (volume > 0) stats.push(['Volume', formatWeight(volume, weightUnit, 0)]);
+  if (session.intervals) {
+    stats.push(['Rounds', `${session.intervals.roundsCompleted} of ${session.intervals.rounds}`]);
+  }
   if (session.intensity) stats.push(['Intensity', `${session.intensity} of 10`]);
 
   return (

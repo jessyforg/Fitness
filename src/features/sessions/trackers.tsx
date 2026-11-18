@@ -1,6 +1,7 @@
 import type { TrackingMode } from '@/domain/catalog';
 
 import { CardioTracker } from './CardioTracker';
+import { IntervalTracker } from './IntervalTracker';
 import { SimpleTracker } from './SimpleTracker';
 import { StrengthTracker } from './StrengthTracker';
 import type { SessionDetail } from './types';
@@ -12,7 +13,7 @@ import type { SessionDetail } from './types';
 const TRACKERS: Record<TrackingMode, (props: { session: SessionDetail }) => React.ReactNode> = {
   strength: StrengthTracker,
   cardio: CardioTracker,
-  interval: SimpleTracker,
+  interval: IntervalTracker,
   mobility: SimpleTracker,
   general: SimpleTracker,
 };
