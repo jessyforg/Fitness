@@ -22,7 +22,7 @@ React Native, Expo, TypeScript (strict), Expo Router, Expo SQLite, Zustand, Luci
 
 ## Credits
 
-Exercise drawings: Bryl Lim, [workout-guide](https://github.com/bryllim/workout-guide), partly adapted from [Everkinetic](https://github.com/everkinetic/data). Licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); resized to 256 px WebP for the app. The converted files in `assets/exercises/workout-guide/` remain CC BY-SA 4.0. Details are in the app under Profile → About and credits.
+Exercise drawings: Bryl Lim, [workout-guide](https://github.com/bryllim/workout-guide), partly adapted from [Everkinetic](https://github.com/everkinetic/data). Licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); resized to 256 px WebP for the app. The converted files in `assets/exercises/workout-guide/` remain CC BY-SA 4.0. In the app, the credit is the last line of the Exercise library.
 
 ## Getting started
 

@@ -113,7 +113,7 @@ Session lifecycle, shared by all modes: start → incremental saves → finish (
 
 - Drawings come from `bryllim/workout-guide` (CC BY-SA 4.0). `scripts/import-workout-guide.mjs` converts the frames listed in `assets/exercises/workout-guide/slugs.txt` to 256 px WebP (4.3 MB for 867 frames) and regenerates `src/features/catalog/exerciseMedia.generated.ts`, a static `require()` map, which Metro needs to bundle images.
 - `exerciseFrames(mediaUri)` resolves `workout-guide:<slug>` to three frames, or `null`.
-- The licence requires credit wherever the drawings are shown: each exercise page links to Profile → About and credits, which names the creator, the sources, the licence and the change made. Keep this if the screens change.
+- The licence requires a credit in a reasonable place: the last line of the Exercise library names the creator and source, says the drawings were resized, and links the licence (`DrawingCreditLine`). The owner chose this over a credits screen (2026-11-18). Keep it if the library changes.
 
 ## Persistence and reliability
 

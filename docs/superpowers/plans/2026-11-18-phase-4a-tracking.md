@@ -18,16 +18,16 @@
 
 ## Decisions
 
-| Decision | Why |
-|---|---|
-| `exercises.load_mode` (migration 004): `external`, `bodyweight`, `weighted`, `assisted`. Sets copy it | Records and volume (Phase 6) must not treat assistance or added load as ordinary weight (review finding) |
-| Weight field label follows load mode: "Weight", "Added weight", "Assistance"; none for `bodyweight` | The number means different things |
-| Volume counts completed `normal` sets with `external` load only | Avoids rewarding assistance; bodyweight load is unknown |
-| Rest timer starts from the last completed set's `completed_at`; default 90 s, adjustable per exercise (`target_rest_s`) | Survives restarts with no extra state |
-| Cardio duration = elapsed time, or a manual override the user enters | Supports logging after the fact (requirement: manual distance and duration) |
-| Interval, mobility and general modes get a simple tracker now (timer, intensity 1–10, notes) | Every activity is recordable today; 4b replaces it for interval and mobility |
-| Minimal units choice (kg/lb, km/mi) in Profile | Logging weight is unusable for lb users without it; the full profile stays in Phase 7 |
-| Exercise pages show "Illustration credits · CC BY-SA 4.0" without a name; the name stays on About | Owner request; the licence allows credit on a credits screen |
+| Decision                                                                                                                | Why                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `exercises.load_mode` (migration 004): `external`, `bodyweight`, `weighted`, `assisted`. Sets copy it                   | Records and volume (Phase 6) must not treat assistance or added load as ordinary weight (review finding) |
+| Weight field label follows load mode: "Weight", "Added weight", "Assistance"; none for `bodyweight`                     | The number means different things                                                                        |
+| Volume counts completed `normal` sets with `external` load only                                                         | Avoids rewarding assistance; bodyweight load is unknown                                                  |
+| Rest timer starts from the last completed set's `completed_at`; default 90 s, adjustable per exercise (`target_rest_s`) | Survives restarts with no extra state                                                                    |
+| Cardio duration = elapsed time, or a manual override the user enters                                                    | Supports logging after the fact (requirement: manual distance and duration)                              |
+| Interval, mobility and general modes get a simple tracker now (timer, intensity 1–10, notes)                            | Every activity is recordable today; 4b replaces it for interval and mobility                             |
+| Minimal units choice (kg/lb, km/mi) in Profile                                                                          | Logging weight is unusable for lb users without it; the full profile stays in Phase 7                    |
+| Exercise pages show "Illustration credits · CC BY-SA 4.0" without a name; the name stays on About                       | Owner request; the licence allows credit on a credits screen                                             |
 
 ## Review Focus
 
@@ -40,14 +40,17 @@
 ---
 
 ### Task 1: Credit line without a name
+
 Modify `src/features/catalog/ExerciseFrames.tsx` (text "Illustration credits · CC BY-SA 4.0", accessibility label "Illustration credits, CC BY-SA 4.0"). Test: the bench press page does not contain "Bryl Lim"; About still does. Commit.
 
 ### Task 2: Database hardening (deferred from the Phase 3 review)
+
 - `createSerialDb`: each transaction gets its own handle that throws "Transaction already finished" after commit or rollback.
 - `openExpoDb`: cache the opened Db in a module-level promise so remounts and retries reuse one connection.
 - Tests: using a stale `tx` throws; `openExpoDb` called twice returns the same Db (via the adapter seam in `expoDriver`, tested with a fake opener).
 
 ### Task 3: Load modes, preferences, units in Profile
+
 - Migration `004`: `ALTER TABLE exercises ADD COLUMN load_mode TEXT NOT NULL DEFAULT 'external' CHECK (...)`; set `assisted` for the three assisted exercises, `weighted` for weighted pull-up, chin-up and dip and for bodyweight-category `reps_weight` exercises, `bodyweight` for other bodyweight-category exercises.
 - `createCustomExercise` derives `load_mode` the same way.
 - `src/features/profile/preferencesRepository.ts`: `getPreferences(db): { weightUnit, distanceUnit }` (defaults kg, km), `setPreferences(db, partial, now)` (upserts the single `user_profile` row; notifies `['user_profile']`).
@@ -55,14 +58,17 @@ Modify `src/features/catalog/ExerciseFrames.tsx` (text "Illustration credits · 
 - Tests: migration counts per mode; custom exercise mode; preferences defaults, update, persistence; Profile chips change stored units.
 
 ### Task 4: Workout maths (`src/domain/workout.ts`)
+
 `formatDuration(s)` ("45:07", "1:02:03"); `elapsedSeconds(fromMs, nowMs)` (never negative); `paceSecondsPerUnit(distanceM, durationS, unit)` and `speedPerHour(distanceM, durationS, unit)` (null when distance or duration is 0); `formatPace(s)` ("5:30 /km"); `strengthVolumeGrams(sets)` (completed, normal, external only); `restRemaining(completedAtMs, targetS, nowMs)`. Table-driven tests including zero and edge inputs.
 
 ### Task 5: Session detail repository
+
 In `src/features/sessions/`: `getSessionDetail(db, id)` (session, exercises with sets, cardio details); `addSessionExercise(db, sessionId, exerciseId)` (snapshots name, copies load mode, position = count, adds one empty set); `removeSessionExercise` (re-numbers positions); `addSet` (copies the previous set's values, uncompleted); `updateSet(db, setId, patch)`; `setCompleted(db, setId, completedAtOrNull)`; `removeSet` (re-numbers); `setRestTarget`; `updateCardio(db, sessionId, patch)` (upsert); `updateSessionFields(db, id, { notes?, intensity?, durationOverrideS? })`; `previousPerformance(db, exerciseId, beforeSessionId)` (completed sets from the latest completed session that used it). Only in-progress sessions can be edited (throws otherwise). All writes notify `['sessions']`. Tests cover each, the in-progress guard, contiguous positions, and that 20 concurrent `updateSet` calls leave the last value.
 
 `finishSession` change: uses `durationOverrideS` when set.
 
 ### Task 6: Starting and resuming
+
 - Track tab: category cards → activity types (single-type categories start directly) → `startSession` → `/session/<id>`. If `ActiveSessionError`: dialog "You have a session in progress" with "Resume it".
 - `ActiveSessionBar` above the tab bar (custom `tabBar` rendering the bar plus `BottomTabBar`): title and live elapsed time; tap → session screen. Hidden when none.
 - Home: "Unfinished session" card with Resume, Finish and Discard when one exists.
@@ -70,13 +76,16 @@ In `src/features/sessions/`: `getSessionDetail(db, id)` (session, exercises with
 - Tests: start from Track lands on the session screen; second start offers resume; bar visible on all tabs while active; restart (re-render with the same DB) shows the bar and Home card.
 
 ### Task 7: Strength and bodyweight tracker
+
 `/session/[id]` (stack screen with header actions Finish and Discard) renders by tracking mode. Strength tracker: exercise cards with previous performance ("Last time: 60 kg × 8, 60 kg × 8"), set rows (number, weight field per load mode, reps or hold seconds or duration seconds per measure, done toggle 48 dp), add set, remove set (long press → confirm), remove exercise (menu → confirm), add exercise (`/session/[id]/add-exercise` picker reusing library search; strength and bodyweight categories first), rest timer banner after a completed set (remaining time, +30 s, skip), session notes. Tests: add exercise, log two sets, values persist after re-render, previous performance shown in a second session, assisted exercise shows "Assistance", rest banner appears after completing a set.
 
 ### Task 8: Cardio tracker, simple tracker, finish and summary
+
 - Cardio tracker: live elapsed time, distance, optional duration override, steps (walking/running), average heart rate, environment (indoor/outdoor), resistance level (cycling and machines); live pace and speed.
 - Simple tracker (interval, mobility, general): elapsed time, duration override, intensity 1–10, notes.
 - Finish: confirm dialog → `finishSession` → the same route shows a read-only summary (duration, exercises and completed sets, volume or distance, pace, speed). Discard: destructive confirm → back to Track.
 - Tests: cardio entry and pace display; manual duration override used on finish; finish twice → one completed session; discard returns to Track and clears the bar; summary values.
 
 ### Task 9: Docs and verification
+
 Docs (FEATURE_STATUS, ROADMAP, TESTING_STRATEGY device checklist incl. force-close mid-workout, DATABASE_SCHEMA migration 004, ARCHITECTURE tracker registry), typecheck, lint, tests, format check, Android export, expo-doctor, final review.

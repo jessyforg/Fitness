@@ -92,5 +92,5 @@ Added at the owner's request after Phase 3. Plan: [docs/superpowers/plans/2026-1
 - **Objective:** a standalone build on the owner's Android phone.
 - **Tasks:** app icon, splash and identifiers; Android APK build; install and smoke test; written checklist for public release (privacy policy, store requirements, iOS verification, optional sync).
 - **Acceptance:** the installed app runs without the development server and keeps data across updates.
-- **Licence tasks before any public release:** publish the resized drawings (`assets/exercises/workout-guide/`) somewhere public under CC BY-SA 4.0 and link it from About; app-store DRM (notably iOS) is only acceptable under CC BY-SA if that DRM-free copy exists.
+- **Licence tasks before any public release:** publish the resized drawings (`assets/exercises/workout-guide/`) somewhere public under CC BY-SA 4.0 and link it from the library credit line; app-store DRM (notably iOS) is only acceptable under CC BY-SA if that DRM-free copy exists.
 - **Limitations:** iOS build and store submission are documented, not performed.

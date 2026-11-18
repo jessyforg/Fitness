@@ -1,12 +1,11 @@
-import { router } from 'expo-router';
 import { Dumbbell } from 'lucide-react-native';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { colors, radii, spacing, Text, touchTarget } from '@/design';
 
 import { exerciseFrames, MEDIA_CREDIT } from './exerciseMedia';
 
-/** The three movement frames of an exercise, with the credit the licence requires. */
+/** The three movement frames of an exercise. The licence credit is in the library footer. */
 export function ExerciseFrames({ name, mediaUri }: { name: string; mediaUri: string | null }) {
   const frames = exerciseFrames(mediaUri);
   if (!frames) return null;
@@ -27,17 +26,29 @@ export function ExerciseFrames({ name, mediaUri }: { name: string; mediaUri: str
           </View>
         ))}
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Illustration credits, ${MEDIA_CREDIT.licence}`}
-        onPress={() => router.push('/about')}
-        style={styles.credit}
-      >
-        <Text variant="caption" color="textMuted">
-          {`Illustration credits · ${MEDIA_CREDIT.licence}`}
-        </Text>
-      </Pressable>
     </View>
+  );
+}
+
+/**
+ * The attribution CC BY-SA 4.0 requires for the drawings: creator, source, that they were
+ * changed, and the licence (tapping opens it). Shown once, at the end of the exercise library.
+ */
+export function DrawingCreditLine() {
+  const text = `Exercise drawings: ${MEDIA_CREDIT.creator}, after ${MEDIA_CREDIT.adaptedFrom}, resized, ${MEDIA_CREDIT.licence}`;
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={text}
+      onPress={() => {
+        void Linking.openURL(MEDIA_CREDIT.licenceUrl);
+      }}
+      style={styles.credit}
+    >
+      <Text variant="caption" color="textMuted">
+        {`Exercise drawings: ${MEDIA_CREDIT.creator}, after ${MEDIA_CREDIT.adaptedFrom} · resized · ${MEDIA_CREDIT.licence}`}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -78,7 +89,7 @@ const styles = StyleSheet.create({
     padding: spacing.xs,
   },
   image: { width: '100%', height: '100%' },
-  credit: { minHeight: touchTarget, justifyContent: 'center' },
+  credit: { minHeight: touchTarget, justifyContent: 'center', paddingVertical: spacing.sm },
   thumb: {
     width: touchTarget,
     height: touchTarget,

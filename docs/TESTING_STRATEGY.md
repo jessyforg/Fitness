@@ -43,8 +43,8 @@ Repository tests use Node's built-in `node:sqlite` (no extra dependency) through
 ### Phase 3.5 (pending, for the owner)
 
 1. Exercise library: most rows show a small drawing; scrolling the long list stays smooth.
-2. Open "Barbell bench press": three drawings show the movement; the credit line under them opens About and credits.
-3. Profile → About and credits: the links open in the browser.
+2. Open "Barbell bench press": three drawings show the movement, with no credit text on the page.
+3. Scroll to the end of the Exercise library: one grey credit line; tapping it opens the licence in the browser.
 4. With Android's largest font size, the three drawings wrap onto more rows instead of overflowing.
 5. Existing install: your custom exercises from Phase 3 are still there after updating.
 
