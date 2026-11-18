@@ -9,4 +9,7 @@ module.exports = {
       '<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js',
   },
   testPathIgnorePatterns: ['/node_modules/', '/.superpowers/'],
+  // The first render in a suite lazily loads React Native modules; on a cold cache under
+  // load (Windows) that alone has exceeded the 5s default.
+  testTimeout: 15000,
 };

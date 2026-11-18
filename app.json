@@ -19,7 +19,7 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.fittrack.app"
     },
-    "plugins": ["expo-router", "expo-status-bar"],
+    "plugins": ["expo-router", "expo-status-bar", "expo-sqlite", "expo-asset"],
     "scheme": "fittrack",
     "backgroundColor": "#0B0D10",
     "experiments": {

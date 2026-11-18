@@ -42,6 +42,13 @@ Read these before changing anything substantial:
 - `npx expo export --platform android --output-dir <scratch dir>` — confirms the Android bundle builds without a device.
 - `npx expo-doctor` — dependency and config health.
 
+## Database notes
+
+- Inside `db.transaction(async (tx) => ...)` use only `tx`. The outer `db` queues behind the open transaction and would deadlock.
+- Repositories call `notifyChange([...tables])` after a successful write so `useQuery` screens refresh.
+- `node:sqlite` is for tests only (`src/db/testing/`); Metro cannot bundle it.
+- Never edit a shipped migration or seed id; add a new migration.
+
 ## Expo and tooling notes
 
 - Expo SDK 58 (React Native 0.88, React 19.3, TypeScript 6). Expo changes between SDKs: check the versioned docs at `https://docs.expo.dev/versions/v58.0.0/` rather than relying on memory.

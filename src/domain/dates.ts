@@ -1,0 +1,31 @@
+const MS_PER_MINUTE = 60_000;
+
+function pad(n: number, width = 2): string {
+  return String(n).padStart(width, '0');
+}
+
+/**
+ * Calendar date (YYYY-MM-DD) of an instant in a timezone.
+ * `offsetMinutes` follows JavaScript's sign convention (UTC+8 is -480) and defaults to the
+ * device's offset at that instant, so stored dates match what the user saw on their calendar.
+ */
+export function toLocalDate(
+  instantMs: number,
+  offsetMinutes: number = new Date(instantMs).getTimezoneOffset(),
+): string {
+  const shifted = new Date(instantMs - offsetMinutes * MS_PER_MINUTE);
+  return `${pad(shifted.getUTCFullYear(), 4)}-${pad(shifted.getUTCMonth() + 1)}-${pad(shifted.getUTCDate())}`;
+}
+
+const LOCAL_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** True for a real calendar date in YYYY-MM-DD form. */
+export function isLocalDate(value: string): boolean {
+  const match = LOCAL_DATE.exec(value);
+  if (!match) return false;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+  );
+}
