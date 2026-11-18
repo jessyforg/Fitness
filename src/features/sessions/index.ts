@@ -1,4 +1,6 @@
 // Public surface of the sessions feature for other features.
 export { ActiveSessionBar } from './ActiveSessionBar';
 export { ActiveSessionCard } from './ActiveSessionCard';
-export { ActiveSessionError, startSession } from './sessionRepository';
+export { DEFAULT_REST_S } from './sessionDetailRepository';
+export { ActiveSessionError, finishSession, startSession } from './sessionRepository';
+export type { Session } from './types';

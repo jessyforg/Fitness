@@ -46,6 +46,11 @@ export type SessionExercise = {
   measure: ExerciseMeasure;
   loadMode: LoadMode;
   mediaUri: string | null;
+  /** Targets copied from the routine the session was started from. */
+  targetSets: number | null;
+  targetRepsMin: number | null;
+  targetRepsMax: number | null;
+  targetHoldS: number | null;
   sets: SessionSet[];
 };
 

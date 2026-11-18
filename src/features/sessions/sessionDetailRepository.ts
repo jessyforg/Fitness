@@ -44,6 +44,10 @@ type ExerciseRow = {
   measure: ExerciseMeasure;
   load_mode: LoadMode;
   media_uri: string | null;
+  target_sets: number | null;
+  target_reps_min: number | null;
+  target_reps_max: number | null;
+  target_hold_s: number | null;
 };
 
 type SetRow = {
@@ -83,7 +87,8 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
 
   const exerciseRows = await db.all<ExerciseRow>(
     `SELECT se.id, se.exercise_id, se.exercise_name, se.position, se.target_rest_s,
-            e.measure, e.load_mode, e.media_uri
+            e.measure, e.load_mode, e.media_uri, se.target_sets, se.target_reps_min,
+            se.target_reps_max, se.target_hold_s
      FROM session_exercises se JOIN exercises e ON e.id = se.exercise_id
      WHERE se.session_id = ? ORDER BY se.position`,
     [id],
@@ -149,6 +154,10 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
     measure: e.measure,
     loadMode: e.load_mode,
     mediaUri: e.media_uri,
+    targetSets: e.target_sets,
+    targetRepsMin: e.target_reps_min,
+    targetRepsMax: e.target_reps_max,
+    targetHoldS: e.target_hold_s,
     sets: setRows.filter((s) => s.session_exercise_id === e.id).map(toSet),
   }));
 
