@@ -22,6 +22,8 @@ export type ExerciseSummary = {
   equipment: Equipment;
   primaryMuscles: Muscle[];
   isBuiltin: boolean;
+  /** Drawing reference such as 'workout-guide:bench-press'; null when there is none. */
+  mediaUri: string | null;
 };
 
 export type ExerciseDetail = ExerciseSummary & {

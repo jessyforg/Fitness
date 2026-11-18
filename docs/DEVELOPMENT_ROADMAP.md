@@ -6,7 +6,8 @@ Each phase ends with a report to the owner and waits for approval before the nex
 | -------------------------------------------- | ------------------------- |
 | 1 Architecture                               | Complete                  |
 | 2 Setup, design system, navigation           | Complete                  |
-| 3 Database and catalogue                     | Complete, awaiting review |
+| 3 Database and catalogue                     | Complete                  |
+| 3.5 Exercise illustrations, larger catalogue | Complete, awaiting review |
 | 4a Strength, bodyweight and cardio tracking  | Not started               |
 | 4b HIIT, mobility, sports and other tracking | Not started               |
 | 5 Programs and routines                      | Not started               |
@@ -36,12 +37,21 @@ Each phase ends with a report to the owner and waits for approval before the nex
 - **Acceptance:** migrations run from an empty database and are repeatable; the seeded catalogue is browsable and searchable; custom exercises persist across restart; the one-active-session rule holds.
 - **Tests:** migration tests, repository integration tests, unit conversion tests.
 
+## Phase 3.5 — Exercise illustrations and larger catalogue
+
+Added at the owner's request after Phase 3. Plan: [docs/superpowers/plans/2026-11-18-phase-3-5-exercise-illustrations.md](superpowers/plans/2026-11-18-phase-3-5-exercise-illustrations.md).
+
+- **Objective:** drawings for exercises, a catalogue of 295 exercises, in-app credits.
+- **Acceptance:** 289 exercises show three frames and a thumbnail; every new exercise has our own description and instructions; credits screen present; upgrades keep custom exercises.
+- **Limitations:** 6 built-in exercises and all custom exercises have no drawing. Muscle and category assignments for the imported exercises were curated by the developer and have not been reviewed by a coach.
+
 ## Phase 4a — Strength, bodyweight and cardio tracking
 
 - **Objective:** the two most-used trackers, fully reliable.
 - **Tasks:** active-session bar; strength tracker (exercises, sets, reps, weight, rest timer, previous performance); bodyweight support (holds, added weight, assistance); cardio tracker (manual and timed entry, pace and speed); finish, discard and resume flows.
 - **Acceptance:** a session logged set by set survives force-closing the app at any point; resume restores it exactly; finishing twice cannot duplicate it; kg and lb entry round-trip exactly; pace and speed are correct.
 - **Tests:** session persistence and recovery, volume, pace, speed, conversion, duplicate-action tests.
+- **Decide before records ship:** assisted exercises (assisted pull-up, chin-up, dip) store the _assistance_ weight, where less is harder; weighted pull-up, chin-up and dip store the _added_ weight. Weight records and volume must not treat these as ordinary load. Also first: give each transaction its own `tx` handle that stops working after commit, and share one database connection across provider remounts (deferred from the Phase 3 review).
 
 ## Phase 4b — HIIT, mobility, sports and other tracking
 
@@ -82,4 +92,5 @@ Each phase ends with a report to the owner and waits for approval before the nex
 - **Objective:** a standalone build on the owner's Android phone.
 - **Tasks:** app icon, splash and identifiers; Android APK build; install and smoke test; written checklist for public release (privacy policy, store requirements, iOS verification, optional sync).
 - **Acceptance:** the installed app runs without the development server and keeps data across updates.
+- **Licence tasks before any public release:** publish the resized drawings (`assets/exercises/workout-guide/`) somewhere public under CC BY-SA 4.0 and link it from About; app-store DRM (notably iOS) is only acceptable under CC BY-SA if that DRM-free copy exists.
 - **Limitations:** iOS build and store submission are documented, not performed.

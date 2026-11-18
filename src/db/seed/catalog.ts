@@ -29,6 +29,8 @@ export type SeedExercise = {
   secondaryMuscles: Muscle[];
   description: string;
   instructions: string[];
+  /** workout-guide drawing slug, stored as media_uri 'workout-guide:<slug>'. */
+  mediaSlug?: string;
 };
 
 const category = (key: string, name: string, trackingMode: TrackingMode): SeedCategory => ({
@@ -48,7 +50,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
   category('sports_other', 'Sports and other', 'general'),
 ];
 
-const categoryId = (key: string): string => {
+export const seedCategoryId = (key: string): string => {
   const found = SEED_CATEGORIES.find((c) => c.key === key);
   if (!found) throw new Error(`Unknown seed category ${key}`);
   return found.id;
@@ -61,7 +63,7 @@ const activity = (
   supportsDistance = false,
 ): SeedActivityType => ({
   id: `builtin:activity:${slug}`,
-  categoryId: categoryId(categoryKey),
+  categoryId: seedCategoryId(categoryKey),
   name,
   supportsDistance,
 });
@@ -101,7 +103,7 @@ type ExerciseSpec = Omit<SeedExercise, 'id' | 'categoryId'> & { slug: string };
 const exercises = (categoryKey: string, specs: ExerciseSpec[]): SeedExercise[] =>
   specs.map(({ slug, ...rest }) => ({
     id: `builtin:exercise:${slug}`,
-    categoryId: categoryId(categoryKey),
+    categoryId: seedCategoryId(categoryKey),
     ...rest,
   }));
 

@@ -1,7 +1,7 @@
 import { validateExerciseInput, type ExerciseInput } from './exerciseInput';
 
 const valid: ExerciseInput = {
-  name: '  Landmine press ',
+  name: '  Zercher squat ',
   categoryId: 'builtin:category:strength',
   equipment: 'barbell',
   measure: 'reps_weight',
@@ -13,7 +13,7 @@ const valid: ExerciseInput = {
 describe('validateExerciseInput', () => {
   test('accepts valid input and trims text', () => {
     const result = validateExerciseInput(valid);
-    expect(result).toEqual({ ok: true, value: { ...valid, name: 'Landmine press' } });
+    expect(result).toEqual({ ok: true, value: { ...valid, name: 'Zercher squat' } });
   });
 
   test('requires a name', () => {
@@ -71,6 +71,6 @@ describe('validateExerciseInput', () => {
 });
 
 test('collapses repeated spaces inside the name', () => {
-  const result = validateExerciseInput({ ...valid, name: '  Landmine    press ' });
-  expect(result.ok && result.value.name).toBe('Landmine press');
+  const result = validateExerciseInput({ ...valid, name: '  Zercher    squat ' });
+  expect(result.ok && result.value.name).toBe('Zercher squat');
 });

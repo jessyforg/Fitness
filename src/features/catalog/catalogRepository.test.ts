@@ -16,7 +16,7 @@ const STRENGTH = 'builtin:category:strength';
 const NOW = Date.UTC(2026, 10, 17, 9, 0);
 
 const input: ExerciseInput = {
-  name: 'Landmine press',
+  name: 'Zercher squat',
   categoryId: STRENGTH,
   equipment: 'barbell',
   measure: 'reps_weight',
@@ -82,20 +82,33 @@ describe('searchExercises', () => {
   test('matches part of the name, ignoring case, sorted by name', async () => {
     const db = await createTestDb();
     const results = await searchExercises(db, { query: 'BENCH' });
-    expect(results.map((r) => r.name)).toEqual(['Barbell bench press', 'Dumbbell bench press']);
-    expect(results[0]).toEqual({
+    const names = results.map((r) => r.name);
+    expect(names).toEqual(expect.arrayContaining(['Barbell bench press', 'Dumbbell bench press']));
+    for (const name of names) expect(name.toLowerCase()).toContain('bench');
+    expect(names).toEqual(
+      [...names].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })),
+    );
+    expect(results.find((r) => r.name === 'Barbell bench press')).toEqual({
       id: 'builtin:exercise:barbell-bench-press',
       name: 'Barbell bench press',
       categoryId: STRENGTH,
       equipment: 'barbell',
       primaryMuscles: ['chest'],
       isBuiltin: true,
+      mediaUri: 'workout-guide:bench-press',
     });
   });
 
-  test.each(['%', '_', "'", '100%', 'a_b'])('treats %p literally', async (query) => {
+  test.each(['%', '_', '100%', 'a_b'])('treats %p literally', async (query) => {
     const db = await createTestDb();
     expect(await searchExercises(db, { query })).toEqual([]);
+  });
+
+  test('an apostrophe matches only names containing one', async () => {
+    const db = await createTestDb();
+    const names = (await searchExercises(db, { query: "'" })).map((r) => r.name);
+    expect(names.length).toBeGreaterThan(0);
+    for (const name of names) expect(name).toContain("'");
   });
 
   test('combines muscle, equipment and category filters', async () => {
@@ -105,7 +118,11 @@ describe('searchExercises', () => {
       equipment: 'dumbbell',
       categoryId: STRENGTH,
     });
-    expect(results.map((r) => r.name)).toEqual(['Dumbbell bench press']);
+    expect(results.map((r) => r.name)).toContain('Dumbbell bench press');
+    for (const r of results) {
+      expect(r).toMatchObject({ equipment: 'dumbbell', categoryId: STRENGTH });
+      expect(r.primaryMuscles).toContain('chest');
+    }
   });
 
   test('a muscle filter matches primary muscles only', async () => {
@@ -118,7 +135,9 @@ describe('searchExercises', () => {
   test('excludes archived exercises', async () => {
     const db = await createTestDb();
     await db.run("UPDATE exercises SET archived_at = 1 WHERE name = 'Plank'");
-    expect(await searchExercises(db, { query: 'plank' })).toHaveLength(1);
+    const names = (await searchExercises(db, { query: 'plank' })).map((r) => r.name);
+    expect(names).not.toContain('Plank');
+    expect(names).toContain('Side plank');
   });
 
   test('returns everything with no filters', async () => {
@@ -161,7 +180,7 @@ describe('createCustomExercise', () => {
     if (!result.ok) return;
     expect(result.id).toMatch(/^[0-9a-f-]{36}$/);
     expect(await getExercise(db, result.id)).toMatchObject({
-      name: 'Landmine press',
+      name: 'Zercher squat',
       isBuiltin: false,
       description: 'Angled press.',
       instructions: [],
@@ -214,7 +233,7 @@ describe('archiveExercise', () => {
     const created = await createCustomExercise(db, input, NOW);
     if (!created.ok) throw new Error('setup failed');
     await archiveExercise(db, created.id, NOW);
-    expect(await searchExercises(db, { query: 'landmine' })).toEqual([]);
+    expect(await searchExercises(db, { query: 'zercher' })).toEqual([]);
     expect(await getExercise(db, created.id)).not.toBeNull();
   });
 
@@ -256,7 +275,7 @@ describe('duplicate names (review fixes)', () => {
       createCustomExercise(db, input, NOW),
     ]);
     expect(results.filter((r) => r.ok)).toHaveLength(1);
-    expect(await searchExercises(db, { query: 'landmine' })).toHaveLength(1);
+    expect(await searchExercises(db, { query: 'zercher' })).toHaveLength(1);
   });
 
   test('a name with % or _ is found by searching for it literally', async () => {

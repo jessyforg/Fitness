@@ -42,6 +42,12 @@ Read these before changing anything substantial:
 - `npx expo export --platform android --output-dir <scratch dir>` — confirms the Android bundle builds without a device.
 - `npx expo-doctor` — dependency and config health.
 
+## Exercise drawings
+
+- The drawings in `assets/exercises/workout-guide/` are CC BY-SA 4.0: any screen showing them must keep a path to the credits (Profile → About and credits). Don't remove `MEDIA_CREDIT` or the credit line.
+- Don't edit `exerciseMedia.generated.ts` by hand; re-run `scripts/import-workout-guide.mjs`.
+- Do not use exercises-dataset images (Gym visual) — they are not licensed to this project.
+
 ## Database notes
 
 - Inside `db.transaction(async (tx) => ...)` use only `tx`. The outer `db` queues behind the open transaction and would deadlock.

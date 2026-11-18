@@ -1,6 +1,6 @@
 # Database schema
 
-Status: implemented in Phase 3 as migrations `001_initial` (schema) and `002_seed_catalogue` (built-in catalogue), in `src/db/migrations/`. The SQL there is authoritative; this document explains it.
+Status: implemented as migrations `001_initial` (schema), `002_seed_catalogue` (46 exercises, Phase 3) and `003_seed_illustrated_exercises` (249 more exercises and drawings, Phase 3.5), in `src/db/migrations/`. The SQL there is authoritative; this document explains it.
 
 ## Changes made during implementation
 
@@ -11,6 +11,7 @@ Status: implemented in Phase 3 as migrations `001_initial` (schema) and `002_see
 | `exercises.instructions` stores newline-separated steps                                                                                                                                                     | Simple numbered display without JSON                                              |
 | Muscles are validated against a fixed list in `src/domain/catalog.ts`, not a SQL CHECK                                                                                                                      | One list shared by validation, filters and labels                                 |
 | Extra CHECKs: `ended_at >= started_at`; personal records reference exactly one of exercise or activity type; scheduled activities need a routine or activity type; `user_profile.id = 1`; heart rate 20-250 | They encode rules already stated below                                            |
+| `exercises.media_uri` holds `workout-guide:<slug>`; the app maps it to bundled images. Unknown values mean "no drawing"                                                                                     | Images ship with the app; the database stores only a reference                    |
 | `local_date` columns have a shape CHECK only (`YYYY-MM-DD`); calendar validity is checked in `src/domain/dates.ts`                                                                                          | SQLite has no date validator                                                      |
 
 ## Conventions

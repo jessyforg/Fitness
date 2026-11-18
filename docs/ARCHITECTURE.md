@@ -26,7 +26,7 @@ Added, with reasons:
 | `jest-expo`, `@testing-library/react-native`               | Tests                                              |
 | ESLint (Expo config), Prettier                             | Linting and formatting                             |
 
-**Installed in Phase 2:** Expo SDK 58 (React Native 0.88, React 19.3, TypeScript 6), Expo Router 58, Lucide, `react-native-svg`, Zustand, Jest 30 with `jest-expo`, React Native Testing Library 14 (+ `test-renderer` 1.3), ESLint 9 with `eslint-config-expo`, Prettier, `@types/node`. **Added in Phase 3:** `expo-sqlite`, `expo-crypto`, and `expo-asset` (required by `expo-sqlite`). The other packages listed above arrive with the phase that needs them. The app stays Expo Go compatible throughout the MVP: no custom native code.
+**Installed in Phase 2:** Expo SDK 58 (React Native 0.88, React 19.3, TypeScript 6), Expo Router 58, Lucide, `react-native-svg`, Zustand, Jest 30 with `jest-expo`, React Native Testing Library 14 (+ `test-renderer` 1.3), ESLint 9 with `eslint-config-expo`, Prettier, `@types/node`. **Added in Phase 3:** `expo-sqlite`, `expo-crypto`, and `expo-asset` (required by `expo-sqlite`). **Phase 3.5:** no new packages. The image converter `sharp` is used only by `scripts/import-workout-guide.mjs` and installed with `npm install --no-save sharp`. The other packages listed above arrive with the phase that needs them. The app stays Expo Go compatible throughout the MVP: no custom native code.
 
 **Typography:** the platform system font (Roboto on Android). No custom font package for now; this can be revisited during release polish.
 
@@ -108,6 +108,12 @@ Session lifecycle, shared by all modes: start → incremental saves → finish (
 - `DatabaseProvider` opens and migrates the database at startup, with a loading state and an error state that offers a retry.
 - `changes.ts`: repositories call `notifyChange([...tables])` after a committed write; `useQuery(load, deps, tables)` re-runs when one of its tables changes.
 - User-created ids come from `src/lib/ids.ts` (`expo-crypto` UUID v4).
+
+## Exercise illustrations (Phase 3.5)
+
+- Drawings come from `bryllim/workout-guide` (CC BY-SA 4.0). `scripts/import-workout-guide.mjs` converts the frames listed in `assets/exercises/workout-guide/slugs.txt` to 256 px WebP (4.3 MB for 867 frames) and regenerates `src/features/catalog/exerciseMedia.generated.ts`, a static `require()` map, which Metro needs to bundle images.
+- `exerciseFrames(mediaUri)` resolves `workout-guide:<slug>` to three frames, or `null`.
+- The licence requires credit wherever the drawings are shown: each exercise page links to Profile → About and credits, which names the creator, the sources, the licence and the change made. Keep this if the screens change.
 
 ## Persistence and reliability
 

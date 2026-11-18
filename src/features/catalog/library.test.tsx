@@ -5,16 +5,23 @@ import { fireEvent, renderRouter, screen, testRouter } from 'expo-router/testing
 // Absolute path: see CLAUDE.md (drive-letter case on Windows).
 const APP_DIR = path.resolve(__dirname, '../../../app');
 
+// The list renders lazily; the alphabetically first exercise shows that it has loaded.
+const FIRST_EXERCISE = 'Ab wheel rollout';
+
 async function openLibrary() {
   await renderRouter(APP_DIR, { initialUrl: '/library' });
-  await screen.findByText('Barbell bench press');
+  await screen.findByText(FIRST_EXERCISE);
+}
+
+async function search(text: string) {
+  await fireEvent.changeText(screen.getByLabelText('Search exercises'), text);
 }
 
 describe('exercise library', () => {
   test('is reachable from the Track tab', async () => {
     await renderRouter(APP_DIR, { initialUrl: '/track' });
     await fireEvent.press(await screen.findByText('Exercise library'));
-    expect(await screen.findByText('Barbell bench press')).toBeOnTheScreen();
+    expect(await screen.findByText(FIRST_EXERCISE)).toBeOnTheScreen();
   });
 
   test('search narrows the list by name', async () => {
@@ -27,8 +34,8 @@ describe('exercise library', () => {
   test('a muscle filter narrows the list', async () => {
     await openLibrary();
     await fireEvent.press(screen.getByRole('button', { name: 'Triceps' }));
-    expect(await screen.findByText('Triceps pushdown')).toBeOnTheScreen();
-    expect(screen.queryByText('Barbell back squat')).not.toBeOnTheScreen();
+    expect(await screen.findByText('Assisted dip')).toBeOnTheScreen();
+    expect(screen.queryByText(FIRST_EXERCISE)).not.toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Triceps' })).toBeSelected();
   });
 
@@ -37,13 +44,14 @@ describe('exercise library', () => {
     await fireEvent.changeText(screen.getByLabelText('Search exercises'), 'zzzz');
     expect(await screen.findByText('No exercises match')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Clear filters' }));
-    expect(await screen.findByText('Barbell bench press')).toBeOnTheScreen();
+    expect(await screen.findByText(FIRST_EXERCISE)).toBeOnTheScreen();
     expect(screen.getByLabelText('Search exercises')).toHaveDisplayValue('');
   });
 
   test('opening an exercise shows its muscles and instructions', async () => {
     await openLibrary();
-    await fireEvent.press(screen.getByText('Barbell bench press'));
+    await search('barbell bench');
+    await fireEvent.press(await screen.findByText('Barbell bench press'));
     expect(await screen.findByText(/Lie on the bench with eyes under the bar/)).toBeOnTheScreen();
     expect(screen.getByText('Chest')).toBeOnTheScreen();
     expect(screen.getByText('Triceps')).toBeOnTheScreen();
@@ -67,19 +75,19 @@ describe('custom exercises', () => {
 
   test('a saved exercise opens, is searchable and can be archived', async () => {
     await openNewExercise();
-    await fireEvent.changeText(screen.getByLabelText('Name'), 'Landmine press');
+    await fireEvent.changeText(screen.getByLabelText('Name'), 'Zercher squat');
     await fireEvent.press(screen.getByRole('button', { name: 'Primary: Shoulders' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Secondary: Triceps' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Save exercise' }));
 
     // Lands on the new exercise's detail page (the form was replaced, so Back returns to the list).
     expect(await screen.findByRole('button', { name: 'Archive exercise' })).toBeOnTheScreen();
-    expect(screen.getByText('Landmine press')).toBeOnTheScreen();
+    expect(screen.getByText('Zercher squat')).toBeOnTheScreen();
     await testRouter.back('/library');
 
     // Same app session and database: the list has picked up the new exercise.
-    await fireEvent.changeText(screen.getByLabelText('Search exercises'), 'landmine');
-    await fireEvent.press(await screen.findByText('Landmine press'));
+    await fireEvent.changeText(screen.getByLabelText('Search exercises'), 'zercher');
+    await fireEvent.press(await screen.findByText('Zercher squat'));
     await fireEvent.press(await screen.findByRole('button', { name: 'Archive exercise' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Archive' }));
 
@@ -94,4 +102,43 @@ describe('custom exercises', () => {
     expect(screen.getByRole('button', { name: 'Primary: Chest' })).toBeSelected();
     expect(screen.getByRole('button', { name: 'Secondary: Chest' })).not.toBeSelected();
   });
+});
+
+describe('exercise drawings', () => {
+  test('the detail page shows three labelled movement frames and a credit', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/library/builtin:exercise:barbell-bench-press' });
+    expect(await screen.findByLabelText('Barbell bench press, position 1 of 3')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Barbell bench press, position 2 of 3')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Barbell bench press, position 3 of 3')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /Illustration credits/ })).toBeOnTheScreen();
+  });
+
+  test('an exercise without a drawing shows no frames or credit', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/library/builtin:exercise:kettlebell-thruster' });
+    expect(await screen.findByText('Kettlebell thruster')).toBeOnTheScreen();
+    expect(screen.queryByLabelText(/position 1 of 3/)).not.toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /Illustration credits/ })).not.toBeOnTheScreen();
+  });
+
+  test('list thumbnails appear only for exercises with a drawing and are hidden from screen readers', async () => {
+    await openLibrary();
+    await search('barbell bench press');
+    await screen.findByText('Barbell bench press');
+    expect(screen.queryAllByTestId('exercise-thumbnail')).toHaveLength(0); // hidden from accessibility
+    expect(
+      screen.getAllByTestId('exercise-thumbnail', { includeHiddenElements: true }),
+    ).toHaveLength(1);
+
+    await search('kettlebell thruster');
+    await screen.findByText('Kettlebell thruster');
+    expect(
+      screen.queryAllByTestId('exercise-thumbnail', { includeHiddenElements: true }),
+    ).toHaveLength(0);
+  });
+});
+
+test('the illustration credit link meets the 48dp touch target', async () => {
+  await renderRouter(APP_DIR, { initialUrl: '/library/builtin:exercise:barbell-bench-press' });
+  const credit = await screen.findByRole('button', { name: /Illustration credits/ });
+  expect(credit).toHaveStyle({ minHeight: 48 });
 });

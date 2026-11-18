@@ -45,7 +45,7 @@ Distance and duration can be entered by hand. GPS is out of scope.
 - View description, instructions, primary and secondary muscles.
 - Create custom exercises and custom activity types.
 - Ships with a curated catalogue stored locally. No paid APIs.
-- The data model has a place for illustrations or media, but none ship in the MVP.
+- Exercise drawings (three movement frames) ship for 289 of 295 built-in exercises, with in-app credits (added in Phase 3.5 at the owner's request).
 
 ## Module D — Programs and routines
 

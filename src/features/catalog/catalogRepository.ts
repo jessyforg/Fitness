@@ -34,6 +34,7 @@ type ExerciseRow = {
   category_id: string;
   equipment: Equipment;
   is_builtin: number;
+  media_uri: string | null;
 };
 type ExerciseDetailRow = ExerciseRow & {
   description: string | null;
@@ -124,7 +125,7 @@ export async function searchExercises(
   }
 
   const rows = await db.all<ExerciseRow>(
-    `SELECT e.id, e.name, e.category_id, e.equipment, e.is_builtin FROM exercises e
+    `SELECT e.id, e.name, e.category_id, e.equipment, e.is_builtin, e.media_uri FROM exercises e
      WHERE ${where.join(' AND ')} ORDER BY e.name COLLATE NOCASE`,
     params,
   );
@@ -132,21 +133,27 @@ export async function searchExercises(
     db,
     rows.map((r) => r.id),
   );
+  const primaryByExercise = new Map<string, Muscle[]>();
+  for (const m of muscles) {
+    if (m.role !== 'primary') continue;
+    const list = primaryByExercise.get(m.exercise_id);
+    if (list) list.push(m.muscle);
+    else primaryByExercise.set(m.exercise_id, [m.muscle]);
+  }
   return rows.map((r) => ({
     id: r.id,
     name: r.name,
     categoryId: r.category_id,
     equipment: r.equipment,
-    primaryMuscles: muscles
-      .filter((m) => m.exercise_id === r.id && m.role === 'primary')
-      .map((m) => m.muscle),
+    primaryMuscles: primaryByExercise.get(r.id) ?? [],
     isBuiltin: r.is_builtin === 1,
+    mediaUri: r.media_uri,
   }));
 }
 
 export async function getExercise(db: Db, id: string): Promise<ExerciseDetail | null> {
   const row = await db.get<ExerciseDetailRow>(
-    `SELECT id, name, category_id, equipment, is_builtin, description, instructions, measure, archived_at
+    `SELECT id, name, category_id, equipment, is_builtin, media_uri, description, instructions, measure, archived_at
      FROM exercises WHERE id = ?`,
     [id],
   );
@@ -160,6 +167,7 @@ export async function getExercise(db: Db, id: string): Promise<ExerciseDetail | 
     categoryId: row.category_id,
     equipment: row.equipment,
     isBuiltin: row.is_builtin === 1,
+    mediaUri: row.media_uri,
     description: row.description ?? '',
     instructions: (row.instructions ?? '').split('\n').filter((line) => line.trim() !== ''),
     measure: row.measure,

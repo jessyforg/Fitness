@@ -16,6 +16,7 @@ import {
 } from '@/domain/catalog';
 
 import { listCategories, searchExercises } from './catalogRepository';
+import { ExerciseThumbnail } from './ExerciseFrames';
 import { EXERCISE_CATEGORY_LABELS, exerciseCategories, exerciseSubtitle } from './labels';
 
 const MUSCLE_OPTIONS = MUSCLES.map((m) => ({ value: m, label: MUSCLE_LABELS[m] }));
@@ -111,6 +112,7 @@ export default function LibraryScreen() {
             <ListRow
               title={item.name}
               subtitle={exerciseSubtitle(item)}
+              left={<ExerciseThumbnail mediaUri={item.mediaUri} />}
               right={<ChevronRight size={20} color={colors.textMuted} />}
               onPress={() => router.push({ pathname: '/library/[id]', params: { id: item.id } })}
             />
