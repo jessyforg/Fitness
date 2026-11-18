@@ -40,6 +40,17 @@ Repository tests use Node's built-in `node:sqlite` (no extra dependency) through
 
 ## Device checklists
 
+### Phase 4b (pending, for the owner)
+
+1. Track → HIIT: set 3 rounds, 20 s work, 10 s rest, Start timer. The countdown runs; the phone vibrates when work turns to rest.
+2. Pause, then **force-close the app**, reopen and open the session: it is still paused at the same second. Resume, Skip.
+3. Add an exercise to the circuit and tick it for the current round.
+4. Finish early: the summary shows "Rounds 1 of 3" (or however many you completed).
+5. Track → Yoga: "Add pose or exercise" shows stretches first; "Show all exercises" shows the rest. Log a hold.
+6. Track → Football: add "Goals", enter 0, finish: the summary shows Goals 0.
+7. Track → Add an activity: "Padel" in Sports and other, Save and start. It starts and appears on Track afterwards.
+8. With the largest font size, the big interval countdown shrinks to fit instead of clipping.
+
 ### Phase 4a (pending, for the owner)
 
 1. Track: tap "Weight training". The session opens and a green bar appears above the tabs on every tab.
