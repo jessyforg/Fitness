@@ -48,6 +48,12 @@ export function SessionSummary({ session }: { session: SessionDetail }) {
   if (session.intervals) {
     stats.push(['Rounds', `${session.intervals.roundsCompleted} of ${session.intervals.rounds}`]);
   }
+  for (const metric of session.metrics) {
+    stats.push([
+      metric.name,
+      metric.unit ? `${metric.value} ${metric.unit}` : String(metric.value),
+    ]);
+  }
   if (session.intensity) stats.push(['Intensity', `${session.intensity} of 10`]);
 
   return (
