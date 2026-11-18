@@ -1,0 +1,425 @@
+import { notifyChange } from '@/db/changes';
+import type { Db, SqlValue } from '@/db/driver';
+import type { ExerciseMeasure, TrackingMode } from '@/domain/catalog';
+import type { LoadMode } from '@/domain/loadMode';
+import { newId } from '@/lib/ids';
+
+import type {
+  CardioDetails,
+  PreviousSet,
+  SessionDetail,
+  SessionExercise,
+  SessionSet,
+  SetPatch,
+} from './types';
+
+/** Rest between sets, in seconds, when the user has not chosen one. */
+export const DEFAULT_REST_S = 90;
+
+// ---- reading ------------------------------------------------------------------------------
+
+type DetailRow = {
+  id: string;
+  activity_type_id: string;
+  status: SessionDetail['status'];
+  title: string;
+  started_at: number;
+  ended_at: number | null;
+  local_date: string;
+  duration_s: number | null;
+  notes: string | null;
+  intensity: number | null;
+  activity_name: string;
+  supports_distance: number;
+  tracking_mode: TrackingMode;
+  category_key: string;
+};
+
+type ExerciseRow = {
+  id: string;
+  exercise_id: string;
+  exercise_name: string;
+  position: number;
+  target_rest_s: number | null;
+  measure: ExerciseMeasure;
+  load_mode: LoadMode;
+  media_uri: string | null;
+};
+
+type SetRow = {
+  id: string;
+  session_exercise_id: string;
+  position: number;
+  set_kind: 'normal' | 'warmup';
+  load_mode: LoadMode;
+  reps: number | null;
+  weight_g: number | null;
+  hold_s: number | null;
+  completed_at: number | null;
+};
+
+type CardioRow = {
+  distance_m: number | null;
+  steps: number | null;
+  avg_hr_bpm: number | null;
+  max_hr_bpm: number | null;
+  resistance_level: number | null;
+  environment: 'indoor' | 'outdoor' | null;
+};
+
+export async function getSessionDetail(db: Db, id: string): Promise<SessionDetail | null> {
+  const row = await db.get<DetailRow>(
+    `SELECT s.id, s.activity_type_id, s.status, s.title, s.started_at, s.ended_at, s.local_date,
+            s.duration_s, s.notes, s.intensity, t.name AS activity_name, t.supports_distance,
+            c.tracking_mode, c.key AS category_key
+     FROM sessions s
+     JOIN activity_types t ON t.id = s.activity_type_id
+     JOIN activity_categories c ON c.id = t.category_id
+     WHERE s.id = ?`,
+    [id],
+  );
+  if (!row) return null;
+
+  const exerciseRows = await db.all<ExerciseRow>(
+    `SELECT se.id, se.exercise_id, se.exercise_name, se.position, se.target_rest_s,
+            e.measure, e.load_mode, e.media_uri
+     FROM session_exercises se JOIN exercises e ON e.id = se.exercise_id
+     WHERE se.session_id = ? ORDER BY se.position`,
+    [id],
+  );
+  const setRows = await db.all<SetRow>(
+    `SELECT ss.id, ss.session_exercise_id, ss.position, ss.set_kind, ss.load_mode, ss.reps,
+            ss.weight_g, ss.hold_s, ss.completed_at
+     FROM session_sets ss JOIN session_exercises se ON se.id = ss.session_exercise_id
+     WHERE se.session_id = ? ORDER BY ss.position`,
+    [id],
+  );
+  const cardio = await db.get<CardioRow>(
+    `SELECT distance_m, steps, avg_hr_bpm, max_hr_bpm, resistance_level, environment
+     FROM cardio_details WHERE session_id = ?`,
+    [id],
+  );
+
+  const toSet = (s: SetRow): SessionSet => ({
+    id: s.id,
+    position: s.position,
+    setKind: s.set_kind,
+    loadMode: s.load_mode,
+    reps: s.reps,
+    weightG: s.weight_g,
+    holdS: s.hold_s,
+    completedAt: s.completed_at,
+  });
+  const exercises: SessionExercise[] = exerciseRows.map((e) => ({
+    id: e.id,
+    exerciseId: e.exercise_id,
+    name: e.exercise_name,
+    position: e.position,
+    targetRestS: e.target_rest_s ?? DEFAULT_REST_S,
+    measure: e.measure,
+    loadMode: e.load_mode,
+    mediaUri: e.media_uri,
+    sets: setRows.filter((s) => s.session_exercise_id === e.id).map(toSet),
+  }));
+
+  return {
+    id: row.id,
+    activityTypeId: row.activity_type_id,
+    status: row.status,
+    title: row.title,
+    startedAt: row.started_at,
+    endedAt: row.ended_at,
+    localDate: row.local_date,
+    durationS: row.duration_s,
+    notes: row.notes,
+    intensity: row.intensity,
+    activityName: row.activity_name,
+    supportsDistance: row.supports_distance === 1,
+    trackingMode: row.tracking_mode,
+    categoryKey: row.category_key,
+    exercises,
+    cardio: cardio
+      ? {
+          distanceM: cardio.distance_m,
+          steps: cardio.steps,
+          avgHrBpm: cardio.avg_hr_bpm,
+          maxHrBpm: cardio.max_hr_bpm,
+          resistanceLevel: cardio.resistance_level,
+          environment: cardio.environment,
+        }
+      : null,
+  };
+}
+
+/** Completed sets from the most recent earlier completed session that used this exercise. */
+export async function previousPerformance(
+  db: Db,
+  exerciseId: string,
+  beforeSessionId: string,
+): Promise<PreviousSet[]> {
+  const last = await db.get<{ id: string }>(
+    `SELECT se.id FROM session_exercises se JOIN sessions s ON s.id = se.session_id
+     WHERE se.exercise_id = ? AND s.status = 'completed' AND s.id <> ?
+       AND EXISTS (SELECT 1 FROM session_sets ss
+                   WHERE ss.session_exercise_id = se.id AND ss.completed_at IS NOT NULL)
+     ORDER BY s.started_at DESC, se.position DESC LIMIT 1`,
+    [exerciseId, beforeSessionId],
+  );
+  if (!last) return [];
+  const rows = await db.all<{
+    reps: number | null;
+    weight_g: number | null;
+    hold_s: number | null;
+    load_mode: LoadMode;
+  }>(
+    `SELECT reps, weight_g, hold_s, load_mode FROM session_sets
+     WHERE session_exercise_id = ? AND completed_at IS NOT NULL ORDER BY position`,
+    [last.id],
+  );
+  return rows.map((r) => ({
+    reps: r.reps,
+    weightG: r.weight_g,
+    holdS: r.hold_s,
+    loadMode: r.load_mode,
+  }));
+}
+
+// ---- writing ------------------------------------------------------------------------------
+
+async function requireInProgress(tx: Db, sessionId: string): Promise<void> {
+  const row = await tx.get<{ status: string }>('SELECT status FROM sessions WHERE id = ?', [
+    sessionId,
+  ]);
+  if (!row) throw new Error(`Session ${sessionId} not found`);
+  if (row.status !== 'in_progress') throw new Error('Only a session in progress can be changed');
+}
+
+async function sessionOfExercise(tx: Db, sessionExerciseId: string): Promise<string> {
+  const row = await tx.get<{ session_id: string }>(
+    'SELECT session_id FROM session_exercises WHERE id = ?',
+    [sessionExerciseId],
+  );
+  if (!row) throw new Error(`Session exercise ${sessionExerciseId} not found`);
+  await requireInProgress(tx, row.session_id);
+  return row.session_id;
+}
+
+async function exerciseOfSet(tx: Db, setId: string): Promise<string> {
+  const row = await tx.get<{ session_exercise_id: string }>(
+    'SELECT session_exercise_id FROM session_sets WHERE id = ?',
+    [setId],
+  );
+  if (!row) throw new Error(`Set ${setId} not found`);
+  await sessionOfExercise(tx, row.session_exercise_id);
+  return row.session_exercise_id;
+}
+
+/** Runs a session write in a transaction and announces it. */
+async function write<T>(db: Db, fn: (tx: Db) => Promise<T>): Promise<T> {
+  const result = await db.transaction(fn);
+  notifyChange(['sessions']);
+  return result;
+}
+
+function checkCount(name: string, value: number | null | undefined, max = Number.MAX_SAFE_INTEGER) {
+  if (value === null || value === undefined) return;
+  if (!Number.isInteger(value) || value < 0 || value > max) {
+    throw new RangeError(`${name} must be a whole number from 0 to ${max}`);
+  }
+}
+
+export async function addSessionExercise(
+  db: Db,
+  sessionId: string,
+  exerciseId: string,
+): Promise<string> {
+  return write(db, async (tx) => {
+    await requireInProgress(tx, sessionId);
+    const exercise = await tx.get<{ name: string; load_mode: LoadMode }>(
+      'SELECT name, load_mode FROM exercises WHERE id = ? AND archived_at IS NULL',
+      [exerciseId],
+    );
+    if (!exercise) throw new Error('That exercise is not available');
+    const { n } = (await tx.get<{ n: number }>(
+      'SELECT COUNT(*) AS n FROM session_exercises WHERE session_id = ?',
+      [sessionId],
+    ))!;
+    const id = newId();
+    await tx.run(
+      `INSERT INTO session_exercises (id, session_id, exercise_id, position, exercise_name, target_rest_s)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [id, sessionId, exerciseId, n, exercise.name, DEFAULT_REST_S],
+    );
+    await tx.run(
+      `INSERT INTO session_sets (id, session_exercise_id, position, set_kind, load_mode)
+       VALUES (?, ?, 0, 'normal', ?)`,
+      [newId(), id, exercise.load_mode],
+    );
+    return id;
+  });
+}
+
+export async function removeSessionExercise(db: Db, sessionExerciseId: string): Promise<void> {
+  await write(db, async (tx) => {
+    const sessionId = await sessionOfExercise(tx, sessionExerciseId);
+    await tx.run('DELETE FROM session_exercises WHERE id = ?', [sessionExerciseId]);
+    const rest = await tx.all<{ id: string }>(
+      'SELECT id FROM session_exercises WHERE session_id = ? ORDER BY position',
+      [sessionId],
+    );
+    for (const [position, row] of rest.entries()) {
+      await tx.run('UPDATE session_exercises SET position = ? WHERE id = ?', [position, row.id]);
+    }
+  });
+}
+
+export async function setRestTarget(
+  db: Db,
+  sessionExerciseId: string,
+  seconds: number,
+): Promise<void> {
+  checkCount('Rest', seconds, 3600);
+  await write(db, async (tx) => {
+    await sessionOfExercise(tx, sessionExerciseId);
+    await tx.run('UPDATE session_exercises SET target_rest_s = ? WHERE id = ?', [
+      seconds,
+      sessionExerciseId,
+    ]);
+  });
+}
+
+/** Adds a set that copies the previous set's values, ready to be adjusted and completed. */
+export async function addSet(db: Db, sessionExerciseId: string): Promise<string> {
+  return write(db, async (tx) => {
+    await sessionOfExercise(tx, sessionExerciseId);
+    const last = await tx.get<SetRow>(
+      `SELECT * FROM session_sets WHERE session_exercise_id = ? ORDER BY position DESC LIMIT 1`,
+      [sessionExerciseId],
+    );
+    const loadMode =
+      last?.load_mode ??
+      (await tx.get<{ load_mode: LoadMode }>(
+        `SELECT e.load_mode FROM session_exercises se JOIN exercises e ON e.id = se.exercise_id
+         WHERE se.id = ?`,
+        [sessionExerciseId],
+      ))!.load_mode;
+    const id = newId();
+    await tx.run(
+      `INSERT INTO session_sets (id, session_exercise_id, position, set_kind, load_mode, reps, weight_g, hold_s)
+       VALUES (?, ?, ?, 'normal', ?, ?, ?, ?)`,
+      [
+        id,
+        sessionExerciseId,
+        last ? last.position + 1 : 0,
+        loadMode,
+        last?.reps ?? null,
+        last?.weight_g ?? null,
+        last?.hold_s ?? null,
+      ],
+    );
+    return id;
+  });
+}
+
+export async function updateSet(db: Db, setId: string, patch: SetPatch): Promise<void> {
+  checkCount('Reps', patch.reps, 1000);
+  checkCount('Weight', patch.weightG, 1_000_000); // 1000 kg
+  checkCount('Hold', patch.holdS, 86_400);
+  const columns: [string, SqlValue][] = [];
+  if (patch.reps !== undefined) columns.push(['reps', patch.reps]);
+  if (patch.weightG !== undefined) columns.push(['weight_g', patch.weightG]);
+  if (patch.holdS !== undefined) columns.push(['hold_s', patch.holdS]);
+  if (patch.setKind !== undefined) columns.push(['set_kind', patch.setKind]);
+  if (columns.length === 0) return;
+  await write(db, async (tx) => {
+    await exerciseOfSet(tx, setId);
+    await tx.run(
+      `UPDATE session_sets SET ${columns.map(([c]) => `${c} = ?`).join(', ')} WHERE id = ?`,
+      [...columns.map(([, v]) => v), setId],
+    );
+  });
+}
+
+/** Marks a set done at `completedAt`, or not done when null. */
+export async function setCompleted(
+  db: Db,
+  setId: string,
+  completedAt: number | null,
+): Promise<void> {
+  await write(db, async (tx) => {
+    await exerciseOfSet(tx, setId);
+    await tx.run('UPDATE session_sets SET completed_at = ? WHERE id = ?', [completedAt, setId]);
+  });
+}
+
+export async function removeSet(db: Db, setId: string): Promise<void> {
+  await write(db, async (tx) => {
+    const exerciseId = await exerciseOfSet(tx, setId);
+    await tx.run('DELETE FROM session_sets WHERE id = ?', [setId]);
+    const rest = await tx.all<{ id: string }>(
+      'SELECT id FROM session_sets WHERE session_exercise_id = ? ORDER BY position',
+      [exerciseId],
+    );
+    for (const [position, row] of rest.entries()) {
+      await tx.run('UPDATE session_sets SET position = ? WHERE id = ?', [position, row.id]);
+    }
+  });
+}
+
+export async function updateCardio(
+  db: Db,
+  sessionId: string,
+  patch: Partial<CardioDetails>,
+): Promise<void> {
+  checkCount('Distance', patch.distanceM, 10_000_000);
+  checkCount('Steps', patch.steps, 1_000_000);
+  checkCount('Resistance', patch.resistanceLevel, 100);
+  const map: [keyof CardioDetails, string][] = [
+    ['distanceM', 'distance_m'],
+    ['steps', 'steps'],
+    ['avgHrBpm', 'avg_hr_bpm'],
+    ['maxHrBpm', 'max_hr_bpm'],
+    ['resistanceLevel', 'resistance_level'],
+    ['environment', 'environment'],
+  ];
+  const columns = map.filter(([key]) => patch[key] !== undefined);
+  if (columns.length === 0) return;
+  await write(db, async (tx) => {
+    await requireInProgress(tx, sessionId);
+    await tx.run('INSERT OR IGNORE INTO cardio_details (session_id) VALUES (?)', [sessionId]);
+    await tx.run(
+      `UPDATE cardio_details SET ${columns.map(([, c]) => `${c} = ?`).join(', ')} WHERE session_id = ?`,
+      [...columns.map(([key]) => (patch[key] ?? null) as SqlValue), sessionId],
+    );
+  });
+}
+
+/**
+ * Notes, intensity (1–10) and an optional manual duration. While a session is in progress,
+ * duration_s holds that manual duration; finishSession keeps it instead of the elapsed time.
+ */
+export async function updateSessionFields(
+  db: Db,
+  sessionId: string,
+  patch: { notes?: string | null; intensity?: number | null; durationOverrideS?: number | null },
+): Promise<void> {
+  if (
+    patch.intensity != null &&
+    (!Number.isInteger(patch.intensity) || patch.intensity < 1 || patch.intensity > 10)
+  ) {
+    throw new RangeError('Intensity must be a whole number from 1 to 10');
+  }
+  checkCount('Duration', patch.durationOverrideS, 7 * 86_400);
+  const columns: [string, SqlValue][] = [];
+  if (patch.notes !== undefined) columns.push(['notes', patch.notes?.trim() || null]);
+  if (patch.intensity !== undefined) columns.push(['intensity', patch.intensity]);
+  if (patch.durationOverrideS !== undefined) columns.push(['duration_s', patch.durationOverrideS]);
+  if (columns.length === 0) return;
+  await write(db, async (tx) => {
+    await requireInProgress(tx, sessionId);
+    await tx.run(
+      `UPDATE sessions SET ${columns.map(([c]) => `${c} = ?`).join(', ')}, updated_at = ? WHERE id = ?`,
+      [...columns.map(([, v]) => v), Date.now(), sessionId],
+    );
+  });
+}

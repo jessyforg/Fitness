@@ -12,7 +12,7 @@ const FAKE_STAT = /\d+\s*(sessions?|min|km|kg|lb)\b/i;
 
 const tabs = [
   { tab: 'Plans', title: 'No plans yet' },
-  { tab: 'Track', title: 'Ready when you are' },
+  { tab: 'Track', title: 'Choose an activity to start.' },
   { tab: 'Insights', title: 'Nothing to analyse yet' },
   { tab: 'Profile', title: 'Your profile' },
   { tab: 'Home', title: 'Welcome to FitTrack' },

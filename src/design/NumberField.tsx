@@ -16,6 +16,8 @@ export type NumberFieldProps = {
   max?: number;
   unit?: string;
   decimals?: number;
+  /** Spoken name when the visible label is not unique on screen (e.g. "Set 2 reps"). */
+  accessibilityLabel?: string;
 };
 
 function roundTo(value: number, decimals: number): number {
@@ -43,17 +45,27 @@ export function NumberField({
   max,
   unit,
   decimals = 0,
+  accessibilityLabel,
 }: NumberFieldProps) {
-  // Local text keeps partial entries such as "62," that a number cannot represent.
+  const spokenName = accessibilityLabel ?? (unit ? `${label} in ${unit}` : label);
+  // The text is the source of truth while the user edits: it keeps partial entries such as
+  // "62," and is never overwritten by a value that arrives while the field is focused
+  // (a reload of an earlier keystroke's write can arrive after later keystrokes).
   const [text, setText] = useState(format(value));
   const [prevValue, setPrevValue] = useState(value);
+  const [focused, setFocused] = useState(false);
 
-  // When the value changes from outside (stepper, reset), show it, unless the text
-  // already means that value. Adjusting state during render avoids an extra effect pass.
+  // Show a value changed elsewhere (another device row, a reset) when not editing.
+  // Adjusting state during render avoids an extra effect pass.
   if (value !== prevValue) {
     setPrevValue(value);
-    if (parseDecimal(text) !== value) setText(format(value));
+    if (!focused && parseDecimal(text) !== value) setText(format(value));
   }
+
+  const emit = (next: number | null) => {
+    setText(format(next));
+    onChange(next);
+  };
 
   const handleText = (next: string) => {
     setText(next);
@@ -63,6 +75,7 @@ export function NumberField({
   // Typing reports raw values so partial input works; leaving the field enforces
   // the min/max/decimals contract. Invalid text stays visible for the user to fix.
   const handleBlur = () => {
+    setFocused(false);
     const parsed = parseDecimal(text);
     if (parsed === null) return;
     const settled = clamp(roundTo(parsed, decimals), min, max);
@@ -70,14 +83,16 @@ export function NumberField({
     if (settled !== parsed) onChange(settled);
   };
 
+  // Steps from what is on screen, not from `value`, so taps faster than a save all count.
+  const current = parseDecimal(text) ?? value;
   const stepBy = (direction: 1 | -1) => {
-    const base = value ?? min ?? 0;
-    const next = value === null && direction === -1 ? base : base + direction * step;
-    onChange(clamp(roundTo(next, decimals), min, max));
+    const base = current ?? min ?? 0;
+    const next = current === null && direction === -1 ? base : base + direction * step;
+    emit(clamp(roundTo(next, decimals), min, max));
   };
 
-  const atMin = value !== null && min !== undefined && value <= min;
-  const atMax = value !== null && max !== undefined && value >= max;
+  const atMin = current !== null && min !== undefined && current <= min;
+  const atMax = current !== null && max !== undefined && current >= max;
 
   return (
     <View style={styles.container}>
@@ -87,14 +102,15 @@ export function NumberField({
       <View style={styles.row}>
         <StepButton
           icon={Minus}
-          label={`Decrease ${label}`}
+          label={`Decrease ${spokenName}`}
           disabled={atMin}
           onPress={() => stepBy(-1)}
         />
         <TextInput
-          accessibilityLabel={unit ? `${label} in ${unit}` : label}
+          accessibilityLabel={spokenName}
           value={text}
           onChangeText={handleText}
+          onFocus={() => setFocused(true)}
           onBlur={handleBlur}
           keyboardType="decimal-pad"
           inputMode="decimal"
@@ -105,7 +121,7 @@ export function NumberField({
         />
         <StepButton
           icon={Plus}
-          label={`Increase ${label}`}
+          label={`Increase ${spokenName}`}
           disabled={atMax}
           onPress={() => stepBy(1)}
         />

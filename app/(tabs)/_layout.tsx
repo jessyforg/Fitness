@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router';
+import { BottomTabBar } from 'expo-router/tabs';
 import {
   CalendarDays,
   ChartLine,
@@ -7,10 +8,11 @@ import {
   User,
   type LucideIcon,
 } from 'lucide-react-native';
-import { useWindowDimensions, type ColorValue } from 'react-native';
+import { useWindowDimensions, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, TAB_LABEL_MAX_SCALE, tabBarHeight, Text, typography } from '@/design';
+import { ActiveSessionBar } from '@/features/sessions';
 
 function tabIcon(Icon: LucideIcon) {
   return function TabIcon({ color, size }: { color: ColorValue; size: number }) {
@@ -54,6 +56,13 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      // The session bar sits directly above the tab bar on every tab while a session runs.
+      tabBar={(props) => (
+        <View>
+          <ActiveSessionBar />
+          <BottomTabBar {...props} />
+        </View>
+      )}
       screenOptions={{
         ...tabScreenOptions,
         tabBarStyle: {

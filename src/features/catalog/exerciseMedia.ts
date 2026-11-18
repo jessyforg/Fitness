@@ -13,7 +13,7 @@ export function exerciseFrames(mediaUri: string | null): readonly ImageSourcePro
   return EXERCISE_MEDIA[mediaUri.slice(WORKOUT_GUIDE.length)] ?? null;
 }
 
-/** Attribution required by CC BY-SA 4.0, shown on the credits screen. */
+/** Attribution required by CC BY-SA 4.0, shown by DrawingCreditLine at the end of the library. */
 export const MEDIA_CREDIT = {
   creator: 'Bryl Lim',
   creatorUrl: 'https://bryllim.com',

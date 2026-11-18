@@ -14,6 +14,7 @@ export type TextFieldProps = {
   maxLength?: number;
   /** Hide the visible label (e.g. a search box); screen readers still get it. */
   labelHidden?: boolean;
+  onBlur?: () => void;
 };
 
 export function TextField({
@@ -25,6 +26,7 @@ export function TextField({
   multiline = false,
   maxLength,
   labelHidden = false,
+  onBlur,
 }: TextFieldProps) {
   return (
     <View style={styles.container}>
@@ -38,6 +40,7 @@ export function TextField({
         accessibilityHint={error}
         value={value}
         onChangeText={onChangeText}
+        onBlur={onBlur}
         placeholder={placeholder}
         placeholderTextColor={colors.textMuted}
         multiline={multiline}

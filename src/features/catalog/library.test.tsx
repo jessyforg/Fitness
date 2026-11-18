@@ -1,6 +1,7 @@
 import path from 'node:path';
 
 import { fireEvent, renderRouter, screen, testRouter } from 'expo-router/testing-library';
+import { Linking } from 'react-native';
 
 // Absolute path: see CLAUDE.md (drive-letter case on Windows).
 const APP_DIR = path.resolve(__dirname, '../../../app');
@@ -105,19 +106,18 @@ describe('custom exercises', () => {
 });
 
 describe('exercise drawings', () => {
-  test('the detail page shows three labelled movement frames and a credit', async () => {
+  test('the detail page shows three labelled movement frames and no credit text', async () => {
     await renderRouter(APP_DIR, { initialUrl: '/library/builtin:exercise:barbell-bench-press' });
     expect(await screen.findByLabelText('Barbell bench press, position 1 of 3')).toBeOnTheScreen();
     expect(screen.getByLabelText('Barbell bench press, position 2 of 3')).toBeOnTheScreen();
     expect(screen.getByLabelText('Barbell bench press, position 3 of 3')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: /Illustration credits/ })).toBeOnTheScreen();
+    expect(screen.queryByText(/Bryl Lim|CC BY-SA/)).not.toBeOnTheScreen();
   });
 
   test('an exercise without a drawing shows no frames or credit', async () => {
     await renderRouter(APP_DIR, { initialUrl: '/library/builtin:exercise:kettlebell-thruster' });
     expect(await screen.findByText('Kettlebell thruster')).toBeOnTheScreen();
     expect(screen.queryByLabelText(/position 1 of 3/)).not.toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: /Illustration credits/ })).not.toBeOnTheScreen();
   });
 
   test('list thumbnails appear only for exercises with a drawing and are hidden from screen readers', async () => {
@@ -137,8 +137,28 @@ describe('exercise drawings', () => {
   });
 });
 
-test('the illustration credit link meets the 48dp touch target', async () => {
-  await renderRouter(APP_DIR, { initialUrl: '/library/builtin:exercise:barbell-bench-press' });
-  const credit = await screen.findByRole('button', { name: /Illustration credits/ });
-  expect(credit).toHaveStyle({ minHeight: 48 });
+describe('drawing credit', () => {
+  test('the library ends with one line crediting the drawings, which opens the licence', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await openLibrary();
+    await search('zercher'); // no results: the credit is only shown with the list
+    await search('barbell bench press');
+    const credit = await screen.findByRole('link', {
+      name: 'Exercise drawings: Bryl Lim, after Everkinetic, resized, CC BY-SA 4.0',
+    });
+    expect(credit).toHaveStyle({ minHeight: 48 });
+    await fireEvent.press(credit);
+    expect(openURL).toHaveBeenCalledWith('https://creativecommons.org/licenses/by-sa/4.0/');
+    await fireEvent.press(screen.getByRole('link', { name: 'Exercise drawings source' }));
+    expect(openURL).toHaveBeenLastCalledWith(
+      'https://github.com/bryllim/workout-guide/tree/aac599224bb9780305239607ef98540b7e0ce389',
+    );
+    openURL.mockRestore();
+  });
+
+  test('Profile no longer has an About and credits row', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/profile' });
+    expect(await screen.findByText('Your profile')).toBeOnTheScreen();
+    expect(screen.queryByText('About and credits')).not.toBeOnTheScreen();
+  });
 });

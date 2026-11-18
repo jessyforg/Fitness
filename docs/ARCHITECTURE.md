@@ -109,11 +109,18 @@ Session lifecycle, shared by all modes: start → incremental saves → finish (
 - `changes.ts`: repositories call `notifyChange([...tables])` after a committed write; `useQuery(load, deps, tables)` re-runs when one of its tables changes.
 - User-created ids come from `src/lib/ids.ts` (`expo-crypto` UUID v4).
 
+## Session tracking (Phase 4a)
+
+- `src/features/sessions/trackers.tsx` maps each tracking mode to a tracker component: strength → `StrengthTracker`, cardio → `CardioTracker`, interval/mobility/general → `SimpleTracker` (until Phase 4b). A new mode adds one entry.
+- Every field writes through `sessionDetailRepository` as it changes (one short transaction per edit); only in-progress sessions accept writes.
+- Timers (elapsed, rest) are computed from stored timestamps and `useNow()`, so they are correct after the app was closed.
+- `ActiveSessionBar` is rendered above `BottomTabBar` through the tabs' custom `tabBar`; Home shows `ActiveSessionCard` (resume, finish, discard).
+
 ## Exercise illustrations (Phase 3.5)
 
 - Drawings come from `bryllim/workout-guide` (CC BY-SA 4.0). `scripts/import-workout-guide.mjs` converts the frames listed in `assets/exercises/workout-guide/slugs.txt` to 256 px WebP (4.3 MB for 867 frames) and regenerates `src/features/catalog/exerciseMedia.generated.ts`, a static `require()` map, which Metro needs to bundle images.
 - `exerciseFrames(mediaUri)` resolves `workout-guide:<slug>` to three frames, or `null`.
-- The licence requires credit wherever the drawings are shown: each exercise page links to Profile → About and credits, which names the creator, the sources, the licence and the change made. Keep this if the screens change.
+- The licence requires a credit in a reasonable place: the last line of the Exercise library names the creator and source, says the drawings were resized, and links the licence (`DrawingCreditLine`). The owner chose this over a credits screen (2026-11-18). Keep it if the library changes.
 
 ## Persistence and reliability
 

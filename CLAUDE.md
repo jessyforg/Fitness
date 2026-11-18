@@ -44,7 +44,7 @@ Read these before changing anything substantial:
 
 ## Exercise drawings
 
-- The drawings in `assets/exercises/workout-guide/` are CC BY-SA 4.0: any screen showing them must keep a path to the credits (Profile → About and credits). Don't remove `MEDIA_CREDIT` or the credit line.
+- The drawings in `assets/exercises/workout-guide/` are CC BY-SA 4.0: the app must keep the credit line at the end of the Exercise library (`DrawingCreditLine`: creator, source, "resized", licence link). The owner asked for no other credit UI; don't remove this one or `MEDIA_CREDIT`.
 - Don't edit `exerciseMedia.generated.ts` by hand; re-run `scripts/import-workout-guide.mjs`.
 - Do not use exercises-dataset images (Gym visual) — they are not licensed to this project.
 

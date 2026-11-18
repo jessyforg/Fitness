@@ -2,10 +2,12 @@ import { House } from 'lucide-react-native';
 
 import { EmptyState } from '@/components';
 import { Screen } from '@/design';
+import { ActiveSessionCard } from '@/features/sessions';
 
 export default function HomeScreen() {
   return (
     <Screen title="Home">
+      <ActiveSessionCard />
       <EmptyState
         icon={House}
         title="Welcome to FitTrack"

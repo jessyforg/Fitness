@@ -7,6 +7,7 @@ import {
   type ExerciseInput,
   type ExerciseInputErrors,
 } from '@/domain/exerciseInput';
+import { defaultLoadMode } from '@/domain/loadMode';
 import { newId } from '@/lib/ids';
 
 import type {
@@ -189,8 +190,8 @@ export async function createCustomExercise(
   if (!validation.ok) return validation;
   const value = validation.value;
 
-  const category = await db.get<{ tracking_mode: TrackingMode }>(
-    'SELECT tracking_mode FROM activity_categories WHERE id = ?',
+  const category = await db.get<{ key: string; tracking_mode: TrackingMode }>(
+    'SELECT key, tracking_mode FROM activity_categories WHERE id = ?',
     [value.categoryId],
   );
   if (!category || !EXERCISE_MODES.includes(category.tracking_mode)) {
@@ -209,8 +210,8 @@ export async function createCustomExercise(
     if (existing.some((row) => nameKey(row.name) === key)) return false;
 
     await tx.run(
-      `INSERT INTO exercises (id, category_id, name, description, instructions, equipment, measure, is_builtin, created_at, updated_at)
-       VALUES (?, ?, ?, ?, NULL, ?, ?, 0, ?, ?)`,
+      `INSERT INTO exercises (id, category_id, name, description, instructions, equipment, measure, load_mode, is_builtin, created_at, updated_at)
+       VALUES (?, ?, ?, ?, NULL, ?, ?, ?, 0, ?, ?)`,
       [
         id,
         value.categoryId,
@@ -218,6 +219,7 @@ export async function createCustomExercise(
         value.description || null,
         value.equipment,
         value.measure,
+        defaultLoadMode(category.key, value.measure),
         now,
         now,
       ],
