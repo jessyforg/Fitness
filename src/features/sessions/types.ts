@@ -1,3 +1,6 @@
+import type { ExerciseMeasure, TrackingMode } from '@/domain/catalog';
+import type { LoadMode } from '@/domain/loadMode';
+
 export type SessionStatus = 'in_progress' | 'completed' | 'discarded';
 
 export type Session = {
@@ -10,4 +13,60 @@ export type Session = {
   localDate: string;
   durationS: number | null;
   notes: string | null;
+};
+
+export type SetPatch = {
+  reps?: number | null;
+  weightG?: number | null;
+  holdS?: number | null;
+  setKind?: 'normal' | 'warmup';
+};
+
+export type SessionSet = {
+  id: string;
+  position: number;
+  setKind: 'normal' | 'warmup';
+  loadMode: LoadMode;
+  reps: number | null;
+  weightG: number | null;
+  /** Seconds, for hold and duration exercises. */
+  holdS: number | null;
+  completedAt: number | null;
+};
+
+export type SessionExercise = {
+  id: string;
+  exerciseId: string;
+  name: string;
+  position: number;
+  targetRestS: number;
+  measure: ExerciseMeasure;
+  loadMode: LoadMode;
+  mediaUri: string | null;
+  sets: SessionSet[];
+};
+
+export type CardioDetails = {
+  distanceM: number | null;
+  steps: number | null;
+  avgHrBpm: number | null;
+  maxHrBpm: number | null;
+  resistanceLevel: number | null;
+  environment: 'indoor' | 'outdoor' | null;
+};
+
+export type SessionDetail = Session & {
+  intensity: number | null;
+  activityName: string;
+  supportsDistance: boolean;
+  trackingMode: TrackingMode;
+  exercises: SessionExercise[];
+  cardio: CardioDetails | null;
+};
+
+export type PreviousSet = {
+  reps: number | null;
+  weightG: number | null;
+  holdS: number | null;
+  loadMode: LoadMode;
 };

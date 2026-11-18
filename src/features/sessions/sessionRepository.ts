@@ -107,7 +107,8 @@ export async function finishSession(db: Db, id: string, now: number): Promise<Se
     // If the device clock moved backwards since the start, never strand the workout:
     // end it at its start time with zero duration.
     const endedAt = Math.max(now, session.startedAt);
-    const durationS = Math.round((endedAt - session.startedAt) / 1000);
+    // A manual duration entered during the session wins over the elapsed time.
+    const durationS = session.durationS ?? Math.round((endedAt - session.startedAt) / 1000);
     await tx.run(
       `UPDATE sessions SET status = 'completed', ended_at = ?, duration_s = ?, updated_at = ?
        WHERE id = ? AND status = 'in_progress'`,
