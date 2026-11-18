@@ -57,7 +57,7 @@ describe('useQuery', () => {
     const { data } = useQuery(
       async (db) => {
         onLoad();
-        return (await searchExercises(db, { query: 'landmine' })).length;
+        return (await searchExercises(db, { query: 'zercher' })).length;
       },
       [],
       ['exercises'],
@@ -83,7 +83,7 @@ describe('useQuery', () => {
       await createCustomExercise(
         db,
         {
-          name: 'Landmine press',
+          name: 'Zercher squat',
           categoryId: 'builtin:category:strength',
           equipment: 'barbell',
           measure: 'reps_weight',

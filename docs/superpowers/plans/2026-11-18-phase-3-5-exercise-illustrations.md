@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans. Steps use checkbox (`- [ ]`) syntax.
 
-**Goal:** Every exercise that has an open-licensed drawing shows it (thumbnail in the library list, three movement frames on the detail page), the catalogue grows from 47 to 296 exercises with our own descriptions and instructions, and the app credits the artwork as its licence requires.
+**Goal:** Every exercise that has an open-licensed drawing shows it (thumbnail in the library list, three movement frames on the detail page), the catalogue grows from 46 to 295 exercises with our own descriptions and instructions, and the app credits the artwork as its licence requires.
 
 **Architecture:** A committed import script converts the workout-guide drawings (CC BY-SA 4.0) to 256 px WebP files under `assets/exercises/workout-guide/` and generates a static `require()` map (Metro needs static requires). Exercises reference drawings through `exercises.media_uri = 'workout-guide:<slug>'`, set by seed migration `003`. Screens resolve the key through the generated map; no SQL changes beyond the migration.
 
@@ -28,7 +28,7 @@
 
 ## Review Focus
 
-1. **An exercise without a drawing** (custom exercises, 7 seeded ones) → no empty box or broken image; layout unchanged. Test in Task 3.
+1. **An exercise without a drawing** (custom exercises, 6 seeded ones) → no empty box or broken image; layout unchanged. Test in Task 3.
 2. **A `media_uri` that is not in the generated map** (e.g. a later data change) → treated as "no drawing", never a crash. Test in Task 3.
 3. **Screen readers** → list thumbnails are decorative (hidden); detail frames are labelled "<name>, position 1 of 3". Test in Task 3.
 4. **Upgrading an existing install** (database already at version 2 with user custom exercises) → migration 3 adds the new exercises without touching custom ones; a custom exercise whose name now matches a new built-in still exists. Test in Task 2.
@@ -55,7 +55,7 @@ Tests: known key returns 3 frames; `null`, `'other:x'`, `'workout-guide:missing'
 
 **Files:** Create `src/db/seed/workoutGuide.ts` (`SEED_EXERCISES_V3: SeedExercise[]`, `SEED_MEDIA_V3: Record<existingExerciseId, slug>`), `src/db/migrations/003_seed_illustrated_exercises.ts`; modify `src/db/seed/catalog.ts` (`SeedExercise.mediaSlug?: string`), `src/db/migrations/index.ts`, `src/db/seed/catalog.test.ts`.
 
-Tests: all seed exercises (v2 + v3) pass the existing validity checks and have unique names; every `mediaSlug` and every `SEED_MEDIA_V3` slug resolves in `EXERCISE_MEDIA`; after migrating, exercise count = 47 + 249 and 40 existing rows have `media_uri`; upgrading a version-2 database that holds a custom exercise keeps it unchanged; re-running `003` changes nothing.
+Tests: all seed exercises (v2 + v3) pass the existing validity checks and have unique names; every `mediaSlug` and every `SEED_MEDIA_V3` slug resolves in `EXERCISE_MEDIA`; after migrating, exercise count = 46 + 249 and 40 existing rows have `media_uri`; upgrading a version-2 database that holds a custom exercise keeps it unchanged; re-running `003` changes nothing.
 
 - [ ] TDD cycle → commit `feat(db): 249 more exercises with drawings (migration 003)`
 

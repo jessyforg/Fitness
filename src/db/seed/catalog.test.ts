@@ -69,12 +69,19 @@ describe('seed migration', () => {
     const db = await createTestDb();
     expect(await count(db, 'activity_categories')).toBe(SEED_CATEGORIES.length);
     expect(await count(db, 'activity_types')).toBe(SEED_ACTIVITY_TYPES.length);
-    expect(await count(db, 'exercises')).toBe(SEED_EXERCISES.length);
+    // Later migrations add more exercises, so count only this migration's rows.
+    const ids = SEED_EXERCISES.map((e) => e.id);
+    const inSeed = `IN (${ids.map(() => '?').join(', ')})`;
+    expect(await db.get(`SELECT COUNT(*) AS n FROM exercises WHERE id ${inSeed}`, ids)).toEqual({
+      n: SEED_EXERCISES.length,
+    });
     const muscleRows = SEED_EXERCISES.reduce(
       (n, e) => n + e.primaryMuscles.length + e.secondaryMuscles.length,
       0,
     );
-    expect(await count(db, 'exercise_muscles')).toBe(muscleRows);
+    expect(
+      await db.get(`SELECT COUNT(*) AS n FROM exercise_muscles WHERE exercise_id ${inSeed}`, ids),
+    ).toEqual({ n: muscleRows });
   });
 
   test('marks seeded rows as built-in and stores instructions as lines', async () => {
@@ -90,8 +97,9 @@ describe('seed migration', () => {
   test('re-running the seed changes nothing', async () => {
     const db = await createTestDb();
     await db.run('UPDATE exercises SET archived_at = 5 WHERE id = ?', [SEED_EXERCISES[0]!.id]);
+    const before = await count(db, 'exercises');
     await db.transaction((tx) => seedCatalogue.up(tx));
-    expect(await count(db, 'exercises')).toBe(SEED_EXERCISES.length);
+    expect(await count(db, 'exercises')).toBe(before);
     expect(
       await db.get('SELECT archived_at FROM exercises WHERE id = ?', [SEED_EXERCISES[0]!.id]),
     ).toEqual({ archived_at: 5 });
