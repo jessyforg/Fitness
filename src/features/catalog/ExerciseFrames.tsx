@@ -29,12 +29,12 @@ export function ExerciseFrames({ name, mediaUri }: { name: string; mediaUri: str
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Illustration credits: ${MEDIA_CREDIT.creator}, ${MEDIA_CREDIT.licence}`}
+        accessibilityLabel={`Illustration credits, ${MEDIA_CREDIT.licence}`}
         onPress={() => router.push('/about')}
         style={styles.credit}
       >
         <Text variant="caption" color="textMuted">
-          {`Illustration: ${MEDIA_CREDIT.creator}, after ${MEDIA_CREDIT.adaptedFrom} · ${MEDIA_CREDIT.licence}`}
+          {`Illustration credits · ${MEDIA_CREDIT.licence}`}
         </Text>
       </Pressable>
     </View>

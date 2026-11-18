@@ -142,3 +142,11 @@ test('the illustration credit link meets the 48dp touch target', async () => {
   const credit = await screen.findByRole('button', { name: /Illustration credits/ });
   expect(credit).toHaveStyle({ minHeight: 48 });
 });
+
+test('exercise pages credit the drawings without naming the illustrator', async () => {
+  await renderRouter(APP_DIR, { initialUrl: '/library/builtin:exercise:barbell-bench-press' });
+  expect(
+    await screen.findByRole('button', { name: 'Illustration credits, CC BY-SA 4.0' }),
+  ).toBeOnTheScreen();
+  expect(screen.queryByText(/Bryl Lim/)).not.toBeOnTheScreen();
+});
