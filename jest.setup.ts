@@ -9,8 +9,12 @@ jest.mock('expo-crypto', () => ({
 
 // The device database (expo-sqlite) is native. In tests the app gets an empty in-memory
 // node:sqlite database instead, which DatabaseProvider migrates exactly as on a first launch.
+// A test can set globalThis.__fittrackTestDb to share one database across renders, which
+// simulates restarting the app with the same data.
 jest.mock('@/db/expoDriver', () => ({
-  openExpoDb: async () => require('@/db/testing/nodeDriver').openNodeDb(),
+  openExpoDb: async () =>
+    (globalThis as { __fittrackTestDb?: unknown }).__fittrackTestDb ??
+    require('@/db/testing/nodeDriver').openNodeDb(),
 }));
 
 jest.mock(
