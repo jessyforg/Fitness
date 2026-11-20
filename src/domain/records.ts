@@ -119,3 +119,37 @@ export function recordsFromCardio(sessions: CardioPerformance[]): RecordEvent[] 
   }
   return events;
 }
+
+type SetShape = Pick<
+  SetPerformance,
+  'loadMode' | 'setKind' | 'completed' | 'roundNo' | 'reps' | 'weightG' | 'holdS'
+>;
+
+/**
+ * The set to show as "best" for an exercise in one session: among counted sets (completed,
+ * working, not round ticks), the heaviest lifted weight (then most reps); with no lifted
+ * weight, the most reps; then the longest hold. Null when nothing counted.
+ */
+export function bestSet<T extends SetShape>(sets: T[]): T | null {
+  const counted = sets.filter((s) => s.completed && s.setKind === 'normal' && s.roundNo === null);
+  const score = (s: T): [number, number, number] => {
+    const lifted = s.loadMode === 'external' && (s.weightG ?? 0) > 0 && (s.reps ?? 0) > 0;
+    return [lifted ? (s.weightG ?? 0) : -1, s.reps ?? -1, s.holdS ?? -1];
+  };
+  let best: T | null = null;
+  let bestScore: [number, number, number] | null = null;
+  for (const s of counted) {
+    const sc = score(s);
+    if (sc[1] <= 0 && sc[2] <= 0) continue;
+    if (
+      !bestScore ||
+      sc[0] > bestScore[0] ||
+      (sc[0] === bestScore[0] &&
+        (sc[1] > bestScore[1] || (sc[1] === bestScore[1] && sc[2] > bestScore[2])))
+    ) {
+      best = s;
+      bestScore = sc;
+    }
+  }
+  return best;
+}

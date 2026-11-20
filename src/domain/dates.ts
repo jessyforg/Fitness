@@ -53,3 +53,22 @@ export function nextMonday(localDate: string): string {
   const days = (8 - weekday(localDate)) % 7 || 7;
   return addDays(localDate, days);
 }
+
+/** First day of a month and of the month after it (exclusive end), as YYYY-MM-DD. `month` is 1–12. */
+export function monthRange(year: number, month: number): { start: string; end: string } {
+  const next = shiftMonth(year, month, 1);
+  return {
+    start: `${pad(year, 4)}-${pad(month)}-01`,
+    end: `${pad(next.year, 4)}-${pad(next.month)}-01`,
+  };
+}
+
+/** The month `delta` months away, across year boundaries. */
+export function shiftMonth(
+  year: number,
+  month: number,
+  delta: number,
+): { year: number; month: number } {
+  const index = year * 12 + (month - 1) + delta;
+  return { year: Math.floor(index / 12), month: (((index % 12) + 12) % 12) + 1 };
+}

@@ -1,4 +1,12 @@
-import { addDays, isLocalDate, nextMonday, toLocalDate, weekday } from './dates';
+import {
+  addDays,
+  isLocalDate,
+  monthRange,
+  nextMonday,
+  shiftMonth,
+  toLocalDate,
+  weekday,
+} from './dates';
 
 describe('toLocalDate', () => {
   test('east of UTC rolls into the next day', () => {
@@ -59,5 +67,24 @@ describe('weekday and next Monday', () => {
   test('next Monday after a Wednesday, and after a Monday', () => {
     expect(nextMonday('2026-11-18')).toBe('2026-11-23');
     expect(nextMonday('2026-11-23')).toBe('2026-11-30');
+  });
+});
+
+describe('months', () => {
+  test.each([
+    [2026, 11, '2026-11-01', '2026-12-01'],
+    [2026, 12, '2026-12-01', '2027-01-01'],
+    [2027, 1, '2027-01-01', '2027-02-01'],
+  ])('%p-%p runs from %p up to %p', (year, month, start, end) => {
+    expect(monthRange(year, month)).toEqual({ start, end });
+  });
+
+  test.each([
+    [2026, 1, -1, 2025, 12],
+    [2026, 12, 1, 2027, 1],
+    [2026, 6, -18, 2024, 12],
+    [2026, 6, 0, 2026, 6],
+  ])('%p-%p shifted by %p is %p-%p', (year, month, delta, y, m) => {
+    expect(shiftMonth(year, month, delta)).toEqual({ year: y, month: m });
   });
 });

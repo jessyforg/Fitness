@@ -1,4 +1,5 @@
 import {
+  bestSet,
   estimatedOneRepMax,
   recordsFromCardio,
   recordsFromSets,
@@ -131,5 +132,38 @@ describe('recordsFromCardio', () => {
     expect(kinds(events, 'longest_duration')).toEqual([1200]);
     expect(kinds(events, 'longest_distance')).toEqual([]);
     expect(kinds(events, 'best_pace')).toEqual([]);
+  });
+});
+
+describe('bestSet', () => {
+  test('heaviest lifted weight wins, then reps', () => {
+    const a = set({ weightG: 100_000, reps: 5 });
+    const b = set({ weightG: 100_000, reps: 6 });
+    const c = set({ weightG: 90_000, reps: 12 });
+    expect(bestSet([a, c, b])).toBe(b);
+  });
+
+  test('ignores warm-ups, incomplete sets and round ticks', () => {
+    const working = set({ weightG: 60_000 });
+    expect(
+      bestSet([
+        set({ weightG: 200_000, setKind: 'warmup' }),
+        set({ weightG: 200_000, completed: false }),
+        set({ weightG: 200_000, roundNo: 1 }),
+        working,
+      ]),
+    ).toBe(working);
+  });
+
+  test('assisted and bodyweight sets compare on reps, holds on seconds', () => {
+    const more = set({ loadMode: 'assisted', weightG: 20_000, reps: 10 });
+    expect(bestSet([set({ loadMode: 'assisted', weightG: 40_000, reps: 6 }), more])).toBe(more);
+    const longer = set({ loadMode: 'bodyweight', weightG: null, reps: null, holdS: 60 });
+    expect(bestSet([set({ reps: null, weightG: null, holdS: 30 }), longer])).toBe(longer);
+  });
+
+  test('nothing logged, nothing best', () => {
+    expect(bestSet([])).toBeNull();
+    expect(bestSet([set({ reps: null, weightG: null })])).toBeNull();
   });
 });
