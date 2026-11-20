@@ -40,6 +40,16 @@ Repository tests use Node's built-in `node:sqlite` (no extra dependency) through
 
 ## Device checklists
 
+### Phase 6b (pending, for the owner)
+
+1. Insights opens on Progress: "This week" shows your real sessions, active time and days; This month and This year change them; each says how it compares with the previous period.
+2. "Sessions per week" draws 12 bars that fit the screen; "Show values" lists them.
+3. After two bench sessions, "Barbell bench press: heaviest set" draws a line; Profile → lb shows it in pounds.
+4. After two runs with distances, distance and pace charts appear; a run without a distance is left out, not drawn as zero.
+5. Profile → Body measurements: log your weight for today and yesterday; the chart and list appear; deleting asks first; a typo like 8 kg is refused.
+6. Profile → Goals → New goal "4 sessions a week": progress comes from this week's sessions. Delete a session from history: the progress goes down. Archive and restore the goal.
+7. Home with history: this week's numbers, day streak, goals, recent activity and recent records. A fresh install still shows only the welcome message.
+
 ### Phase 6a (pending, for the owner)
 
 1. Finish two bench press sessions on different days, the second heavier: its summary shows "New records"; the first one's records appear in its own summary too.

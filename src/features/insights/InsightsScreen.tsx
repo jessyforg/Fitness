@@ -10,12 +10,13 @@ import { Button, Card, Chip, Screen, spacing, TextField } from '@/design';
 import { HistoryCalendar } from './HistoryCalendar';
 import { historyCategories, listHistory } from './historyRepository';
 import { HistoryRow, useRowContext } from './HistoryRow';
+import { ProgressView } from './ProgressView';
 
 const PAGE = 20;
 
-/** Insights opens on History: every finished session, as a searchable list or a calendar. */
+/** Insights: progress analytics, and every finished session as a searchable list or a calendar. */
 export default function InsightsScreen() {
-  const [view, setView] = useState<'list' | 'calendar'>('list');
+  const [view, setView] = useState<'progress' | 'list' | 'calendar'>('progress');
   const anySessions = useQuery((db) => listHistory(db, { limit: 1 }), [], ['sessions']);
 
   if (anySessions.error) return <ErrorState message={anySessions.error.message} />;
@@ -32,14 +33,21 @@ export default function InsightsScreen() {
       ) : anySessions.data ? (
         <>
           <View style={styles.tabs}>
-            <Chip label="List" selected={view === 'list'} onPress={() => setView('list')} />
+            <Chip
+              label="Progress"
+              selected={view === 'progress'}
+              onPress={() => setView('progress')}
+            />
+            <Chip label="History" selected={view === 'list'} onPress={() => setView('list')} />
             <Chip
               label="Calendar"
               selected={view === 'calendar'}
               onPress={() => setView('calendar')}
             />
           </View>
-          {view === 'list' ? <HistoryList /> : <HistoryCalendar />}
+          {view === 'progress' ? <ProgressView /> : null}
+          {view === 'list' ? <HistoryList /> : null}
+          {view === 'calendar' ? <HistoryCalendar /> : null}
         </>
       ) : null}
     </Screen>

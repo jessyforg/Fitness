@@ -180,17 +180,17 @@ Mobility sessions need no detail table: they use the shared session plus `sessio
 
 **goals**
 
-| Column                                     | Notes                                                                                                                       |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| id                                         |                                                                                                                             |
-| kind                                       | `weekly_sessions`, `weekly_minutes`, `monthly_sessions`, `single_distance`, `exercise_record`, `body_weight`, `week_streak` |
-| target_value                               | Integer in the canonical unit for that kind                                                                                 |
-| category_id, activity_type_id, exercise_id | Nullable scope                                                                                                              |
-| start_date, due_date                       |                                                                                                                             |
-| status                                     | `active`, `achieved`, `archived`                                                                                            |
-| achieved_at, created_at, updated_at        |                                                                                                                             |
+| Column                                     | Notes                                                                                                                                  |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| id                                         |                                                                                                                                        |
+| kind                                       | `weekly_sessions`, `weekly_minutes`, `monthly_sessions`, `single_distance`, `exercise_record`, `body_weight`, `week_streak`            |
+| target_value                               | Integer in the canonical unit for that kind                                                                                            |
+| category_id, activity_type_id, exercise_id | Nullable scope                                                                                                                         |
+| start_date, due_date                       |                                                                                                                                        |
+| status                                     | `active`, `achieved`, `archived`. The app writes `active` and `archived`; progress, including "achieved", is computed and never stored |
+| achieved_at, created_at, updated_at        |                                                                                                                                        |
 
-**body_measurements** — `id, metric, value, measured_at, local_date, note`. `metric` is one of `weight`, `body_fat`, `waist`, `chest`, `hips`, `arm`, `thigh`, `calf`, `neck`. Values are grams, millimetres, or hundredths of a percent for body fat.
+**body_measurements** — `id, metric, value, measured_at, local_date, note`. No session references a measurement, so deleting one is a real delete. `metric` is one of `weight`, `body_fat`, `waist`, `chest`, `hips`, `arm`, `thigh`, `calf`, `neck`. Values are grams, millimetres, or hundredths of a percent for body fat.
 
 **user_profile** — a single row: `display_name, fitness_level, weight_unit (kg|lb), distance_unit (km|mi), height_mm, week_starts_on, created_at, updated_at`.
 

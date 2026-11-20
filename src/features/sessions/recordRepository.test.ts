@@ -5,7 +5,7 @@ import {
   startScheduled,
 } from '@/features/plans/scheduleRepository';
 
-import { currentRecords, recordsForSession } from './recordRepository';
+import { currentRecords, recentRecords, recordsForSession } from './recordRepository';
 import {
   addSessionExercise,
   addSet,
@@ -159,5 +159,17 @@ describe('records follow history', () => {
     await removeSessionExercise(db, (await getSessionDetail(db, third.id))!.exercises[0]!.id);
     expect(await best(db, 'max_weight')).toBe(60_000);
     expect(await recordsForSession(db, third.id)).toEqual([]);
+  });
+
+  test('recent records: newest first, from a given time', async () => {
+    const db = await createTestDb();
+    await benchSession(db, 0, 60);
+    await benchSession(db, 5, 65);
+    const recent = await recentRecords(db, T0 + 2 * DAY, 10);
+    expect(recent.map((r) => r.kind)).toEqual(
+      expect.arrayContaining(['max_weight', 'est_1rm', 'max_set_volume']),
+    );
+    expect(recent.every((r) => r.achievedAt >= T0 + 2 * DAY)).toBe(true);
+    expect(await recentRecords(db, T0 + 30 * DAY, 10)).toEqual([]);
   });
 });

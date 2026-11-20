@@ -194,3 +194,12 @@ export async function currentRecords(db: Db, exerciseId: string): Promise<Stored
   }
   return [...best.values()];
 }
+
+/** Records set from `since` (epoch ms) on, newest first. */
+export async function recentRecords(db: Db, since: number, limit: number): Promise<StoredRecord[]> {
+  const rows = await db.all<Row>(
+    `${SELECT} WHERE r.achieved_at >= ? ORDER BY r.achieved_at DESC, name LIMIT ?`,
+    [since, limit],
+  );
+  return rows.map(toRecord);
+}

@@ -153,3 +153,14 @@ export function bestSet<T extends SetShape>(sets: T[]): T | null {
   }
   return best;
 }
+
+/** The heaviest set that would count as a weight record (lifted weight with logged reps). */
+export function heaviestLift(sets: SetShape[]): number | null {
+  let best: number | null = null;
+  for (const s of sets) {
+    if (!s.completed || s.setKind !== 'normal' || s.roundNo !== null) continue;
+    if (s.loadMode !== 'external' || !s.weightG || !s.reps) continue;
+    if (best === null || s.weightG > best) best = s.weightG;
+  }
+  return best;
+}

@@ -1,5 +1,6 @@
 import {
   bestSet,
+  heaviestLift,
   estimatedOneRepMax,
   recordsFromCardio,
   recordsFromSets,
@@ -165,5 +166,19 @@ describe('bestSet', () => {
   test('nothing logged, nothing best', () => {
     expect(bestSet([])).toBeNull();
     expect(bestSet([set({ reps: null, weightG: null })])).toBeNull();
+  });
+});
+
+describe('heaviestLift', () => {
+  test('uses the same rules as weight records', () => {
+    expect(
+      heaviestLift([
+        set({ weightG: 80_000 }),
+        set({ weightG: 120_000, setKind: 'warmup' }),
+        set({ weightG: 110_000, loadMode: 'assisted' }),
+        set({ weightG: 100_000, reps: null }),
+      ]),
+    ).toBe(80_000);
+    expect(heaviestLift([])).toBeNull();
   });
 });

@@ -158,7 +158,7 @@ describe('drawing credit', () => {
 
   test('Profile no longer has an About and credits row', async () => {
     await renderRouter(APP_DIR, { initialUrl: '/profile' });
-    expect(await screen.findByText('Your profile')).toBeOnTheScreen();
+    expect(await screen.findByText('Body measurements')).toBeOnTheScreen();
     expect(screen.queryByText('About and credits')).not.toBeOnTheScreen();
   });
 });
