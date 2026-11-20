@@ -40,6 +40,16 @@ Repository tests use Node's built-in `node:sqlite` (no extra dependency) through
 
 ## Device checklists
 
+### Phase 6a (pending, for the owner)
+
+1. Finish two bench press sessions on different days, the second heavier: its summary shows "New records"; the first one's records appear in its own summary too.
+2. Insights: both sessions are listed, newest first, with sets, volume and the number of records. Search a word from a session's notes: only that session remains.
+3. Calendar: days with sessions have a dot; tapping one lists its sessions; Previous month on an empty month says "No sessions in …".
+4. Open the heavier session → Edit session: lower the weight, Done editing. The summary shows the new weight and no "New records"; the exercise page shows the first session's weight as "Heaviest weight".
+5. Delete from history asks first; afterwards the session is gone from Insights, and a planned day it completed is planned again.
+6. Library → Barbell bench press: "Your records" and "Recent sessions" appear; a never-logged exercise shows neither.
+7. Profile → lb: records and history show pounds.
+
 ### Phase 5 (pending, for the owner)
 
 1. Plans → Programs: filter by level and days a week; open "Beginner Full Body" and read each day's exercises and targets.

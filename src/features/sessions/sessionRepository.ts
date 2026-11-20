@@ -4,6 +4,8 @@ import { toLocalDate } from '@/domain/dates';
 import { intervalClock } from '@/domain/intervals';
 import { newId } from '@/lib/ids';
 
+import { rebuildForSession } from './recordRepository';
+
 import type { Session, SessionStatus } from './types';
 
 /** Thrown when starting a session while another is still in progress. */
@@ -148,6 +150,7 @@ export async function finishSession(db: Db, id: string, now: number): Promise<Se
       [endedAt, durationS, now, id],
     );
     await recordRoundsCompleted(tx, id, endedAt);
+    await rebuildForSession(tx, id);
     // A session started from a planned day completes that day.
     await tx.run(
       `UPDATE scheduled_activities SET status = 'completed', session_id = ?
@@ -174,4 +177,25 @@ export async function discardSession(db: Db, id: string, now: number): Promise<v
     return true;
   });
   if (changed) notifyChange(['sessions']);
+}
+
+/**
+ * Removes a finished session from history and statistics (it is kept as discarded, never
+ * hard-deleted). Its records are recomputed and a planned day it completed becomes planned again.
+ */
+export async function deleteSessionFromHistory(db: Db, id: string, now: number): Promise<void> {
+  await db.transaction(async (tx) => {
+    const session = await requireSession(tx, id);
+    if (session.status !== 'completed') throw new Error('Only a finished session can be deleted');
+    await tx.run("UPDATE sessions SET status = 'discarded', updated_at = ? WHERE id = ?", [
+      now,
+      id,
+    ]);
+    await tx.run(
+      "UPDATE scheduled_activities SET status = 'planned', session_id = NULL WHERE session_id = ?",
+      [id],
+    );
+    await rebuildForSession(tx, id);
+  });
+  notifyChange(['sessions', 'scheduled_activities']);
 }

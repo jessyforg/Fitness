@@ -1,4 +1,4 @@
-import { addDays, weekday } from '@/domain/dates';
+import { addDays, formatDay } from '@/domain/dates';
 import {
   formatNumber,
   formatWeight,
@@ -10,14 +10,7 @@ import { formatDuration } from '@/domain/workout';
 
 import type { RoutineItem } from './types';
 
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/** "Mon 30 Nov" — fixed English names so it reads the same on every device. */
-export function formatDay(localDate: string): string {
-  const [, month, day] = localDate.split('-').map(Number) as [number, number, number];
-  return `${DAYS[weekday(localDate)]} ${day} ${MONTHS[month - 1]}`;
-}
+export { formatDay };
 
 /** "Today", "Tomorrow" or "Mon 30 Nov". */
 export function relativeDay(localDate: string, today: string): string {

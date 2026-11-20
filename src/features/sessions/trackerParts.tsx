@@ -89,7 +89,9 @@ export function DurationField({ session, save }: { session: SessionDetail; save:
         }
       />
       <Text variant="caption" color="textMuted">
-        Leave empty to use the timer, or enter how long it took if you are logging it afterwards.
+        {session.status === 'completed'
+          ? 'Leave empty to use the start and finish times.'
+          : 'Leave empty to use the timer, or enter how long it took if you are logging it afterwards.'}
       </Text>
     </>
   );

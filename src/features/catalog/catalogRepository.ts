@@ -10,6 +10,7 @@ import {
 } from '@/domain/exerciseInput';
 import { defaultLoadMode } from '@/domain/loadMode';
 import { newId } from '@/lib/ids';
+import { likePattern } from '@/lib/likePattern';
 
 import type {
   ActivityCategory,
@@ -101,11 +102,6 @@ export async function createCustomActivityType(
   });
   if (result.ok) notifyChange(['activity_types']);
   return result;
-}
-
-/** Escapes LIKE wildcards so user search text is matched literally. */
-function likePattern(text: string): string {
-  return `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 }
 
 async function musclesFor(db: Db, ids: string[]): Promise<MuscleRow[]> {

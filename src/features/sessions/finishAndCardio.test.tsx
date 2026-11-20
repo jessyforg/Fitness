@@ -70,9 +70,12 @@ describe('finishing', () => {
     await finishFromScreen();
 
     expect(await screen.findByText('Saved to your history')).toBeOnTheScreen();
-    expect(screen.getByText('25:00')).toBeOnTheScreen();
-    expect(screen.getByText('5 km')).toBeOnTheScreen();
-    expect(screen.getByText('5:00 /km')).toBeOnTheScreen();
+    // Each value appears in the summary and again as this first run's records.
+    expect(screen.getAllByText('25:00')).toHaveLength(2);
+    expect(screen.getAllByText('5 km')).toHaveLength(2);
+    expect(screen.getAllByText('5:00 /km')).toHaveLength(2);
+    expect(screen.getByText('New records')).toBeOnTheScreen();
+    expect(screen.getByText('Running · Fastest pace')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Finish' })).not.toBeOnTheScreen();
     expect(await getSession(db, session.id)).toMatchObject({
       status: 'completed',
@@ -91,7 +94,8 @@ describe('finishing', () => {
     expect(await screen.findByText('Saved to your history')).toBeOnTheScreen();
     expect(screen.getByText('Barbell bench press')).toBeOnTheScreen();
     expect(screen.getByText('60 kg × 8')).toBeOnTheScreen();
-    expect(screen.getByText('480 kg')).toBeOnTheScreen();
+    expect(screen.getAllByText('480 kg')).toHaveLength(2); // volume, and best set volume record
+    expect(await screen.findByText('Barbell bench press · Heaviest weight')).toBeOnTheScreen();
   });
 
   test('discarding asks first, returns to Track and clears the session bar', async () => {

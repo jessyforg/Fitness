@@ -13,7 +13,7 @@ import {
   updateSessionFields,
   updateSet,
 } from './sessionDetailRepository';
-import { finishSession, startSession } from './sessionRepository';
+import { discardSession, finishSession, startSession } from './sessionRepository';
 
 const WEIGHTS = 'builtin:activity:weight-training';
 const RUNNING = 'builtin:activity:running';
@@ -153,13 +153,13 @@ describe('sets', () => {
   });
 });
 
-describe('a finished session cannot be edited', () => {
-  test('every write is refused after finishing', async () => {
+describe('a discarded session cannot be edited', () => {
+  test('every write is refused after discarding', async () => {
     const { db, session } = await strengthSession();
     const ex = await addSessionExercise(db, session.id, BENCH);
     const set = (await getSessionDetail(db, session.id))!.exercises[0]!.sets[0]!.id;
-    await finishSession(db, session.id, T0 + 60_000);
-    const refused = /in progress/;
+    await discardSession(db, session.id, T0 + 60_000);
+    const refused = /discarded/;
     await expect(addSessionExercise(db, session.id, SQUAT)).rejects.toThrow(refused);
     await expect(addSet(db, ex)).rejects.toThrow(refused);
     await expect(updateSet(db, set, { reps: 3 })).rejects.toThrow(refused);

@@ -53,3 +53,63 @@ export function nextMonday(localDate: string): string {
   const days = (8 - weekday(localDate)) % 7 || 7;
   return addDays(localDate, days);
 }
+
+/** First day of a month and of the month after it (exclusive end), as YYYY-MM-DD. `month` is 1–12. */
+export function monthRange(year: number, month: number): { start: string; end: string } {
+  const next = shiftMonth(year, month, 1);
+  return {
+    start: `${pad(year, 4)}-${pad(month)}-01`,
+    end: `${pad(next.year, 4)}-${pad(next.month)}-01`,
+  };
+}
+
+/** The month `delta` months away, across year boundaries. */
+export function shiftMonth(
+  year: number,
+  month: number,
+  delta: number,
+): { year: number; month: number } {
+  const index = year * 12 + (month - 1) + delta;
+  return { year: Math.floor(index / 12), month: (((index % 12) + 12) % 12) + 1 };
+}
+
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/**
+ * "Mon 30 Nov", or "Mon 30 Nov 2025" when `today` is given and falls in another year.
+ * Fixed English names so it reads the same on every device.
+ */
+export function formatDay(localDate: string, today?: string): string {
+  const [year, month, day] = localDate.split('-').map(Number) as [number, number, number];
+  const text = `${DAY_NAMES[weekday(localDate)]} ${day} ${MONTH_NAMES[month - 1]!.slice(0, 3)}`;
+  return today && today.slice(0, 4) !== localDate.slice(0, 4) ? `${text} ${year}` : text;
+}
+
+/**
+ * A month laid out in Monday-first weeks: each week has 7 cells, a date or null for days
+ * outside the month.
+ */
+export function monthGrid(year: number, month: number): (string | null)[][] {
+  const { start, end } = monthRange(year, month);
+  const lead = (weekday(start) + 6) % 7;
+  const cells: (string | null)[] = Array.from({ length: lead }, () => null);
+  for (let d = start; d < end; d = addDays(d, 1)) cells.push(d);
+  while (cells.length % 7 !== 0) cells.push(null);
+  const weeks: (string | null)[][] = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+  return weeks;
+}
