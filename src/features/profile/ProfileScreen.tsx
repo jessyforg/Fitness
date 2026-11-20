@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import { ChevronRight, LayoutGrid, Ruler, Target } from 'lucide-react-native';
+import { ChevronRight, Database, LayoutGrid, Ruler, Target } from 'lucide-react-native';
 
 import { Card, colors, ListRow, Screen } from '@/design';
 
+import { ProfileCard } from './ProfileCard';
 import { UnitsCard } from './UnitsCard';
 
 export default function ProfileScreen() {
@@ -23,7 +24,15 @@ export default function ProfileScreen() {
           right={<ChevronRight size={20} color={colors.textMuted} />}
           onPress={() => router.push('/body')}
         />
+        <ListRow
+          title="Your data"
+          subtitle="Backup, restore, spreadsheet export, reset"
+          left={<Database size={20} color={colors.textSecondary} />}
+          right={<ChevronRight size={20} color={colors.textMuted} />}
+          onPress={() => router.push('/data')}
+        />
       </Card>
+      <ProfileCard />
       <UnitsCard />
       {__DEV__ ? (
         <Card>
