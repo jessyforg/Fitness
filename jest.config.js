@@ -12,4 +12,7 @@ module.exports = {
   // The first render in a suite lazily loads React Native modules; on a cold cache under
   // load (Windows) that alone has exceeded the 5s default.
   testTimeout: 15000,
+  // Half the cores: the router tests are CPU-heavy, and a full parallel run on a busy
+  // machine pushed some past the timeout (and was slower overall: 20 s vs 13 s).
+  maxWorkers: '50%',
 };

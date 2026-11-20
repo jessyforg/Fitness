@@ -11,7 +11,7 @@ const APP_DIR = path.resolve(__dirname, '../../app');
 const FAKE_STAT = /\d+\s*(sessions?|min|km|kg|lb)\b/i;
 
 const tabs = [
-  { tab: 'Plans', title: 'No plans yet' },
+  { tab: 'Plans', title: 'Beginner Full Body' },
   { tab: 'Track', title: 'Choose an activity to start.' },
   { tab: 'Insights', title: 'Nothing to analyse yet' },
   { tab: 'Profile', title: 'Your profile' },

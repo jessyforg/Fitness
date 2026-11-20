@@ -6,14 +6,16 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { EmptyState } from '@/components';
 import { useDb, useQuery } from '@/db';
 import { Button, colors, ListRow, Screen, spacing, Text, TextField } from '@/design';
-import { listCategories, searchExercises } from '@/features/catalog';
+import { getExercise, listCategories, searchExercises } from '@/features/catalog';
+import { addRoutineItem } from '@/features/plans';
 
 import { addSessionExercise } from './sessionDetailRepository';
 
 /** Picks an exercise for the active session from the library. */
 export default function AddExerciseScreen() {
-  const { sessionId, categoryKey } = useLocalSearchParams<{
-    sessionId: string;
+  const { sessionId, routineId, categoryKey } = useLocalSearchParams<{
+    sessionId?: string;
+    routineId?: string;
     categoryKey?: string;
   }>();
   const [showAll, setShowAll] = useState(false);
@@ -37,7 +39,20 @@ export default function AddExerciseScreen() {
     if (adding.current) return;
     adding.current = true;
     try {
-      await addSessionExercise(db, sessionId, exerciseId);
+      if (routineId) {
+        // Adding to a routine: sensible starting targets for the exercise's measure.
+        const exercise = await getExercise(db, exerciseId);
+        const timed = exercise?.measure === 'hold' || exercise?.measure === 'duration';
+        await addRoutineItem(db, routineId, {
+          exerciseId,
+          targetSets: 3,
+          ...(timed
+            ? { targetHoldS: 30, restS: 60 }
+            : { targetRepsMin: 8, targetRepsMax: 12, restS: 90 }),
+        });
+      } else if (sessionId) {
+        await addSessionExercise(db, sessionId, exerciseId);
+      }
       router.back();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
