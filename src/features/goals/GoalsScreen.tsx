@@ -5,12 +5,12 @@ import { Pressable, StyleSheet } from 'react-native';
 
 import { EmptyState, ErrorState } from '@/components';
 import { useDb, useQuery } from '@/db';
-import { Button, Card, ListRow, Screen, spacing, Text } from '@/design';
+import { Button, Card, ListRow, Screen, spacing, Text, touchTarget } from '@/design';
 import { getPreferences } from '@/features/profile/preferencesRepository';
 import { useToday } from '@/features/sessions';
 
 import { goalTitle } from './format';
-import { GoalProgressRow } from './GoalCard';
+import { goalSpoken, GoalProgressRow } from './GoalCard';
 import { activeGoalProgress, listGoals, setGoalArchived } from './goalRepository';
 
 /** Read the clock only in event handlers (React Compiler treats Date.now as impure). */
@@ -51,13 +51,15 @@ export default function GoalsScreen() {
           {goals.data.map((entry) => (
             <Pressable
               key={entry.goal.id}
+              style={styles.goal}
               accessibilityRole="button"
+              accessibilityLabel={goalSpoken({ entry, units })}
               accessibilityHint="Edit or archive this goal"
               onPress={() =>
                 router.push({ pathname: '/goals/edit', params: { id: entry.goal.id } })
               }
             >
-              <GoalProgressRow entry={entry} units={units} today={today} />
+              <GoalProgressRow entry={entry} units={units} today={today} inButton />
             </Pressable>
           ))}
         </Card>
@@ -101,4 +103,5 @@ export default function GoalsScreen() {
 
 const styles = StyleSheet.create({
   card: { gap: spacing.xs },
+  goal: { minHeight: touchTarget },
 });

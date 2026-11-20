@@ -7,16 +7,27 @@ import { formatDay } from '@/domain/dates';
 import { goalTitle, progressText, type Units } from './format';
 import type { GoalWithProgress } from './goalRepository';
 
-/** One goal: what it is, a progress bar, and where it stands in words. */
+type RowProps = { entry: GoalWithProgress; units: Units; today: string };
+
+/** What a screen reader says for a goal: the same facts as the row, in one sentence. */
+export function goalSpoken({ entry, units }: Omit<RowProps, 'today'>): string {
+  const { goal, progress } = entry;
+  const percent = Math.round(progress.fraction * 100);
+  return `${goalTitle(goal, units)}. ${progressText(goal, progress, units)}. ${
+    progress.achieved ? 'Achieved' : `${percent}%`
+  }${progress.overdue ? '. Past its due date' : ''}`;
+}
+
+/**
+ * One goal: what it is, a progress bar, and where it stands in words. Inside a button, pass
+ * `inButton` so the button alone is announced (with `goalSpoken` as its label).
+ */
 export function GoalProgressRow({
   entry,
   units,
   today,
-}: {
-  entry: GoalWithProgress;
-  units: Units;
-  today: string;
-}) {
+  inButton = false,
+}: RowProps & { inButton?: boolean }) {
   const { goal, progress } = entry;
   const title = goalTitle(goal, units);
   const status = progressText(goal, progress, units);
@@ -24,10 +35,8 @@ export function GoalProgressRow({
   return (
     <View
       style={styles.row}
-      accessible
-      accessibilityLabel={`${title}. ${status}. ${
-        progress.achieved ? 'Achieved' : `${percent}%`
-      }${progress.overdue ? '. Past its due date' : ''}`}
+      accessible={!inButton}
+      accessibilityLabel={inButton ? undefined : goalSpoken({ entry, units })}
     >
       <Text variant="heading">{title}</Text>
       <View style={styles.track}>

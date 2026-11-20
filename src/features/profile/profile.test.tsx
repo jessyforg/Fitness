@@ -1,6 +1,7 @@
 import path from 'node:path';
 
-import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { router } from 'expo-router';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import { createTestDb } from '@/db/testing/createTestDb';
 import type { NodeDb } from '@/db/testing/nodeDriver';
@@ -49,4 +50,14 @@ test('week start is a setting', async () => {
   await renderRouter(APP_DIR, { initialUrl: '/profile' });
   await fireEvent.press(await screen.findByRole('button', { name: 'Week starts on Sunday' }));
   await waitFor(async () => expect((await getPreferences(db)).weekStartsOn).toBe(0));
+});
+
+test('a name typed and left without leaving the field is still saved', async () => {
+  const db = await createTestDb();
+  testGlobal.__fittrackTestDb = db;
+  await renderRouter(APP_DIR, { initialUrl: '/profile' });
+  await fireEvent.changeText(await screen.findByLabelText('Name'), 'Alex');
+  // No blur: the user switches straight to another tab, then the save delay passes.
+  await act(() => router.navigate('/'));
+  await waitFor(async () => expect((await getProfile(db)).displayName).toBe('Alex'));
 });

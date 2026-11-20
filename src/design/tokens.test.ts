@@ -10,13 +10,16 @@ describe.each(Object.entries(surfaces))('text on %s', (_name, bg) => {
     expect(contrastRatio(colors.textSecondary, bg)).toBeGreaterThanOrEqual(4.5);
   });
 
-  test('muted text meets 3:1', () => {
-    expect(contrastRatio(colors.textMuted, bg)).toBeGreaterThanOrEqual(3);
-  });
+  // Muted text is used for small captions, so it needs the full 4.5:1 too.
+  test.each(['textMuted', 'danger', 'accent', 'success', 'warning', 'info'] as const)(
+    '%s text meets 4.5:1',
+    (token) => {
+      expect(contrastRatio(colors[token], bg)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 
-  test('danger and accent text meet 4.5:1', () => {
-    expect(contrastRatio(colors.danger, bg)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(colors.accent, bg)).toBeGreaterThanOrEqual(4.5);
+  test('control borders meet 3:1 (inputs, chips, steppers)', () => {
+    expect(contrastRatio(colors.controlBorder, bg)).toBeGreaterThanOrEqual(3);
   });
 });
 
