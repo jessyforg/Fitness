@@ -7,3 +7,6 @@ export {
   searchExercises,
 } from './catalogRepository';
 export { LibraryEntryCard } from './LibraryEntryCard';
+export { ExerciseThumbnail } from './ExerciseFrames';
+export { exerciseSubtitle } from './labels';
+export type { ExerciseSummary } from './types';

@@ -50,6 +50,7 @@ describe('strength tracker', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Add exercise' }));
     await fireEvent.changeText(await screen.findByLabelText('Search exercises'), 'barbell bench');
     await fireEvent.press(await screen.findByText('Barbell bench press'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add 1 exercise' }));
     expect(await screen.findByRole('header', { name: 'Barbell bench press' })).toBeOnTheScreen();
     expect((await getSessionDetail(db, session.id))!.exercises).toHaveLength(1);
   });
@@ -197,12 +198,13 @@ describe('review fixes', () => {
     announce.mockRestore();
   });
 
-  test('tapping an exercise twice in the picker adds it once', async () => {
+  test('tapping Add twice in the picker adds the exercise once', async () => {
     const { db, session } = await sessionWith();
     await renderRouter(APP_DIR, { initialUrl: `/session/add-exercise?sessionId=${session.id}` });
     await fireEvent.changeText(await screen.findByLabelText('Search exercises'), 'barbell bench');
-    const row = await screen.findByText('Barbell bench press');
-    await Promise.all([fireEvent.press(row), fireEvent.press(row)]);
+    await fireEvent.press(await screen.findByText('Barbell bench press'));
+    const add = screen.getByRole('button', { name: 'Add 1 exercise' });
+    await Promise.all([fireEvent.press(add), fireEvent.press(add)]);
     expect((await getSessionDetail(db, session.id))!.exercises).toHaveLength(1);
   });
 });

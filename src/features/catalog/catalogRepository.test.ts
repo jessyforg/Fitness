@@ -121,6 +121,17 @@ describe('searchExercises', () => {
     expect(await searchExercises(db, { query })).toEqual([]);
   });
 
+  test('every word must match, in any order', async () => {
+    const db = await createTestDb();
+    const names = (await searchExercises(db, { query: '  bench   barbell ' })).map((r) => r.name);
+    expect(names).toContain('Barbell bench press');
+    for (const name of names) {
+      expect(name.toLowerCase()).toContain('bench');
+      expect(name.toLowerCase()).toContain('barbell');
+    }
+    expect(await searchExercises(db, { query: 'bench zzz' })).toEqual([]);
+  });
+
   test('an apostrophe matches only names containing one', async () => {
     const db = await createTestDb();
     const names = (await searchExercises(db, { query: "'" })).map((r) => r.name);
