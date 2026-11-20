@@ -25,6 +25,11 @@ afterEach(() => {
   delete testGlobal.__fittrackTestDb;
 });
 
+/** Insights opens on Progress; these tests are about the History list. */
+async function openHistory() {
+  await fireEvent.press(await screen.findByRole('button', { name: 'History' }));
+}
+
 async function setup() {
   const db = await createTestDb();
   testGlobal.__fittrackTestDb = db;
@@ -60,6 +65,7 @@ describe('history list', () => {
     await bench(db, 2, 60, 'felt strong');
     await run(db, 1);
     await renderRouter(APP_DIR, { initialUrl: '/insights' });
+    await openHistory();
 
     expect(await screen.findByText('Running')).toBeOnTheScreen();
     expect(screen.getByText('Weight training')).toBeOnTheScreen();
@@ -78,6 +84,7 @@ describe('history list', () => {
     await bench(db, 2, 60);
     await run(db, 1);
     await renderRouter(APP_DIR, { initialUrl: '/insights' });
+    await openHistory();
     await fireEvent.press(await screen.findByRole('button', { name: 'Running and walking' }));
     expect(screen.queryByText('Weight training')).not.toBeOnTheScreen();
     expect(screen.getByText('Running')).toBeOnTheScreen();
@@ -87,6 +94,7 @@ describe('history list', () => {
     const db = await setup();
     await bench(db, 1, 60);
     await renderRouter(APP_DIR, { initialUrl: '/insights' });
+    await openHistory();
     await fireEvent.press(await screen.findByText('Weight training'));
     expect(await screen.findByText('Saved to your history')).toBeOnTheScreen();
     expect(await screen.findByText('New records')).toBeOnTheScreen();

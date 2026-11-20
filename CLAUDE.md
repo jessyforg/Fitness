@@ -64,4 +64,5 @@ Read these before changing anything substantial:
 - React Native Testing Library 14 is async: `await render(...)`, `await fireEvent.press(...)`. Its guide is at `node_modules/@testing-library/react-native/docs/guides/llm-guidelines.md`.
 - Router tests: `renderRouter(path.resolve(__dirname, '<to>/app'))`, never `'./app'`. On Windows a drive-letter case mismatch loads a second copy of React.
 - Jest maps `lucide-react-native` to its CommonJS build (see `jest.config.js`).
+- Typed routes (`.expo/types/router.d.ts`) regenerate when the dev server starts: after adding a route, run `CI=1 timeout 90 npx expo start --offline` once before `npm run typecheck`.
 - The React Compiler lint rules are on: no `setState` inside effects.

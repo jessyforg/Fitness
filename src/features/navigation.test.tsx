@@ -14,7 +14,7 @@ const tabs = [
   { tab: 'Plans', title: 'Beginner Full Body' },
   { tab: 'Track', title: 'Choose an activity to start.' },
   { tab: 'Insights', title: 'No history yet' },
-  { tab: 'Profile', title: 'Your profile' },
+  { tab: 'Profile', title: 'Body measurements' },
   { tab: 'Home', title: 'Welcome to FitTrack' },
 ] as const;
 
