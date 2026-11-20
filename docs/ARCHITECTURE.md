@@ -17,16 +17,15 @@ Specified by the owner: React Native, Expo, TypeScript, Expo Router, Expo SQLite
 
 Added, with reasons:
 
-| Package                                                    | Reason                                             |
-| ---------------------------------------------------------- | -------------------------------------------------- |
-| `react-native-gifted-charts`, `react-native-svg`           | Analytics charts                                   |
-| `zod`                                                      | Validating backup files on restore, and form input |
-| `expo-file-system`, `expo-sharing`, `expo-document-picker` | Export, backup, restore                            |
-| `expo-crypto`                                              | UUID generation                                    |
-| `jest-expo`, `@testing-library/react-native`               | Tests                                              |
-| ESLint (Expo config), Prettier                             | Linting and formatting                             |
+| Package                                                    | Reason                  |
+| ---------------------------------------------------------- | ----------------------- |
+| `react-native-gifted-charts`, `react-native-svg`           | Analytics charts        |
+| `expo-file-system`, `expo-sharing`, `expo-document-picker` | Export, backup, restore |
+| `expo-crypto`                                              | UUID generation         |
+| `jest-expo`, `@testing-library/react-native`               | Tests                   |
+| ESLint (Expo config), Prettier                             | Linting and formatting  |
 
-**Installed in Phase 2:** Expo SDK 58 (React Native 0.88, React 19.3, TypeScript 6), Expo Router 58, Lucide, `react-native-svg`, Zustand, Jest 30 with `jest-expo`, React Native Testing Library 14 (+ `test-renderer` 1.3), ESLint 9 with `eslint-config-expo`, Prettier, `@types/node`. **Added in Phase 3:** `expo-sqlite`, `expo-crypto`, and `expo-asset` (required by `expo-sqlite`). **Phase 5 follow-up (owner approved 2026-11-20):** `expo-keep-awake`, so the interval timer keeps the screen on while running (Android pauses JavaScript timers when the screen sleeps). **Phase 6b (owner approved 2026-11-20):** `react-native-gifted-charts` 1.4.81 and its required gradient peer `expo-linear-gradient` (the library throws at load without one; it is an Expo SDK module included in Expo Go). **Phase 3.5:** no new packages. The image converter `sharp` is used only by `scripts/import-workout-guide.mjs` and installed with `npm install --no-save sharp`. The other packages listed above arrive with the phase that needs them. The app stays Expo Go compatible throughout the MVP: no custom native code.
+**Installed in Phase 2:** Expo SDK 58 (React Native 0.88, React 19.3, TypeScript 6), Expo Router 58, Lucide, `react-native-svg`, Zustand, Jest 30 with `jest-expo`, React Native Testing Library 14 (+ `test-renderer` 1.3), ESLint 9 with `eslint-config-expo`, Prettier, `@types/node`. **Added in Phase 3:** `expo-sqlite`, `expo-crypto`, and `expo-asset` (required by `expo-sqlite`). **Phase 5 follow-up (owner approved 2026-11-20):** `expo-keep-awake`, so the interval timer keeps the screen on while running (Android pauses JavaScript timers when the screen sleeps). **Phase 6b (owner approved 2026-11-20):** `react-native-gifted-charts` 1.4.81 and its required gradient peer `expo-linear-gradient` (the library throws at load without one; it is an Expo SDK module included in Expo Go). **Phase 7 (owner approved 2026-11-20):** `expo-file-system`, `expo-sharing` (adds its config plugin) and `expo-document-picker` for backup, restore and CSV export. `zod` was planned but not added: the owner chose a hand-written, tested backup check. **Phase 3.5:** no new packages. The image converter `sharp` is used only by `scripts/import-workout-guide.mjs` and installed with `npm install --no-save sharp`. The other packages listed above arrive with the phase that needs them. The app stays Expo Go compatible throughout the MVP: no custom native code.
 
 **Typography:** the platform system font (Roboto on Android). No custom font package for now; this can be revisited during release polish.
 
@@ -167,7 +166,13 @@ Session lifecycle, shared by all modes: start → incremental saves → finish (
 
 ## Backup format
 
-A single JSON file containing a format version, the schema version, an export timestamp and all user tables. Restore validates the whole file with zod, then replaces data inside one transaction; a failure leaves the existing data untouched. CSV export of sessions is offered separately for use in spreadsheets.
+A single JSON file: `{ app: 'fittrack', format: 1, schemaVersion, exportedAt, tables }`, where `tables` holds every row of every table (built-ins included, so references always resolve).
+
+- `src/domain/backup.ts` (`checkBackup`) validates the whole file before anything is written: JSON, app marker, format, schema version (other versions are refused for now; a future migration that changes tables must add an upgrade step for older backups), every table present, only known tables and columns, and scalar values.
+- `src/features/data/dataRepository.ts` restores inside one transaction with foreign keys deferred, deleting children first and inserting parents first. Any constraint failure rolls everything back, so the existing data stays untouched. Reset drops every table, sets `user_version` to 0 and re-runs the migrations.
+- CSV export (`src/domain/csv.ts`): sessions, sets and body measurements, one file each, in the user's units with the unit in the header.
+- `src/features/data/files.ts` is the only module that uses the file system: it writes to the app cache and opens the share sheet, and reads a picked file. Tests mock it.
+- The Your data screen (`/data`, from Profile) holds backup, restore, CSV export and reset. Reset needs the word RESET and a second confirmation.
 
 ## Future cloud sync
 

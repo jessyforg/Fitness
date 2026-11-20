@@ -11,8 +11,8 @@ Each phase ends with a report to the owner and waits for approval before the nex
 | 4a Strength, bodyweight and cardio tracking  | Complete                  |
 | 4b HIIT, mobility, sports and other tracking | Complete                  |
 | 5 Programs and routines                      | Complete                  |
-| 6 History, analytics, records, goals         | Complete, awaiting review |
-| 7 Profile, settings, export, backup          | Not started               |
+| 6 History, analytics, records, goals         | Complete                  |
+| 7 Profile, settings, export, backup          | Complete, awaiting review |
 | 8 Testing, optimisation, bug fixing          | Not started               |
 | 9 Personal deployment, release preparation   | Not started               |
 
@@ -81,6 +81,7 @@ Added at the owner's request after Phase 3. Plan: [docs/superpowers/plans/2026-1
 - **Tasks:** profile and preferences; units; body measurements entry; JSON backup and restore; CSV export; restore validation; reset data with confirmation.
 - **Acceptance:** backup then restore on an empty install reproduces identical data; a corrupt or wrong-version file is rejected with a clear message and no data change.
 - **Tests:** backup round-trip, invalid-file rejection, unit preference tests.
+- **Plan:** `docs/superpowers/plans/2026-11-20-phase-7-profile-data.md`. Body measurements entry was built in 6b.
 
 ## Phase 8 — Testing, optimisation, bug fixing
 

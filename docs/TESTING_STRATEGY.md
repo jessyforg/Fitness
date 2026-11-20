@@ -40,6 +40,16 @@ Repository tests use Node's built-in `node:sqlite` (no extra dependency) through
 
 ## Device checklists
 
+### Phase 7 (pending, for the owner)
+
+1. Profile: enter your name, fitness level and height; leave and come back: they are kept. Switch Distance unit to mi: height shows in inches.
+2. Profile → Week starts on Sunday: Insights "This week" and Home now count from Sunday.
+3. Profile → Your data → Save a backup: the share sheet opens; save the file to Google Drive or Downloads.
+4. Restore from a backup with that file: it shows the backup date and counts and asks first; after Restore, everything is as it was.
+5. Restore with a file that is not a backup (any photo or text file): a clear message, and your data is unchanged.
+6. Sessions (CSV): open the file in Google Sheets; notes with commas and line breaks stay in one cell; weights are in your unit.
+7. Reset: the button stays disabled until you type RESET; after confirming, the app is like a fresh install. Then restore your backup to get everything back.
+
 ### Phase 6b (pending, for the owner)
 
 1. Insights opens on Progress: "This week" shows your real sessions, active time and days; This month and This year change them; each says how it compares with the previous period.
