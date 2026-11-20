@@ -40,7 +40,8 @@ export function ChartCard({ title, subtitle, kind, points, formatAxis }: ChartCa
     : `${title}: no data`;
 
   const plotWidth = Math.max(0, width - Y_AXIS_WIDTH - spacing.md);
-  const step = points.length > 1 ? plotWidth / points.length : plotWidth;
+  // Bars: the initial spacing on the left is part of the width, so the last bar never clips.
+  const step = points.length > 0 ? (plotWidth - spacing.xs) / points.length : plotWidth;
   const axis = {
     yAxisLabelWidth: Y_AXIS_WIDTH,
     yAxisTextStyle: styles.axisText,

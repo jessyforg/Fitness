@@ -26,7 +26,7 @@ Added, with reasons:
 | `jest-expo`, `@testing-library/react-native`               | Tests                                              |
 | ESLint (Expo config), Prettier                             | Linting and formatting                             |
 
-**Installed in Phase 2:** Expo SDK 58 (React Native 0.88, React 19.3, TypeScript 6), Expo Router 58, Lucide, `react-native-svg`, Zustand, Jest 30 with `jest-expo`, React Native Testing Library 14 (+ `test-renderer` 1.3), ESLint 9 with `eslint-config-expo`, Prettier, `@types/node`. **Added in Phase 3:** `expo-sqlite`, `expo-crypto`, and `expo-asset` (required by `expo-sqlite`). **Phase 5 follow-up (owner approved 2026-11-20):** `expo-keep-awake`, so the interval timer keeps the screen on while running (Android pauses JavaScript timers when the screen sleeps). **Phase 3.5:** no new packages. The image converter `sharp` is used only by `scripts/import-workout-guide.mjs` and installed with `npm install --no-save sharp`. The other packages listed above arrive with the phase that needs them. The app stays Expo Go compatible throughout the MVP: no custom native code.
+**Installed in Phase 2:** Expo SDK 58 (React Native 0.88, React 19.3, TypeScript 6), Expo Router 58, Lucide, `react-native-svg`, Zustand, Jest 30 with `jest-expo`, React Native Testing Library 14 (+ `test-renderer` 1.3), ESLint 9 with `eslint-config-expo`, Prettier, `@types/node`. **Added in Phase 3:** `expo-sqlite`, `expo-crypto`, and `expo-asset` (required by `expo-sqlite`). **Phase 5 follow-up (owner approved 2026-11-20):** `expo-keep-awake`, so the interval timer keeps the screen on while running (Android pauses JavaScript timers when the screen sleeps). **Phase 6b (owner approved 2026-11-20):** `react-native-gifted-charts` 1.4.81 and its required gradient peer `expo-linear-gradient` (the library throws at load without one; it is an Expo SDK module included in Expo Go). **Phase 3.5:** no new packages. The image converter `sharp` is used only by `scripts/import-workout-guide.mjs` and installed with `npm install --no-save sharp`. The other packages listed above arrive with the phase that needs them. The app stays Expo Go compatible throughout the MVP: no custom native code.
 
 **Typography:** the platform system font (Roboto on Android). No custom font package for now; this can be revisited during release polish.
 
@@ -116,6 +116,14 @@ Session lifecycle, shared by all modes: start → incremental saves → finish (
 - Finished sessions accept the same detail writes as in-progress ones (`requireEditable`); discarded sessions accept none. Interval timer controls stay in-progress only, so editing an interval session changes its duration, effort and notes (`SessionEditor` in `trackers.tsx`).
 - "Delete from history" marks a finished session `discarded` (nothing is hard-deleted) and turns a planned day it completed back into a planned one.
 - `src/features/insights/historyRepository.ts`: `listHistory` (search on title and notes, category, day, newest first), `historyMonth`, `historyCategories`, `exerciseHistory`. The Insights tab opens on History (list or Monday-first calendar); the exercise page shows `ExerciseProgress` (current records, recent sessions).
+
+## Analytics, goals and body (Phase 6b)
+
+- `src/domain/analytics.ts` (periods, summaries, weekly counts, category split, day and week streaks, completion rate), `src/domain/goals.ts` (`goalProgress`) and `src/domain/body.ts` (body units and plausible ranges) hold every calculation; repositories only fetch rows.
+- `src/features/insights/analyticsRepository.ts` (session facts, strength and cardio series, logged exercises, scheduled activities), `src/features/goals/goalRepository.ts` (create, edit, archive, `activeGoalProgress`), `src/features/body/bodyRepository.ts`.
+- Goal progress is computed on read and never stored, so editing or deleting a session updates it. `goals.status` uses `active` and `archived`.
+- `src/components/ChartCard.tsx` wraps the chart library: one series in the accent colour, one y-axis, an accessibility summary and a "Show values" list. Animations are off.
+- Insights opens on Progress (`ProgressView`); History and Calendar are the other two views. Home shows `Dashboard` once there is history. Profile links to Goals (`/goals`) and Body measurements (`/body`).
 
 ## Plans (Phase 5)
 

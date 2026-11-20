@@ -80,13 +80,11 @@ function delta(now: number, before: number, unit: (n: number) => string) {
 function PeriodSummary({ facts, prefs, today }: Props) {
   const [period, setPeriod] = useState<PeriodKind>('week');
   const meta = PERIODS.find((p) => p.value === period)!;
-  const current = summarize(facts, periodRange(period, today, prefs.weekStartsOn));
+  const range = periodRange(period, today, prefs.weekStartsOn);
+  const current = summarize(facts, range);
   const previous = summarize(facts, periodRange(period, today, prefs.weekStartsOn, -1));
   const split = categorySplit(
-    facts.filter((f) => {
-      const r = periodRange(period, today, prefs.weekStartsOn);
-      return f.localDate >= r.start && f.localDate < r.end;
-    }),
+    facts.filter((f) => f.localDate >= range.start && f.localDate < range.end),
   );
   const minutes = (s: number) => formatDuration(s);
 

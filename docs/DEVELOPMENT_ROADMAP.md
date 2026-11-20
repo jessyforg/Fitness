@@ -2,19 +2,19 @@
 
 Each phase ends with a report to the owner and waits for approval before the next begins. Every phase also updates the docs and runs typecheck, lint and tests.
 
-| Phase                                        | Status               |
-| -------------------------------------------- | -------------------- |
-| 1 Architecture                               | Complete             |
-| 2 Setup, design system, navigation           | Complete             |
-| 3 Database and catalogue                     | Complete             |
-| 3.5 Exercise illustrations, larger catalogue | Complete             |
-| 4a Strength, bodyweight and cardio tracking  | Complete             |
-| 4b HIIT, mobility, sports and other tracking | Complete             |
-| 5 Programs and routines                      | Complete             |
-| 6 History, analytics, records, goals         | 6a complete, 6b next |
-| 7 Profile, settings, export, backup          | Not started          |
-| 8 Testing, optimisation, bug fixing          | Not started          |
-| 9 Personal deployment, release preparation   | Not started          |
+| Phase                                        | Status                    |
+| -------------------------------------------- | ------------------------- |
+| 1 Architecture                               | Complete                  |
+| 2 Setup, design system, navigation           | Complete                  |
+| 3 Database and catalogue                     | Complete                  |
+| 3.5 Exercise illustrations, larger catalogue | Complete                  |
+| 4a Strength, bodyweight and cardio tracking  | Complete                  |
+| 4b HIIT, mobility, sports and other tracking | Complete                  |
+| 5 Programs and routines                      | Complete                  |
+| 6 History, analytics, records, goals         | Complete, awaiting review |
+| 7 Profile, settings, export, backup          | Not started               |
+| 8 Testing, optimisation, bug fixing          | Not started               |
+| 9 Personal deployment, release preparation   | Not started               |
 
 ## Phase 1 — Architecture
 
@@ -73,7 +73,7 @@ Added at the owner's request after Phase 3. Plan: [docs/superpowers/plans/2026-1
 - **Tasks:** history list and calendar with search and filters; session detail and edit; personal record engine; activity, strength, cardio, consistency and body analytics with charts; goals and progress; dashboard completed with real data.
 - **Acceptance:** every displayed figure matches a hand-checked fixture dataset; editing a session recomputes records; empty and sparse data produce honest states; no cross-activity composite score.
 - **Tests:** analytics, streak, record and goal-progress calculations against fixtures.
-- **Split:** 6a — history (list, calendar, search, category filter), editing and deleting finished sessions, personal records (plan: `docs/superpowers/plans/2026-11-20-phase-6a-history-records.md`). 6b — charts and analytics, goals, body metrics, dashboard statistics.
+- **Split:** 6a — history (list, calendar, search, category filter), editing and deleting finished sessions, personal records (plan: `docs/superpowers/plans/2026-11-20-phase-6a-history-records.md`). 6b — charts and analytics, goals, body metrics, dashboard statistics (plan: `docs/superpowers/plans/2026-11-20-phase-6b-analytics-goals.md`).
 
 ## Phase 7 — Profile, settings, export, backup
 
