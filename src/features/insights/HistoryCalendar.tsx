@@ -9,7 +9,7 @@ import { formatDay, MONTH_NAMES, monthGrid, shiftMonth } from '@/domain/dates';
 import { useToday } from '@/features/sessions';
 
 import { historyMonth, listHistory } from './historyRepository';
-import { HistoryRow } from './HistoryRow';
+import { HistoryRow, useRowContext } from './HistoryRow';
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
@@ -124,7 +124,8 @@ function Day({
 }
 
 function DaySessions({ date }: { date: string }) {
-  const today = useToday();
+  const context = useRowContext();
+  const { today } = context;
   const entries = useQuery(
     (db) => listHistory(db, { localDate: date, limit: 50 }),
     [date],
@@ -137,7 +138,7 @@ function DaySessions({ date }: { date: string }) {
       </Text>
       {entries.data?.length === 0 ? <Text color="textSecondary">No sessions this day.</Text> : null}
       {(entries.data ?? []).map((entry) => (
-        <HistoryRow key={entry.id} entry={entry} />
+        <HistoryRow key={entry.id} entry={entry} context={context} />
       ))}
     </Card>
   );

@@ -8,7 +8,10 @@ import {
 import { currentRecords, recordsForSession } from './recordRepository';
 import {
   addSessionExercise,
+  addSet,
   getSessionDetail,
+  removeSessionExercise,
+  removeSet,
   setCompleted,
   updateCardio,
   updateSessionFields,
@@ -141,5 +144,20 @@ describe('records follow history', () => {
     expect((await getSessionDetail(db, s.id))!.durationS).toBe(600);
     await updateSessionFields(db, s.id, { durationOverrideS: null });
     expect((await getSessionDetail(db, s.id))!.durationS).toBe(1200);
+  });
+
+  test('removing a record set, or its exercise, from a finished session restores the earlier best', async () => {
+    const db = await createTestDb();
+    await benchSession(db, 0, 60);
+    const second = await benchSession(db, 1, 65);
+    await addSet(db, (await getSessionDetail(db, second.id))!.exercises[0]!.id);
+    await removeSet(db, second.setId);
+    expect(await best(db, 'max_weight')).toBe(60_000);
+
+    const third = await benchSession(db, 2, 70);
+    expect(await best(db, 'max_weight')).toBe(70_000);
+    await removeSessionExercise(db, (await getSessionDetail(db, third.id))!.exercises[0]!.id);
+    expect(await best(db, 'max_weight')).toBe(60_000);
+    expect(await recordsForSession(db, third.id)).toEqual([]);
   });
 });

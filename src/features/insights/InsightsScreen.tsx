@@ -9,7 +9,7 @@ import { Button, Card, Chip, Screen, spacing, TextField } from '@/design';
 
 import { HistoryCalendar } from './HistoryCalendar';
 import { historyCategories, listHistory } from './historyRepository';
-import { HistoryRow } from './HistoryRow';
+import { HistoryRow, useRowContext } from './HistoryRow';
 
 const PAGE = 20;
 
@@ -31,7 +31,7 @@ export default function InsightsScreen() {
         />
       ) : anySessions.data ? (
         <>
-          <View style={styles.tabs} accessibilityRole="tablist">
+          <View style={styles.tabs}>
             <Chip label="List" selected={view === 'list'} onPress={() => setView('list')} />
             <Chip
               label="Calendar"
@@ -50,6 +50,7 @@ function HistoryList() {
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState<string>();
   const [limit, setLimit] = useState(PAGE);
+  const context = useRowContext();
   const categories = useQuery((db) => historyCategories(db), [], ['sessions']);
   const entries = useQuery(
     (db) => listHistory(db, { query, categoryId, limit }),
@@ -98,7 +99,7 @@ function HistoryList() {
       {entries.data && entries.data.length > 0 ? (
         <Card>
           {entries.data.map((entry) => (
-            <HistoryRow key={entry.id} entry={entry} />
+            <HistoryRow key={entry.id} entry={entry} context={context} />
           ))}
         </Card>
       ) : null}

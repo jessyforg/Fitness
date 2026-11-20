@@ -4,19 +4,35 @@ import { ChevronRight } from 'lucide-react-native';
 import { useQuery } from '@/db';
 import { colors, ListRow } from '@/design';
 import { formatDay } from '@/domain/dates';
-import { formatNumber, formatWeight, fromMetres } from '@/domain/units';
+import {
+  formatNumber,
+  formatWeight,
+  fromMetres,
+  type DistanceUnit,
+  type WeightUnit,
+} from '@/domain/units';
 import { formatDuration } from '@/domain/workout';
 import { getPreferences } from '@/features/profile/preferencesRepository';
 import { useToday } from '@/features/sessions';
 
 import type { HistoryEntry } from './historyRepository';
 
-/** One finished session: date and what it contained; opens the session. */
-export function HistoryRow({ entry }: { entry: HistoryEntry }) {
+export type RowContext = { today: string; weightUnit: WeightUnit; distanceUnit: DistanceUnit };
+
+/** Today and the unit preferences, read once by a list rather than by every row. */
+export function useRowContext(): RowContext {
   const today = useToday();
   const prefs = useQuery((d) => getPreferences(d), [], ['user_profile']);
-  const weightUnit = prefs.data?.weightUnit ?? 'kg';
-  const distanceUnit = prefs.data?.distanceUnit ?? 'km';
+  return {
+    today,
+    weightUnit: prefs.data?.weightUnit ?? 'kg',
+    distanceUnit: prefs.data?.distanceUnit ?? 'km',
+  };
+}
+
+/** One finished session: date and what it contained; opens the session. */
+export function HistoryRow({ entry, context }: { entry: HistoryEntry; context: RowContext }) {
+  const { today, weightUnit, distanceUnit } = context;
 
   const parts = [formatDay(entry.localDate, today)];
   if (entry.durationS) parts.push(formatDuration(entry.durationS));
