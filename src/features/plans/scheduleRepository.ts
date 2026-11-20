@@ -30,12 +30,26 @@ export async function startFromRoutine(
     );
     let position = 0;
     for (const item of routine.items) {
-      if (!item.exerciseId || !item.exerciseName) continue;
+      if (!item.exerciseId || !item.exerciseName) {
+        // A duration or distance target (cardio routines) belongs to the whole session.
+        if (item.targetDurationS !== null || item.targetDistanceM !== null) {
+          await tx.run('INSERT OR IGNORE INTO cardio_details (session_id) VALUES (?)', [
+            started.id,
+          ]);
+          await tx.run(
+            `UPDATE cardio_details SET target_duration_s = COALESCE(target_duration_s, ?),
+               target_distance_m = COALESCE(target_distance_m, ?) WHERE session_id = ?`,
+            [item.targetDurationS, item.targetDistanceM, started.id],
+          );
+        }
+        continue;
+      }
       const exercise = await tx.get<{ load_mode: string; archived_at: number | null }>(
         'SELECT load_mode, archived_at FROM exercises WHERE id = ?',
         [item.exerciseId],
       );
-      if (!exercise) continue;
+      // Archived exercises are no longer offered; the rest of the routine still starts.
+      if (!exercise || exercise.archived_at !== null) continue;
       const sessionExerciseId = newId();
       await tx.run(
         `INSERT INTO session_exercises (id, session_id, exercise_id, position, exercise_name,
@@ -93,6 +107,11 @@ export async function scheduleRoutine(
       [routineId],
     );
     if (!routine) throw new Error('That routine is not available');
+    const existing = await tx.get(
+      "SELECT 1 FROM scheduled_activities WHERE routine_id = ? AND local_date = ? AND status = 'planned'",
+      [routineId, localDate],
+    );
+    if (existing) throw new Error('Already planned for that day');
     await tx.run(
       `INSERT INTO scheduled_activities (id, local_date, routine_id, activity_type_id, status)
        VALUES (?, ?, ?, ?, 'planned')`,

@@ -6,13 +6,18 @@ import { StyleSheet, View } from 'react-native';
 import { ErrorState, LoadingState } from '@/components';
 import { useDb, useQuery } from '@/db';
 import { Button, Card, Chip, ConfirmDialog, Screen, spacing, Text } from '@/design';
-import { addDays, toLocalDate } from '@/domain/dates';
+import { addDays } from '@/domain/dates';
 import { getPreferences } from '@/features/profile/preferencesRepository';
-import { ActiveSessionError } from '@/features/sessions';
+import { ActiveSessionError, useToday } from '@/features/sessions';
 
 import { formatTargets, relativeDay } from './format';
 import { deleteRoutine, duplicateRoutine, getRoutine } from './routineRepository';
-import { scheduleRoutine, startFromRoutine } from './scheduleRepository';
+import {
+  listScheduled,
+  removeScheduled,
+  scheduleRoutine,
+  startFromRoutine,
+} from './scheduleRepository';
 
 const currentTime = () => Date.now();
 
@@ -20,6 +25,15 @@ export default function RoutineDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useDb();
   const routine = useQuery((d) => getRoutine(d, id), [id], ['routines']);
+  const todayDate = useToday();
+  const upcoming = useQuery(
+    async (d) =>
+      (await listScheduled(d, todayDate, addDays(todayDate, 60))).filter(
+        (s) => s.routineId === id && s.status === 'planned',
+      ),
+    [id, todayDate],
+    ['scheduled_activities'],
+  );
   const prefs = useQuery((d) => getPreferences(d), [], ['user_profile']);
   const [planned, setPlanned] = useState<string>();
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -35,8 +49,7 @@ export default function RoutineDetailScreen() {
     weight: prefs.data?.weightUnit ?? 'kg',
     distance: prefs.data?.distanceUnit ?? 'km',
   };
-  const todayDate = toLocalDate(currentTime());
-  const days = Array.from({ length: 7 }, (_, i) => addDays(todayDate, i));
+  const days = Array.from({ length: 14 }, (_, i) => addDays(todayDate, i));
 
   const run = async (action: () => Promise<void>) => {
     if (busy.current) return;
@@ -111,6 +124,20 @@ export default function RoutineDetailScreen() {
           })}
         </View>
         {planned ? <Text color="success">{planned}</Text> : null}
+        {(upcoming.data ?? []).map((plan) => {
+          const label = relativeDay(plan.localDate, todayDate);
+          return (
+            <View key={plan.id} style={styles.item}>
+              <Text style={styles.flex}>{label}</Text>
+              <Button
+                label="Remove"
+                accessibilityLabel={`Remove plan for ${label}`}
+                variant="ghost"
+                onPress={() => void run(() => removeScheduled(db, plan.id))}
+              />
+            </View>
+          );
+        })}
       </Card>
 
       {error ? <Text color="danger">{error}</Text> : null}

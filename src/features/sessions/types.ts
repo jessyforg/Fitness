@@ -61,6 +61,9 @@ export type CardioDetails = {
   maxHrBpm: number | null;
   resistanceLevel: number | null;
   environment: 'indoor' | 'outdoor' | null;
+  /** Copied from the routine the session was started from. */
+  targetDurationS: number | null;
+  targetDistanceM: number | null;
 };
 
 export type SessionDetail = Session & {

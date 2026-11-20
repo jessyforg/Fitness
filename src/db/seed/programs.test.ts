@@ -117,6 +117,6 @@ describe('migration 006', () => {
     const db = await createTestDb();
     await db.transaction((tx) => seedPrograms.up(tx));
     expect(await db.get('SELECT COUNT(*) AS n FROM programs')).toEqual({ n: 10 });
-    expect(migrations.at(-1)?.version).toBe(6);
+    expect(migrations.at(-1)?.version).toBeGreaterThanOrEqual(6);
   });
 });

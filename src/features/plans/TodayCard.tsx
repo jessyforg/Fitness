@@ -5,8 +5,7 @@ import { StyleSheet } from 'react-native';
 
 import { useDb, useQuery } from '@/db';
 import { Button, Card, spacing, Text } from '@/design';
-import { toLocalDate } from '@/domain/dates';
-import { ActiveSessionError } from '@/features/sessions';
+import { ActiveSessionError, useToday } from '@/features/sessions';
 
 import { listScheduled, startScheduled } from './scheduleRepository';
 
@@ -15,12 +14,10 @@ const currentTime = () => Date.now();
 /** Home: what is planned for today, each with Start, or marked done. Hidden when nothing is. */
 export function TodayCard() {
   const db = useDb();
+  const today = useToday();
   const plans = useQuery(
-    (d) => {
-      const today = toLocalDate(Date.now());
-      return listScheduled(d, today, today);
-    },
-    [],
+    (d) => listScheduled(d, today, today),
+    [today],
     ['scheduled_activities', 'sessions'],
   );
   const [error, setError] = useState<string>();

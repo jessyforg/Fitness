@@ -248,17 +248,29 @@ const POSITIVE: (keyof ItemTargets)[] = [
   'targetDistanceM',
 ];
 
+const LABEL: Record<keyof ItemTargets, string> = {
+  targetSets: 'Sets',
+  targetRepsMin: 'Reps',
+  targetRepsMax: 'Reps',
+  targetWeightG: 'Weight',
+  targetHoldS: 'Hold time',
+  targetDurationS: 'Duration',
+  targetDistanceM: 'Distance',
+  restS: 'Rest',
+  notes: 'Notes',
+};
+
 function checkTargets(t: ItemTargets): void {
   for (const key of POSITIVE) {
     const v = t[key];
     if (v !== undefined && v !== null && (!Number.isInteger(v) || (v as number) <= 0)) {
-      throw new RangeError(`${key} must be a positive whole number`);
+      throw new RangeError(`${LABEL[key]} must be 1 or more`);
     }
   }
   for (const key of ['targetWeightG', 'restS'] as const) {
     const v = t[key];
     if (v !== undefined && v !== null && (!Number.isInteger(v) || v < 0)) {
-      throw new RangeError(`${key} must be zero or more`);
+      throw new RangeError(`${LABEL[key]} must be 0 or more`);
     }
   }
   if (t.targetRepsMin != null && t.targetRepsMax != null && t.targetRepsMax < t.targetRepsMin) {

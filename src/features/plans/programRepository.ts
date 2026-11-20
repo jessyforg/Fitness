@@ -36,6 +36,14 @@ export type Program = ProgramSummary & {
   days: ProgramDay[];
 };
 
+/** Thrown when adopting the program that is already active. */
+export class AlreadyFollowingError extends Error {
+  constructor() {
+    super("You're already following this program");
+    this.name = 'AlreadyFollowingError';
+  }
+}
+
 /** Thrown when adopting a program while another one is active. */
 export class ActiveProgramError extends Error {
   readonly activeProgramId: string;
@@ -184,6 +192,7 @@ export async function adoptProgram(
   programId: string,
   startDate: string,
   now: number,
+  options: { replaceActive?: boolean; today?: string } = {},
 ): Promise<string> {
   if (!isLocalDate(startDate)) throw new RangeError(`Not a calendar date: ${startDate}`);
   const source = await getProgram(db, programId);
@@ -191,10 +200,28 @@ export async function adoptProgram(
   const copyId = newId();
 
   await db.transaction(async (tx) => {
-    const active = await tx.get<{ id: string }>(
-      'SELECT id FROM programs WHERE is_builtin = 0 AND is_active = 1 AND archived_at IS NULL',
+    const active = await tx.get<{ id: string; source_program_id: string | null }>(
+      `SELECT id, source_program_id FROM programs
+       WHERE is_builtin = 0 AND is_active = 1 AND archived_at IS NULL`,
     );
-    if (active) throw new ActiveProgramError(active.id);
+    if (active) {
+      const today = options.today ?? startDate;
+      const upcoming = await tx.get(
+        `SELECT 1 FROM scheduled_activities s JOIN program_days d ON d.id = s.program_day_id
+         WHERE d.program_id = ? AND s.status = 'planned' AND s.local_date >= ? LIMIT 1`,
+        [active.id, today],
+      );
+      if (!upcoming) {
+        // The active program has run its course: end it quietly.
+        await deactivate(tx, active.id, today, now);
+      } else if (active.source_program_id === programId) {
+        throw new AlreadyFollowingError();
+      } else if (options.replaceActive) {
+        await deactivate(tx, active.id, today, now);
+      } else {
+        throw new ActiveProgramError(active.id);
+      }
+    }
 
     await tx.run(
       `INSERT INTO programs (id, name, description, target_audience, level, objective, category_id,
@@ -264,22 +291,30 @@ export async function adoptProgram(
   return copyId;
 }
 
+/**
+ * Ends a program: planned days from `today` on are removed and its routines leave My routines
+ * (archived, so past sessions and past plans still point at them).
+ */
+async function deactivate(tx: Db, programId: string, today: string, now: number): Promise<void> {
+  await tx.run('UPDATE programs SET is_active = 0, updated_at = ? WHERE id = ?', [now, programId]);
+  await tx.run(
+    `DELETE FROM scheduled_activities WHERE status = 'planned' AND local_date >= ?
+     AND program_day_id IN (SELECT id FROM program_days WHERE program_id = ?)`,
+    [today, programId],
+  );
+  await tx.run(
+    'UPDATE routines SET archived_at = ?, updated_at = ? WHERE program_id = ? AND archived_at IS NULL',
+    [now, now, programId],
+  );
+}
+
 /** Stops the active program: planned days from `today` on are removed; the past is kept. */
 export async function stopProgram(db: Db, today: string, now: number): Promise<void> {
   await db.transaction(async (tx) => {
     const active = await tx.get<{ id: string }>(
       'SELECT id FROM programs WHERE is_builtin = 0 AND is_active = 1 AND archived_at IS NULL',
     );
-    if (!active) return;
-    await tx.run('UPDATE programs SET is_active = 0, updated_at = ? WHERE id = ?', [
-      now,
-      active.id,
-    ]);
-    await tx.run(
-      `DELETE FROM scheduled_activities WHERE status = 'planned' AND local_date >= ?
-       AND program_day_id IN (SELECT id FROM program_days WHERE program_id = ?)`,
-      [today, active.id],
-    );
+    if (active) await deactivate(tx, active.id, today, now);
   });
-  notifyChange(['programs', 'scheduled_activities']);
+  notifyChange(['programs', 'routines', 'scheduled_activities']);
 }

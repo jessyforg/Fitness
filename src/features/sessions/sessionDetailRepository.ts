@@ -70,6 +70,8 @@ type CardioRow = {
   max_hr_bpm: number | null;
   resistance_level: number | null;
   environment: 'indoor' | 'outdoor' | null;
+  target_duration_s: number | null;
+  target_distance_m: number | null;
 };
 
 export async function getSessionDetail(db: Db, id: string): Promise<SessionDetail | null> {
@@ -101,7 +103,8 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
     [id],
   );
   const cardio = await db.get<CardioRow>(
-    `SELECT distance_m, steps, avg_hr_bpm, max_hr_bpm, resistance_level, environment
+    `SELECT distance_m, steps, avg_hr_bpm, max_hr_bpm, resistance_level, environment,
+            target_duration_s, target_distance_m
      FROM cardio_details WHERE session_id = ?`,
     [id],
   );
@@ -185,6 +188,8 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
           maxHrBpm: cardio.max_hr_bpm,
           resistanceLevel: cardio.resistance_level,
           environment: cardio.environment,
+          targetDurationS: cardio.target_duration_s,
+          targetDistanceM: cardio.target_distance_m,
         }
       : null,
     intervals:

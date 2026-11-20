@@ -5,11 +5,17 @@ import { StyleSheet, View } from 'react-native';
 import { ErrorState, LoadingState } from '@/components';
 import { useDb, useQuery } from '@/db';
 import { Button, Card, ConfirmDialog, Screen, spacing, Text } from '@/design';
-import { addDays, nextMonday, toLocalDate } from '@/domain/dates';
+import { addDays, nextMonday } from '@/domain/dates';
 import { getPreferences } from '@/features/profile/preferencesRepository';
+import { useToday } from '@/features/sessions';
 
 import { formatTargets } from './format';
-import { ActiveProgramError, adoptProgram, getProgram, stopProgram } from './programRepository';
+import {
+  ActiveProgramError,
+  AlreadyFollowingError,
+  adoptProgram,
+  getProgram,
+} from './programRepository';
 
 const currentTime = () => Date.now();
 const EQUIPMENT_LABEL = { none: 'No equipment', minimal: 'Minimal equipment', gym: 'Gym' };
@@ -18,6 +24,7 @@ export default function ProgramDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useDb();
   const program = useQuery((d) => getProgram(d, id), [id], ['programs']);
+  const todayDate = useToday();
   const prefs = useQuery((d) => getPreferences(d), [], ['user_profile']);
   const [choosing, setChoosing] = useState(false);
   const [replaceStart, setReplaceStart] = useState<string | null>(null);
@@ -34,16 +41,18 @@ export default function ProgramDetailScreen() {
   const adopt = async (startDate: string, replace = false) => {
     setError(undefined);
     try {
-      if (replace) await stopProgram(db, toLocalDate(currentTime()), currentTime());
-      await adoptProgram(db, p.id, startDate, currentTime());
+      await adoptProgram(db, p.id, startDate, currentTime(), {
+        replaceActive: replace,
+        today: todayDate,
+      });
       router.replace('/plans');
     } catch (e) {
       if (e instanceof ActiveProgramError) setReplaceStart(startDate);
+      else if (e instanceof AlreadyFollowingError) setError(e.message);
       else setError(e instanceof Error ? e.message : String(e));
     }
   };
 
-  const todayDate = toLocalDate(currentTime());
   const starts: [string, string][] = [
     ['Today', todayDate],
     ['Tomorrow', addDays(todayDate, 1)],

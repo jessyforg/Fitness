@@ -69,7 +69,10 @@ describe('my routines', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Add exercise' }));
     await fireEvent.changeText(await screen.findByLabelText('Search exercises'), 'barbell bench');
     await fireEvent.press(await screen.findByText('Barbell bench press'));
-    await fireEvent.changeText(await screen.findByLabelText('Barbell bench press sets'), '4');
+    const sets = await screen.findByLabelText('Barbell bench press sets');
+    await fireEvent(sets, 'focus');
+    await fireEvent.changeText(sets, '4');
+    await fireEvent(sets, 'blur'); // targets save when you leave the field
 
     const [summary] = await listRoutines(db);
     expect((await getRoutine(db, summary!.id))?.items[0]).toMatchObject({

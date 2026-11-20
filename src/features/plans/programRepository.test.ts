@@ -79,16 +79,16 @@ describe('adopting a program', () => {
     const planned = await listScheduled(db, '2026-11-30', '2027-02-01');
     expect(planned).toHaveLength(24);
     expect(
-      planned.filter((p) => p.routineName.startsWith('Long run')).map((p) => p.routineName),
+      planned.filter((p) => p.routineName.startsWith('Distance run')).map((p) => p.routineName),
     ).toEqual([
-      'Long run, week 1 (2 km)',
-      'Long run, week 2 (2.5 km)',
-      'Long run, week 3 (3 km)',
-      'Long run, week 4 (3.5 km)',
-      'Long run, week 5 (4 km)',
-      'Long run, week 6 (4 km)',
-      'Long run, week 7 (4.5 km)',
-      'Long run, week 8 (5 km)',
+      'Distance run, week 1 (2 km)',
+      'Distance run, week 2 (2.5 km)',
+      'Distance run, week 3 (3 km)',
+      'Distance run, week 4 (3.5 km)',
+      'Distance run, week 5 (4 km)',
+      'Distance run, week 6 (4 km)',
+      'Distance run, week 7 (4.5 km)',
+      'Distance run, week 8 (5 km)',
     ]);
   });
 

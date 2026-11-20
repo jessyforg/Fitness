@@ -16,8 +16,9 @@ import {
   spacing,
   Text,
 } from '@/design';
-import { addDays, toLocalDate } from '@/domain/dates';
+import { addDays } from '@/domain/dates';
 import { LibraryEntryCard } from '@/features/catalog';
+import { useToday } from '@/features/sessions';
 
 import { relativeDay } from './format';
 import {
@@ -29,9 +30,6 @@ import {
 } from './programRepository';
 import { listRoutines } from './routineRepository';
 import { listScheduled } from './scheduleRepository';
-
-/** Read the clock only in event handlers or effects (React Compiler treats Date.now as impure). */
-const today = () => toLocalDate(Date.now());
 
 const LEVELS = [
   { value: 'beginner', label: 'Beginner' },
@@ -131,17 +129,18 @@ function Programs() {
 
 function ActiveProgramCard() {
   const db = useDb();
+  const todayDate = useToday();
   const data = useQuery(
     async (d) => {
       const active = await getActiveProgram(d);
       if (!active) return null;
-      const from = toLocalDate(Date.now());
+      const from = todayDate;
       const upcoming = (await listScheduled(d, from, addDays(from, 30))).filter(
         (s) => s.status === 'planned',
       );
       return { active, upcoming: upcoming.slice(0, 3), from };
     },
-    [],
+    [todayDate],
     ['programs', 'scheduled_activities'],
   );
   const [confirm, setConfirm] = useState(false);
@@ -173,7 +172,7 @@ function ActiveProgramCard() {
         destructive
         onConfirm={() => {
           setConfirm(false);
-          void stopProgram(db, today(), Date.now());
+          void stopProgram(db, todayDate, Date.now());
         }}
         onCancel={() => setConfirm(false)}
       />

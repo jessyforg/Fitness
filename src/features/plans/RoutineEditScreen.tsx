@@ -126,6 +126,7 @@ function RoutineForm({ routine }: { routine: Routine }) {
         <ItemCard
           key={item.id}
           item={item}
+          name={uniqueName(routine.items, item)}
           first={index === 0}
           last={index === routine.items.length - 1}
           distanceUnit={distanceUnit}
@@ -146,6 +147,11 @@ function RoutineForm({ routine }: { routine: Routine }) {
             }
           />
         ) : null
+      ) : routine.trackingMode === 'general' ? (
+        <Text color="textSecondary">
+          Sports and other activities are tracked by time, effort and results, without an exercise
+          list.
+        </Text>
       ) : (
         <Button
           label="Add exercise"
@@ -161,21 +167,29 @@ function RoutineForm({ routine }: { routine: Routine }) {
   );
 }
 
+/** "Goblet squat", or "Goblet squat (2)" when the routine has it more than once. */
+function uniqueName(items: RoutineItem[], item: RoutineItem): string {
+  const base = item.exerciseName ?? 'Target';
+  const same = items.filter((i) => (i.exerciseName ?? 'Target') === base);
+  return same.length > 1 ? `${base} (${same.indexOf(item) + 1})` : base;
+}
+
 function ItemCard({
   item,
+  name,
   first,
   last,
   distanceUnit,
   save,
 }: {
   item: RoutineItem;
+  name: string;
   first: boolean;
   last: boolean;
   distanceUnit: 'km' | 'mi';
   save: (action: () => Promise<unknown>) => void;
 }) {
   const db = useDb();
-  const name = item.exerciseName ?? 'Target';
   const set = (patch: ItemTargets) => save(() => updateRoutineItem(db, item.id, patch));
   const byReps = item.measure === 'reps_weight' || item.measure === 'reps';
   const timed = item.measure === 'hold' || item.measure === 'duration';
@@ -213,6 +227,7 @@ function ItemCard({
               value={item.targetSets}
               min={1}
               max={20}
+              commitOnBlur
               onChange={(v) => v !== null && set({ targetSets: v })}
             />
           </Field>
@@ -225,7 +240,17 @@ function ItemCard({
                   value={item.targetRepsMin}
                   min={1}
                   max={100}
-                  onChange={(v) => v !== null && set({ targetRepsMin: v })}
+                  commitOnBlur
+                  onChange={(v) => {
+                    if (v === null) return;
+                    // Keep the range valid: a new "from" above "to" moves both.
+                    const max = item.targetRepsMax;
+                    set(
+                      max !== null && v > max
+                        ? { targetRepsMin: v, targetRepsMax: v }
+                        : { targetRepsMin: v },
+                    );
+                  }}
                 />
               </Field>
               <Field>
@@ -235,7 +260,17 @@ function ItemCard({
                   value={item.targetRepsMax}
                   min={1}
                   max={100}
-                  onChange={(v) => v !== null && set({ targetRepsMax: v })}
+                  commitOnBlur
+                  onChange={(v) => {
+                    if (v === null) return;
+                    // A new "to" below "from" moves both.
+                    const min = item.targetRepsMin;
+                    set(
+                      min !== null && v < min
+                        ? { targetRepsMin: v, targetRepsMax: v }
+                        : { targetRepsMax: v },
+                    );
+                  }}
                 />
               </Field>
             </>
@@ -250,6 +285,7 @@ function ItemCard({
                 step={5}
                 min={1}
                 max={3600}
+                commitOnBlur
                 onChange={(v) => v !== null && set({ targetHoldS: v })}
               />
             </Field>
@@ -263,6 +299,7 @@ function ItemCard({
               step={15}
               min={0}
               max={600}
+              commitOnBlur
               onChange={(v) => set({ restS: v })}
             />
           </Field>
