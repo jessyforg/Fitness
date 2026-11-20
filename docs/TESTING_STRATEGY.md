@@ -1,6 +1,6 @@
 # Testing strategy
 
-Status: tooling in place since Phase 2 (Jest 30 + jest-expo, React Native Testing Library 14). Current suite: design tokens and contrast, number parsing, shared components, navigation, unit and date conversion, migrations and schema constraints, seed catalogue validity, catalogue repository, session lifecycle and persistence, database provider and live queries, exercise library workflows.
+Status: tooling in place since Phase 2 (Jest 30 + jest-expo, React Native Testing Library 14). Current suite: design tokens and contrast, number parsing, shared components, navigation, unit and date conversion, migrations and schema constraints, seed catalogue validity, catalogue repository, session lifecycle and persistence, database provider and live queries, exercise library workflows, end-to-end workflows, a five-year performance check and an accessibility audit (Phase 8).
 
 ## Principles
 
@@ -11,34 +11,47 @@ Status: tooling in place since Phase 2 (Jest 30 + jest-expo, React Native Testin
 
 ## Layers
 
-| Layer                        | What it covers                                                                                                                           | How                                                                              |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Domain unit tests            | Unit conversion, pace, speed, volume, estimated one-rep max, streaks, completion rate, record detection, goal progress, date handling    | Jest, pure functions, table-driven cases                                         |
-| Repository integration tests | Migrations, constraints, foreign keys, session lifecycle, recovery, routine and program operations, analytics queries, backup round-trip | Jest against a Node SQLite engine through the same driver interface the app uses |
-| Component and flow tests     | Key flows: log a set, finish a session, resume an interrupted session, build a routine, adopt a program                                  | React Native Testing Library                                                     |
-| Manual device checks         | Behaviour on the real Android phone: force-close recovery, keyboard handling, performance, notifications                                 | Checklist per phase, results recorded in the phase report                        |
+| Layer                        | What it covers                                                                                                                           | How                                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Domain unit tests            | Unit conversion, pace, speed, volume, estimated one-rep max, streaks, completion rate, record detection, goal progress, date handling    | Jest, pure functions, table-driven cases                                                    |
+| Repository integration tests | Migrations, constraints, foreign keys, session lifecycle, recovery, routine and program operations, analytics queries, backup round-trip | Jest against a Node SQLite engine through the same driver interface the app uses            |
+| Component and flow tests     | Key flows: log a set, finish a session, resume an interrupted session, build a routine, adopt a program                                  | React Native Testing Library                                                                |
+| End-to-end workflows         | Whole journeys across screens: first workout to history and records, a run reaching a goal, a planned routine, backup → reset → restore  | `src/features/workflows.test.tsx`: real routes and SQLite; only file sharing is mocked      |
+| Performance                  | Every screen query, logging and finishing, backup and CSV on five years of generated data; hot queries use indexes                       | `src/features/performance.test.ts`; budgets are for Node, set well below what a phone needs |
+| Accessibility audit          | On every screen, each pressable control has a role, a spoken name and a 48dp touch target; text and control contrast                     | `src/features/accessibility.test.tsx`, `src/design/tokens.test.ts`                          |
+| Manual device checks         | Behaviour on the real Android phone: force-close recovery, keyboard handling, performance, notifications                                 | Checklist per phase, results recorded in the phase report                                   |
 
 Repository tests use Node's built-in `node:sqlite` (no extra dependency) through `src/db/testing/`. `createTestDb()` returns a migrated in-memory database; pass a file path to test closing and reopening. In app-level tests, `jest.setup.ts` replaces the device driver with an empty `node:sqlite` database, which `DatabaseProvider` migrates as on a first launch.
 
 ## Required coverage
 
-| Area               | Must verify                                                                                                         |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| Database integrity | Migrations apply from empty and are repeatable; constraints reject invalid values; foreign keys hold                |
-| Sessions           | Create, edit, finish, discard; one active session only; finishing twice does not duplicate                          |
-| Recovery           | An in-progress session with partial sets is restored exactly after a simulated restart                              |
-| Persistence        | Records are present after closing and reopening the database                                                        |
-| Units              | kg ↔ lb and km ↔ mi round-trip at display precision; canonical storage is exact                                     |
-| Cardio maths       | Pace and speed for typical and edge inputs, including zero distance or duration                                     |
-| Strength maths     | Volume excludes warm-ups and incomplete sets; one-rep-max estimate only within its valid range                      |
-| Records            | Detected on finish; recomputed on edit and discard; never created from discarded sessions                           |
-| Routines           | Create, edit, delete, duplicate, reorder; edits do not change past sessions                                         |
-| Programs           | Adoption creates an independent copy; the built-in is unchanged                                                     |
-| Analytics          | Results match hand-calculated values on fixture data; empty data yields empty results, not zeros presented as facts |
-| Backup             | Export then restore reproduces identical rows; invalid files are rejected with no data change                       |
-| Timezones          | `local_date` grouping is stable when the device timezone changes                                                    |
+| Area               | Must verify                                                                                                          |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Database integrity | Migrations apply from empty and are repeatable; constraints reject invalid values; foreign keys hold                 |
+| Sessions           | Create, edit, finish, discard; one active session only; finishing twice does not duplicate                           |
+| Recovery           | An in-progress session with partial sets is restored exactly after a simulated restart                               |
+| Persistence        | Records are present after closing and reopening the database                                                         |
+| Units              | kg ↔ lb and km ↔ mi round-trip at display precision; canonical storage is exact                                      |
+| Cardio maths       | Pace and speed for typical and edge inputs, including zero distance or duration                                      |
+| Strength maths     | Volume excludes warm-ups and incomplete sets; one-rep-max estimate only within its valid range                       |
+| Records            | Detected on finish; recomputed on edit and discard; never created from discarded sessions                            |
+| Routines           | Create, edit, delete, duplicate, reorder; edits do not change past sessions                                          |
+| Programs           | Adoption creates an independent copy; the built-in is unchanged                                                      |
+| Analytics          | Results match hand-calculated values on fixture data; empty data yields empty results, not zeros presented as facts  |
+| Backup             | Export then restore reproduces identical rows; invalid files are rejected with no data change; older backups upgrade |
+| Timezones          | `local_date` grouping is stable when the device timezone changes                                                     |
 
 ## Device checklists
+
+### Phase 8 (pending, for the owner)
+
+1. Turn on TalkBack (Settings → Accessibility). Swipe through Home, Track, a running session and Goals: every button says what it does; a goal is read once, with its progress.
+2. Text fields, number boxes and chips have a visible outline on every screen.
+3. Profile: type a new name and go straight to another tab without closing the keyboard; come back: the name is kept.
+4. Edit a routine: change a target and press back right away without closing the keyboard; open the routine again: the change is kept. Clear a target and leave: it stays empty.
+5. Restore the backup you saved in the Phase 7 checklist (made by the previous version): it restores and everything is there.
+6. Body measurements with more than 30 entries: the list shows 30 and a "Show more" button.
+7. With a few months of real use, Insights → History, an exercise page and Home open without a visible delay.
 
 ### Phase 7 (pending, for the owner)
 
