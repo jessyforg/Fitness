@@ -1,4 +1,7 @@
+import { migrate } from '@/db/migrate';
+import { migrations } from '@/db/migrations';
 import { createTestDb } from '@/db/testing/createTestDb';
+import { openNodeDb } from '@/db/testing/nodeDriver';
 import { addMeasurement } from '@/features/body/bodyRepository';
 import { createGoal } from '@/features/goals/goalRepository';
 import { scheduleRoutine, startScheduled } from '@/features/plans/scheduleRepository';
@@ -29,8 +32,8 @@ type Db = Awaited<ReturnType<typeof createTestDb>>;
 const at = (date: string) => Date.parse(`${date}T08:00:00Z`);
 
 /** A database with a bit of everything a user creates. */
-async function populated(): Promise<Db> {
-  const db = await createTestDb();
+async function populated(db?: Db): Promise<Db> {
+  db ??= await createTestDb();
   await setPreferences(db, { weightUnit: 'lb', distanceUnit: 'mi' }, 1);
   const s = await startSession(db, {
     activityTypeId: 'builtin:activity:weight-training',
@@ -122,6 +125,45 @@ describe('backup and restore', () => {
     await startSession(db, { activityTypeId: 'builtin:activity:yoga', now: at('2026-11-10') });
     await restoreBackup(db, backup);
     expect(await dump(db)).toEqual(await dump(source));
+  });
+});
+
+describe('backups from an older version', () => {
+  /** A database as the first version with backups (schema 7) left it. */
+  async function version7(): Promise<Db> {
+    const db = openNodeDb();
+    await migrate(db, migrations.slice(0, 7));
+    return populated(db);
+  }
+
+  test('restore and then get the newer migrations, like the phone that made them', async () => {
+    const source = await version7();
+    const backup = await exportBackup(source, 1);
+    expect(backup.schemaVersion).toBe(7);
+    const db = await createTestDb();
+    const check = await checkBackupText(db, JSON.stringify(backup));
+    expect(check.ok).toBe(true);
+    if (!check.ok) return;
+    await restoreBackup(db, check.backup);
+
+    expect(await db.get('PRAGMA user_version')).toEqual({ user_version: migrations.length });
+    // Same rows as the old database after it is upgraded in place.
+    await migrate(source, migrations);
+    expect(await dump(db)).toEqual(await dump(source));
+    const indexes = await db.all<{ name: string }>(
+      "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'sessions_status_started'",
+    );
+    expect(indexes).toHaveLength(1);
+  });
+
+  test('an old backup with a table that version never had rolls back', async () => {
+    const backup = await exportBackup(await version7(), 1);
+    backup.tables.not_a_table = [{ id: 'x' }];
+    const db = await populated();
+    const before = await dump(db);
+    await expect(restoreBackup(db, backup)).rejects.toThrow(/nothing was changed/);
+    expect(await dump(db)).toEqual(before);
+    expect(await db.get('PRAGMA user_version')).toEqual({ user_version: migrations.length });
   });
 });
 

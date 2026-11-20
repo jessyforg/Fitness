@@ -42,6 +42,8 @@ const currentTime = () => Date.now();
 const METRIC_OPTIONS = BODY_METRICS.map((m) => ({ value: m, label: BODY_METRIC_LABELS[m] }));
 const RECENT_DAYS = 7;
 const CHART_POINTS = 20;
+/** Measurements listed at a time; years of daily weigh-ins would otherwise all render. */
+const LIST_PAGE = 30;
 
 /** Log body weight and measurements; see their history as a chart and a list. */
 export default function BodyScreen() {
@@ -53,6 +55,7 @@ export default function BodyScreen() {
   const [error, setError] = useState<string>();
   const [saved, setSaved] = useState<string>();
   const [deleting, setDeleting] = useState<Measurement | null>(null);
+  const [shown, setShown] = useState(LIST_PAGE);
   const prefs = useQuery((d) => getPreferences(d), [], ['user_profile']);
   const entries = useQuery((d) => listMeasurements(d, metric), [metric], ['body_measurements']);
   const units: BodyUnits = {
@@ -106,6 +109,7 @@ export default function BodyScreen() {
         selected={[metric]}
         onToggle={(v) => {
           setMetric(v as BodyMetric);
+          setShown(LIST_PAGE);
           setValue(null);
           setError(undefined);
         }}
@@ -151,22 +155,32 @@ export default function BodyScreen() {
         <Text color="textSecondary">{`No ${BODY_METRIC_LABELS[metric].toLowerCase()} logged yet.`}</Text>
       ) : (
         <Card>
-          {[...list].reverse().map((m) => (
-            <View key={m.id} style={styles.row}>
-              <Text color="textSecondary" style={styles.flex}>
-                {formatDay(m.localDate, today)}
-              </Text>
-              <Text variant="heading">{show(m)}</Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Delete ${show(m)} on ${formatDay(m.localDate, today)}`}
-                onPress={() => setDeleting(m)}
-                style={styles.icon}
-              >
-                <Trash2 size={20} color={colors.textSecondary} />
-              </Pressable>
-            </View>
-          ))}
+          {[...list]
+            .reverse()
+            .slice(0, shown)
+            .map((m) => (
+              <View key={m.id} style={styles.row}>
+                <Text color="textSecondary" style={styles.flex}>
+                  {formatDay(m.localDate, today)}
+                </Text>
+                <Text variant="heading">{show(m)}</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Delete ${show(m)} on ${formatDay(m.localDate, today)}`}
+                  onPress={() => setDeleting(m)}
+                  style={styles.icon}
+                >
+                  <Trash2 size={20} color={colors.textSecondary} />
+                </Pressable>
+              </View>
+            ))}
+          {list.length > shown ? (
+            <Button
+              label="Show more"
+              variant="secondary"
+              onPress={() => setShown(shown + LIST_PAGE)}
+            />
+          ) : null}
         </Card>
       )}
       <ConfirmDialog
