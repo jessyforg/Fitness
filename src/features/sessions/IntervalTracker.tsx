@@ -1,3 +1,4 @@
+import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { Check, Pause, Play, Plus, SkipForward } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
@@ -220,13 +221,20 @@ function IntervalClock({
               />
             </View>
           </View>
-          <Text variant="caption" color="textMuted" style={styles.note}>
-            Keep the screen on: buzzes stop while the phone is asleep.
-          </Text>
+          {clock.paused ? null : <KeepScreenOn />}
         </>
       ) : null}
     </Card>
   );
+}
+
+/**
+ * Keeps the screen on while mounted: Android pauses the app's timers when the screen sleeps,
+ * which would stop the work/rest buzzes mid-workout.
+ */
+function KeepScreenOn() {
+  useKeepAwake('interval-timer');
+  return null;
 }
 
 /** The exercises of the circuit, each ticked off for the round the clock shows. */
@@ -297,7 +305,6 @@ const styles = StyleSheet.create({
   // Full width so adjustsFontSizeToFit shrinks the countdown instead of clipping it.
   timer: { alignSelf: 'stretch', textAlign: 'center' },
   controls: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'stretch' },
-  note: { textAlign: 'center' },
   flex: { flex: 1 },
   exerciseRow: {
     flexDirection: 'row',

@@ -148,9 +148,15 @@ export async function finishSession(db: Db, id: string, now: number): Promise<Se
       [endedAt, durationS, now, id],
     );
     await recordRoundsCompleted(tx, id, endedAt);
+    // A session started from a planned day completes that day.
+    await tx.run(
+      `UPDATE scheduled_activities SET status = 'completed', session_id = ?
+       WHERE id = (SELECT scheduled_activity_id FROM sessions WHERE id = ?) AND status = 'planned'`,
+      [id, id],
+    );
     return true;
   });
-  if (changed) notifyChange(['sessions']);
+  if (changed) notifyChange(['sessions', 'scheduled_activities']);
   return requireSession(db, id);
 }
 

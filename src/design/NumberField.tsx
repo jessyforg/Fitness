@@ -18,6 +18,11 @@ export type NumberFieldProps = {
   decimals?: number;
   /** Spoken name when the visible label is not unique on screen (e.g. "Set 2 reps"). */
   accessibilityLabel?: string;
+  /**
+   * Report typed values only when the field is left (steppers still report at once). For
+   * values whose in-between states would be invalid, such as a rep range being retyped.
+   */
+  commitOnBlur?: boolean;
 };
 
 function roundTo(value: number, decimals: number): number {
@@ -46,6 +51,7 @@ export function NumberField({
   unit,
   decimals = 0,
   accessibilityLabel,
+  commitOnBlur = false,
 }: NumberFieldProps) {
   const spokenName = accessibilityLabel ?? (unit ? `${label} in ${unit}` : label);
   // The text is the source of truth while the user edits: it keeps partial entries such as
@@ -69,7 +75,7 @@ export function NumberField({
 
   const handleText = (next: string) => {
     setText(next);
-    onChange(parseDecimal(next));
+    if (!commitOnBlur) onChange(parseDecimal(next));
   };
 
   // Typing reports raw values so partial input works; leaving the field enforces
@@ -80,7 +86,7 @@ export function NumberField({
     if (parsed === null) return;
     const settled = clamp(roundTo(parsed, decimals), min, max);
     setText(format(settled));
-    if (settled !== parsed) onChange(settled);
+    if (commitOnBlur ? settled !== value : settled !== parsed) onChange(settled);
   };
 
   // Steps from what is on screen, not from `value`, so taps faster than a save all count.

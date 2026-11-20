@@ -184,6 +184,8 @@ describe('cardio and session fields', () => {
       maxHrBpm: null,
       resistanceLevel: null,
       environment: 'outdoor',
+      targetDurationS: null,
+      targetDistanceM: null,
     });
     expect((await getSessionDetail(db, s.id))?.supportsDistance).toBe(true);
   });

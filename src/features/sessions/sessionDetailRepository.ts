@@ -44,6 +44,10 @@ type ExerciseRow = {
   measure: ExerciseMeasure;
   load_mode: LoadMode;
   media_uri: string | null;
+  target_sets: number | null;
+  target_reps_min: number | null;
+  target_reps_max: number | null;
+  target_hold_s: number | null;
 };
 
 type SetRow = {
@@ -66,6 +70,8 @@ type CardioRow = {
   max_hr_bpm: number | null;
   resistance_level: number | null;
   environment: 'indoor' | 'outdoor' | null;
+  target_duration_s: number | null;
+  target_distance_m: number | null;
 };
 
 export async function getSessionDetail(db: Db, id: string): Promise<SessionDetail | null> {
@@ -83,7 +89,8 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
 
   const exerciseRows = await db.all<ExerciseRow>(
     `SELECT se.id, se.exercise_id, se.exercise_name, se.position, se.target_rest_s,
-            e.measure, e.load_mode, e.media_uri
+            e.measure, e.load_mode, e.media_uri, se.target_sets, se.target_reps_min,
+            se.target_reps_max, se.target_hold_s
      FROM session_exercises se JOIN exercises e ON e.id = se.exercise_id
      WHERE se.session_id = ? ORDER BY se.position`,
     [id],
@@ -96,7 +103,8 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
     [id],
   );
   const cardio = await db.get<CardioRow>(
-    `SELECT distance_m, steps, avg_hr_bpm, max_hr_bpm, resistance_level, environment
+    `SELECT distance_m, steps, avg_hr_bpm, max_hr_bpm, resistance_level, environment,
+            target_duration_s, target_distance_m
      FROM cardio_details WHERE session_id = ?`,
     [id],
   );
@@ -149,6 +157,10 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
     measure: e.measure,
     loadMode: e.load_mode,
     mediaUri: e.media_uri,
+    targetSets: e.target_sets,
+    targetRepsMin: e.target_reps_min,
+    targetRepsMax: e.target_reps_max,
+    targetHoldS: e.target_hold_s,
     sets: setRows.filter((s) => s.session_exercise_id === e.id).map(toSet),
   }));
 
@@ -176,6 +188,8 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
           maxHrBpm: cardio.max_hr_bpm,
           resistanceLevel: cardio.resistance_level,
           environment: cardio.environment,
+          targetDurationS: cardio.target_duration_s,
+          targetDistanceM: cardio.target_distance_m,
         }
       : null,
     intervals:

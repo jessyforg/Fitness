@@ -46,6 +46,11 @@ export type SessionExercise = {
   measure: ExerciseMeasure;
   loadMode: LoadMode;
   mediaUri: string | null;
+  /** Targets copied from the routine the session was started from. */
+  targetSets: number | null;
+  targetRepsMin: number | null;
+  targetRepsMax: number | null;
+  targetHoldS: number | null;
   sets: SessionSet[];
 };
 
@@ -56,6 +61,9 @@ export type CardioDetails = {
   maxHrBpm: number | null;
   resistanceLevel: number | null;
   environment: 'indoor' | 'outdoor' | null;
+  /** Copied from the routine the session was started from. */
+  targetDurationS: number | null;
+  targetDistanceM: number | null;
 };
 
 export type SessionDetail = Session & {

@@ -25,6 +25,11 @@ import {
 import { finishSession, startSession } from './sessionRepository';
 
 const APP_DIR = path.resolve(__dirname, '../../../app');
+
+const mockUseKeepAwake = jest.fn();
+jest.mock('expo-keep-awake', () => ({
+  useKeepAwake: (...args: unknown[]) => mockUseKeepAwake(...args),
+}));
 type TestGlobal = { __fittrackTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
@@ -156,13 +161,21 @@ describe('interval tracker fixes', () => {
     expect(screen.queryByText('Paused')).not.toBeOnTheScreen();
   });
 
-  test('the running timer explains that buzzes need the screen on', async () => {
+  test('the screen stays awake while the timer runs, not while paused or done', async () => {
     const db = await shared();
     const s = await startSession(db, { activityTypeId: 'builtin:activity:hiit', now: Date.now() });
     await configureIntervals(db, s.id, { rounds: 3, workS: 40, restS: 20 });
     await startIntervalTimer(db, s.id, Date.now());
+    mockUseKeepAwake.mockClear();
     await renderRouter(APP_DIR, { initialUrl: `/session/${s.id}` });
-    expect(await screen.findByText(/Keep the screen on/)).toBeOnTheScreen();
+    expect(await screen.findByText('Work')).toBeOnTheScreen();
+    expect(mockUseKeepAwake).toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Pause' }));
+    expect(await screen.findByText('Paused')).toBeOnTheScreen();
+    mockUseKeepAwake.mockClear();
+    await fireEvent.changeText(screen.getByLabelText('Notes'), 'x'); // any re-render
+    expect(mockUseKeepAwake).not.toHaveBeenCalled();
   });
 });
 

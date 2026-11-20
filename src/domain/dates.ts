@@ -29,3 +29,27 @@ export function isLocalDate(value: string): boolean {
     date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
   );
 }
+
+const DAY_MS = 86_400_000;
+
+function toUtc(localDate: string): number {
+  if (!isLocalDate(localDate)) throw new RangeError(`Not a calendar date: ${localDate}`);
+  const [y, m, d] = localDate.split('-').map(Number) as [number, number, number];
+  return Date.UTC(y, m - 1, d);
+}
+
+/** Calendar arithmetic on YYYY-MM-DD dates (no timezone involved). */
+export function addDays(localDate: string, days: number): string {
+  return toLocalDate(toUtc(localDate) + days * DAY_MS, 0);
+}
+
+/** 0 = Sunday … 6 = Saturday. */
+export function weekday(localDate: string): number {
+  return new Date(toUtc(localDate)).getUTCDay();
+}
+
+/** The first Monday strictly after `localDate`. */
+export function nextMonday(localDate: string): string {
+  const days = (8 - weekday(localDate)) % 7 || 7;
+  return addDays(localDate, days);
+}

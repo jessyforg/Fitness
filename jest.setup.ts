@@ -17,6 +17,9 @@ jest.mock('@/db/expoDriver', () => ({
     require('@/db/testing/nodeDriver').openNodeDb(),
 }));
 
+// expo-keep-awake is native; tests that care mock it themselves.
+jest.mock('expo-keep-awake', () => ({ useKeepAwake: () => {} }));
+
 jest.mock(
   'react-native-safe-area-context',
   () => require('react-native-safe-area-context/jest/mock').default,

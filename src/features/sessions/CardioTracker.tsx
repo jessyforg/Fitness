@@ -4,8 +4,14 @@ import { StyleSheet, View } from 'react-native';
 import { ChipGroup } from '@/components';
 import { useDb, useQuery } from '@/db';
 import { Card, NumberField, spacing, Text } from '@/design';
-import { fromMetres, toMetres, type DistanceUnit } from '@/domain/units';
-import { elapsedSeconds, formatPace, paceSecondsPerUnit, speedPerHour } from '@/domain/workout';
+import { formatNumber, fromMetres, toMetres, type DistanceUnit } from '@/domain/units';
+import {
+  elapsedSeconds,
+  formatDuration,
+  formatPace,
+  paceSecondsPerUnit,
+  speedPerHour,
+} from '@/domain/workout';
 import { getPreferences } from '@/features/profile/preferencesRepository';
 
 import { updateCardio } from './sessionDetailRepository';
@@ -31,6 +37,15 @@ export function CardioTracker({ session }: { session: SessionDetail }) {
   const cardio = session.cardio;
   const [hrError, setHrError] = useState<string>();
 
+  const targetParts: string[] = [];
+  if (cardio?.targetDurationS) {
+    const s = cardio.targetDurationS;
+    targetParts.push(s % 60 === 0 ? `${s / 60} min` : formatDuration(s));
+  }
+  if (cardio?.targetDistanceM) {
+    targetParts.push(`${formatNumber(fromMetres(cardio.targetDistanceM, unit), 2)} ${unit}`);
+  }
+  const target = targetParts.length > 0 ? `Target: ${targetParts.join(' · ')}` : null;
   const distanceM = cardio?.distanceM ?? 0;
   const durationS = session.durationS ?? elapsedSeconds(session.startedAt, now);
   const pace = paceSecondsPerUnit(distanceM, durationS, unit);
@@ -41,6 +56,11 @@ export function CardioTracker({ session }: { session: SessionDetail }) {
   return (
     <>
       <SaveError error={error} />
+      {target ? (
+        <Text variant="heading" color="accent">
+          {target}
+        </Text>
+      ) : null}
       <Card style={styles.card}>
         <NumberField
           label="Distance"
