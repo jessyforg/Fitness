@@ -36,6 +36,7 @@ describe('mobility tracker', () => {
     expect(await screen.findByText('Barbell bench press')).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText('Search exercises'), 'downward');
     await fireEvent.press(await screen.findByText('Downward-facing dog'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add 1 exercise' }));
     expect(await screen.findByRole('header', { name: 'Downward-facing dog' })).toBeOnTheScreen();
     expect((await getSessionDetail(db, session.id))!.exercises).toHaveLength(1);
   });

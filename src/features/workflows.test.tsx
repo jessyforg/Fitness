@@ -51,6 +51,7 @@ async function logBenchWorkout() {
   await fireEvent.press(await screen.findByRole('button', { name: 'Add exercise' }));
   await fireEvent.changeText(await screen.findByLabelText('Search exercises'), 'barbell bench');
   await fireEvent.press(await screen.findByText('Barbell bench press'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Add 1 exercise' }));
   await fireEvent.changeText(
     await screen.findByLabelText('Barbell bench press set 1 weight in kg'),
     '60',

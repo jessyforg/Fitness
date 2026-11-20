@@ -120,10 +120,10 @@ export async function searchExercises(
 ): Promise<ExerciseSummary[]> {
   const where = ['e.archived_at IS NULL'];
   const params: SqlValue[] = [];
-  const query = filters.query?.trim();
-  if (query) {
+  // Every word must appear in the name, in any order ("bench barbell" finds "Barbell bench press").
+  for (const word of filters.query?.trim().split(/\s+/).filter(Boolean) ?? []) {
     where.push("e.name LIKE ? ESCAPE '\\'");
-    params.push(likePattern(query));
+    params.push(likePattern(word));
   }
   if (filters.categoryId) {
     where.push('e.category_id = ?');

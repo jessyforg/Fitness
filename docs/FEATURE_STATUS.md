@@ -53,3 +53,7 @@ Phase 2 to 8 items are covered by automated tests and the Android bundle builds,
 - Backups from an older app version now restore: the database is rebuilt at the backup's version, its rows are loaded, and the newer migrations run, all in one transaction. Before this, adding any migration would have made earlier backups unusable.
 - Data loss fixed: a number field that saves when you leave it (routine targets, height) now also saves if the screen closes first, and clearing it saves "empty". The profile name saves as you type, like session notes, not only when the field loses focus.
 - Accessibility: muted caption text raised to 5.3:1 contrast (was 4.45:1 on raised cards). Inputs, chips and stepper buttons have a 3:1 border (`controlBorder`). Goal rows are read once, as one button with the goal's full status, and are at least 48dp tall.
+
+## Exercise picker (after Phase 9, owner request 2026-11-21)
+
+- Adding exercises to a workout or a routine: search matches every word in any order ("bench barbell"); Muscle and Equipment filter chips; each row shows the drawing and "Chest · Barbell"; an info button opens how to do the exercise. Tick several exercises, then "Add N exercises" adds them in the order ticked, all in one write (nothing is added if one fails). The exercise library search uses the same word matching. Device check pending (ships as versionCode 3).

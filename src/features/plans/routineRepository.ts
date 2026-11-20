@@ -314,6 +314,38 @@ export async function addRoutineItem(
   return id;
 }
 
+/**
+ * Adds several exercises in the order given, all or none, each with sensible starting targets
+ * for how it is measured: 3 × 30 s holds for timed exercises, otherwise 3 × 8–12.
+ */
+export async function addExercisesToRoutine(
+  db: Db,
+  routineId: string,
+  exerciseIds: string[],
+): Promise<string[]> {
+  return write(db, async (tx) => {
+    const ids: string[] = [];
+    for (const exerciseId of exerciseIds) {
+      const exercise = await tx.get<{ measure: string }>(
+        'SELECT measure FROM exercises WHERE id = ? AND archived_at IS NULL',
+        [exerciseId],
+      );
+      if (!exercise) throw new Error('That exercise is not available');
+      const timed = exercise.measure === 'hold' || exercise.measure === 'duration';
+      ids.push(
+        await addRoutineItem(tx, routineId, {
+          exerciseId,
+          targetSets: 3,
+          ...(timed
+            ? { targetHoldS: 30, restS: 60 }
+            : { targetRepsMin: 8, targetRepsMax: 12, restS: 90 }),
+        }),
+      );
+    }
+    return ids;
+  });
+}
+
 async function routineOfItem(tx: Db, itemId: string): Promise<string> {
   const row = await tx.get<{ routine_id: string }>(
     'SELECT routine_id FROM routine_items WHERE id = ?',

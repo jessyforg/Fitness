@@ -352,6 +352,20 @@ export async function addSessionExercise(
   });
 }
 
+/** Adds several exercises in the order given, all or none. Returns the new session exercise ids. */
+export async function addSessionExercises(
+  db: Db,
+  sessionId: string,
+  exerciseIds: string[],
+): Promise<string[]> {
+  return write(db, async (tx) => {
+    const ids: string[] = [];
+    for (const exerciseId of exerciseIds)
+      ids.push(await addSessionExercise(tx, sessionId, exerciseId));
+    return ids;
+  });
+}
+
 export async function removeSessionExercise(db: Db, sessionExerciseId: string): Promise<void> {
   await write(db, async (tx) => {
     const sessionId = await sessionOfExercise(tx, sessionExerciseId);
