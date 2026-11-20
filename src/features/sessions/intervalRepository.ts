@@ -3,7 +3,7 @@ import type { Db } from '@/db/driver';
 import { intervalClock, type IntervalConfig } from '@/domain/intervals';
 import { newId } from '@/lib/ids';
 
-import { requireInProgress, sessionOfExercise } from './sessionDetailRepository';
+import { requireEditable, requireInProgress, sessionOfExercise } from './sessionDetailRepository';
 import type { MetricDefinition } from './types';
 
 type IntervalRow = {
@@ -188,7 +188,7 @@ export async function setSessionMetric(
     throw new RangeError('Enter a whole number from 0 to 1,000,000');
   }
   await write(db, async (tx) => {
-    await requireInProgress(tx, sessionId);
+    await requireEditable(tx, sessionId);
     if (value === null) {
       await tx.run('DELETE FROM session_metrics WHERE session_id = ? AND metric_id = ?', [
         sessionId,

@@ -4,6 +4,8 @@ import type { ExerciseMeasure, TrackingMode } from '@/domain/catalog';
 import type { LoadMode } from '@/domain/loadMode';
 import { newId } from '@/lib/ids';
 
+import { rebuildForSession } from './recordRepository';
+
 import type {
   CardioDetails,
   PreviousSet,
@@ -265,24 +267,44 @@ export async function requireInProgress(tx: Db, sessionId: string): Promise<void
   if (row.status !== 'in_progress') throw new Error('Only a session in progress can be changed');
 }
 
+/** In progress or finished; a discarded session cannot be changed. */
+export async function requireEditable(tx: Db, sessionId: string): Promise<void> {
+  const row = await tx.get<{ status: string }>('SELECT status FROM sessions WHERE id = ?', [
+    sessionId,
+  ]);
+  if (!row) throw new Error(`Session ${sessionId} not found`);
+  if (row.status === 'discarded') throw new Error('A discarded session cannot be changed');
+}
+
 export async function sessionOfExercise(tx: Db, sessionExerciseId: string): Promise<string> {
   const row = await tx.get<{ session_id: string }>(
     'SELECT session_id FROM session_exercises WHERE id = ?',
     [sessionExerciseId],
   );
   if (!row) throw new Error(`Session exercise ${sessionExerciseId} not found`);
-  await requireInProgress(tx, row.session_id);
+  await requireEditable(tx, row.session_id);
   return row.session_id;
 }
 
-async function exerciseOfSet(tx: Db, setId: string): Promise<string> {
+async function exerciseOfSet(
+  tx: Db,
+  setId: string,
+): Promise<{ sessionExerciseId: string; sessionId: string }> {
   const row = await tx.get<{ session_exercise_id: string }>(
     'SELECT session_exercise_id FROM session_sets WHERE id = ?',
     [setId],
   );
   if (!row) throw new Error(`Set ${setId} not found`);
-  await sessionOfExercise(tx, row.session_exercise_id);
-  return row.session_exercise_id;
+  const sessionId = await sessionOfExercise(tx, row.session_exercise_id);
+  return { sessionExerciseId: row.session_exercise_id, sessionId };
+}
+
+/** After an edit to a finished session, its records are rebuilt in the same transaction. */
+async function refreshRecords(tx: Db, sessionId: string, extraExerciseIds: string[] = []) {
+  const row = await tx.get<{ status: string }>('SELECT status FROM sessions WHERE id = ?', [
+    sessionId,
+  ]);
+  if (row?.status === 'completed') await rebuildForSession(tx, sessionId, extraExerciseIds);
 }
 
 /** Runs a session write in a transaction and announces it. */
@@ -305,7 +327,7 @@ export async function addSessionExercise(
   exerciseId: string,
 ): Promise<string> {
   return write(db, async (tx) => {
-    await requireInProgress(tx, sessionId);
+    await requireEditable(tx, sessionId);
     const exercise = await tx.get<{ name: string; load_mode: LoadMode }>(
       'SELECT name, load_mode FROM exercises WHERE id = ? AND archived_at IS NULL',
       [exerciseId],
@@ -333,6 +355,10 @@ export async function addSessionExercise(
 export async function removeSessionExercise(db: Db, sessionExerciseId: string): Promise<void> {
   await write(db, async (tx) => {
     const sessionId = await sessionOfExercise(tx, sessionExerciseId);
+    const removed = await tx.get<{ exercise_id: string }>(
+      'SELECT exercise_id FROM session_exercises WHERE id = ?',
+      [sessionExerciseId],
+    );
     await tx.run('DELETE FROM session_exercises WHERE id = ?', [sessionExerciseId]);
     const rest = await tx.all<{ id: string }>(
       'SELECT id FROM session_exercises WHERE session_id = ? ORDER BY position',
@@ -341,6 +367,7 @@ export async function removeSessionExercise(db: Db, sessionExerciseId: string): 
     for (const [position, row] of rest.entries()) {
       await tx.run('UPDATE session_exercises SET position = ? WHERE id = ?', [position, row.id]);
     }
+    await refreshRecords(tx, sessionId, removed ? [removed.exercise_id] : []);
   });
 }
 
@@ -362,7 +389,7 @@ export async function setRestTarget(
 /** Adds a set that copies the previous set's values, ready to be adjusted and completed. */
 export async function addSet(db: Db, sessionExerciseId: string): Promise<string> {
   return write(db, async (tx) => {
-    await sessionOfExercise(tx, sessionExerciseId);
+    const sessionId = await sessionOfExercise(tx, sessionExerciseId);
     const last = await tx.get<SetRow>(
       `SELECT * FROM session_sets WHERE session_exercise_id = ? ORDER BY position DESC LIMIT 1`,
       [sessionExerciseId],
@@ -388,6 +415,7 @@ export async function addSet(db: Db, sessionExerciseId: string): Promise<string>
         last?.hold_s ?? null,
       ],
     );
+    await refreshRecords(tx, sessionId);
     return id;
   });
 }
@@ -403,11 +431,12 @@ export async function updateSet(db: Db, setId: string, patch: SetPatch): Promise
   if (patch.setKind !== undefined) columns.push(['set_kind', patch.setKind]);
   if (columns.length === 0) return;
   await write(db, async (tx) => {
-    await exerciseOfSet(tx, setId);
+    const { sessionId } = await exerciseOfSet(tx, setId);
     await tx.run(
       `UPDATE session_sets SET ${columns.map(([c]) => `${c} = ?`).join(', ')} WHERE id = ?`,
       [...columns.map(([, v]) => v), setId],
     );
+    await refreshRecords(tx, sessionId);
   });
 }
 
@@ -418,14 +447,15 @@ export async function setCompleted(
   completedAt: number | null,
 ): Promise<void> {
   await write(db, async (tx) => {
-    await exerciseOfSet(tx, setId);
+    const { sessionId } = await exerciseOfSet(tx, setId);
     await tx.run('UPDATE session_sets SET completed_at = ? WHERE id = ?', [completedAt, setId]);
+    await refreshRecords(tx, sessionId);
   });
 }
 
 export async function removeSet(db: Db, setId: string): Promise<void> {
   await write(db, async (tx) => {
-    const exerciseId = await exerciseOfSet(tx, setId);
+    const { sessionExerciseId: exerciseId, sessionId } = await exerciseOfSet(tx, setId);
     await tx.run('DELETE FROM session_sets WHERE id = ?', [setId]);
     const rest = await tx.all<{ id: string }>(
       'SELECT id FROM session_sets WHERE session_exercise_id = ? ORDER BY position',
@@ -434,6 +464,7 @@ export async function removeSet(db: Db, setId: string): Promise<void> {
     for (const [position, row] of rest.entries()) {
       await tx.run('UPDATE session_sets SET position = ? WHERE id = ?', [position, row.id]);
     }
+    await refreshRecords(tx, sessionId);
   });
 }
 
@@ -456,12 +487,13 @@ export async function updateCardio(
   const columns = map.filter(([key]) => patch[key] !== undefined);
   if (columns.length === 0) return;
   await write(db, async (tx) => {
-    await requireInProgress(tx, sessionId);
+    await requireEditable(tx, sessionId);
     await tx.run('INSERT OR IGNORE INTO cardio_details (session_id) VALUES (?)', [sessionId]);
     await tx.run(
       `UPDATE cardio_details SET ${columns.map(([, c]) => `${c} = ?`).join(', ')} WHERE session_id = ?`,
       [...columns.map(([key]) => (patch[key] ?? null) as SqlValue), sessionId],
     );
+    await refreshRecords(tx, sessionId);
   });
 }
 
@@ -487,10 +519,11 @@ export async function updateSessionFields(
   if (patch.durationOverrideS !== undefined) columns.push(['duration_s', patch.durationOverrideS]);
   if (columns.length === 0) return;
   await write(db, async (tx) => {
-    await requireInProgress(tx, sessionId);
+    await requireEditable(tx, sessionId);
     await tx.run(
       `UPDATE sessions SET ${columns.map(([c]) => `${c} = ?`).join(', ')}, updated_at = ? WHERE id = ?`,
       [...columns.map(([, v]) => v), Date.now(), sessionId],
     );
+    await refreshRecords(tx, sessionId);
   });
 }
