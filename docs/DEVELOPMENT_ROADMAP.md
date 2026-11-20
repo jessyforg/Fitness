@@ -97,3 +97,5 @@ Added at the owner's request after Phase 3. Plan: [docs/superpowers/plans/2026-1
 - **Acceptance:** the installed app runs without the development server and keeps data across updates.
 - **Licence tasks before any public release:** publish the resized drawings (`assets/exercises/workout-guide/`) somewhere public under CC BY-SA 4.0 and link it from the library credit line; app-store DRM (notably iOS) is only acceptable under CC BY-SA if that DRM-free copy exists.
 - **Limitations:** iOS build and store submission are documented, not performed.
+- **Decisions (owner, 2026-11-20):** local Gradle build on the PC (not EAS); keep the package `com.fittrack.app`; add `expo-splash-screen` and `expo-system-ui`.
+- **Status:** in progress. Icons, splash, identifiers, permissions, signing and the build script are done; the first build, install and smoke test need Android Studio on the PC. Steps and checklist: `docs/RELEASE.md`.
