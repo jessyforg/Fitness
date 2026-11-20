@@ -448,7 +448,16 @@ export async function setCompleted(
 ): Promise<void> {
   await write(db, async (tx) => {
     const { sessionId } = await exerciseOfSet(tx, setId);
-    await tx.run('UPDATE session_sets SET completed_at = ? WHERE id = ?', [completedAt, setId]);
+    // Ticked while editing a finished session: it happened during the session, not now.
+    const session = await tx.get<{ status: string; started_at: number; ended_at: number | null }>(
+      'SELECT status, started_at, ended_at FROM sessions WHERE id = ?',
+      [sessionId],
+    );
+    const at =
+      completedAt !== null && session?.status === 'completed' && session.ended_at !== null
+        ? Math.max(session.started_at, Math.min(completedAt, session.ended_at))
+        : completedAt;
+    await tx.run('UPDATE session_sets SET completed_at = ? WHERE id = ?', [at, setId]);
     await refreshRecords(tx, sessionId);
   });
 }
@@ -520,6 +529,20 @@ export async function updateSessionFields(
   if (columns.length === 0) return;
   await write(db, async (tx) => {
     await requireEditable(tx, sessionId);
+    // A finished session always has a duration: clearing it goes back to start-to-end time.
+    const durationIndex = columns.findIndex(([c]) => c === 'duration_s');
+    if (durationIndex >= 0 && columns[durationIndex]![1] === null) {
+      const times = await tx.get<{ status: string; started_at: number; ended_at: number | null }>(
+        'SELECT status, started_at, ended_at FROM sessions WHERE id = ?',
+        [sessionId],
+      );
+      if (times?.status === 'completed' && times.ended_at !== null) {
+        columns[durationIndex] = [
+          'duration_s',
+          Math.round((times.ended_at - times.started_at) / 1000),
+        ];
+      }
+    }
     await tx.run(
       `UPDATE sessions SET ${columns.map(([c]) => `${c} = ?`).join(', ')}, updated_at = ? WHERE id = ?`,
       [...columns.map(([, v]) => v), Date.now(), sessionId],

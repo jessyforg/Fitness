@@ -122,4 +122,24 @@ describe('records follow history', () => {
       expect.objectContaining({ id: planId, status: 'planned', sessionId: null }),
     ]);
   });
+
+  test('a set ticked while editing a finished session is dated within the session', async () => {
+    const db = await createTestDb();
+    const first = await benchSession(db, 0, 60);
+    await setCompleted(db, first.setId, null);
+    await setCompleted(db, first.setId, T0 + 30 * DAY);
+    const set = (await getSessionDetail(db, first.id))!.exercises[0]!.sets[0]!;
+    expect(set.completedAt).toBe(T0 + 120_000);
+    expect(await best(db, 'max_weight')).toBe(60_000);
+  });
+
+  test('clearing the duration of a finished session falls back to start-to-end time', async () => {
+    const db = await createTestDb();
+    const s = await startSession(db, { activityTypeId: RUNNING, now: T0 });
+    await finishSession(db, s.id, T0 + 1_200_000);
+    await updateSessionFields(db, s.id, { durationOverrideS: 600 });
+    expect((await getSessionDetail(db, s.id))!.durationS).toBe(600);
+    await updateSessionFields(db, s.id, { durationOverrideS: null });
+    expect((await getSessionDetail(db, s.id))!.durationS).toBe(1200);
+  });
 });

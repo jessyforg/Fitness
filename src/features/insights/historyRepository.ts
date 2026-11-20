@@ -29,6 +29,8 @@ export type HistoryCursor = { startedAt: number; id: string };
 export type HistoryFilters = {
   query?: string;
   categoryId?: string | null;
+  /** Only this day (YYYY-MM-DD). */
+  localDate?: string;
   limit: number;
   before?: HistoryCursor;
 };
@@ -93,6 +95,10 @@ export async function listHistory(db: Db, filters: HistoryFilters): Promise<Hist
   if (filters.categoryId) {
     where.push('c.id = ?');
     params.push(filters.categoryId);
+  }
+  if (filters.localDate) {
+    where.push('s.local_date = ?');
+    params.push(filters.localDate);
   }
   if (filters.before) {
     where.push('(s.started_at < ? OR (s.started_at = ? AND s.id < ?))');
@@ -202,4 +208,14 @@ export async function exerciseHistory(
         : null,
     };
   });
+}
+
+/** Categories that have at least one finished session, for the history filter. */
+export async function historyCategories(db: Db): Promise<{ id: string; name: string }[]> {
+  return db.all<{ id: string; name: string }>(
+    `SELECT c.id, c.name FROM activity_categories c
+     WHERE EXISTS (SELECT 1 FROM sessions s JOIN activity_types t ON t.id = s.activity_type_id
+                   WHERE t.category_id = c.id AND s.status = 'completed')
+     ORDER BY c.sort_order`,
+  );
 }

@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components';
 import { useDb, useQuery } from '@/db';
 import { Button, Card, Chip, ConfirmDialog, Screen, spacing, Text } from '@/design';
 import { EQUIPMENT_LABELS, MEASURE_LABELS, MUSCLE_LABELS, type Muscle } from '@/domain/catalog';
+import { ExerciseProgress } from '@/features/insights';
 
 import { archiveExercise, getExercise, listCategories } from './catalogRepository';
 import { ExerciseFrames } from './ExerciseFrames';
@@ -58,6 +59,8 @@ export default function ExerciseDetailScreen() {
       </View>
 
       <ExerciseFrames name={item.name} mediaUri={item.mediaUri} />
+
+      <ExerciseProgress exerciseId={item.id} />
 
       <MuscleList title="Primary muscles" muscles={item.primaryMuscles} />
       <MuscleList title="Secondary muscles" muscles={item.secondaryMuscles} />

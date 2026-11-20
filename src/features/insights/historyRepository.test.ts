@@ -15,7 +15,7 @@ import {
   startSession,
 } from '@/features/sessions/sessionRepository';
 
-import { exerciseHistory, historyMonth, listHistory } from './historyRepository';
+import { exerciseHistory, historyCategories, historyMonth, listHistory } from './historyRepository';
 
 const WEIGHTS = 'builtin:activity:weight-training';
 const RUNNING = 'builtin:activity:running';
@@ -151,5 +151,18 @@ describe('exerciseHistory', () => {
     ]);
     expect(await exerciseHistory(db, BENCH, 1)).toHaveLength(1);
     expect(await exerciseHistory(db, 'builtin:exercise:deadlift', 5)).toEqual([]);
+  });
+});
+
+describe('historyCategories', () => {
+  test('only categories with finished sessions, in catalogue order', async () => {
+    const db = await createTestDb();
+    expect(await historyCategories(db)).toEqual([]);
+    await session(db, YOGA, '2026-11-01');
+    await session(db, RUNNING, '2026-11-02');
+    expect((await historyCategories(db)).map((c) => c.id)).toEqual([
+      'builtin:category:running-walking',
+      'builtin:category:mobility',
+    ]);
   });
 });

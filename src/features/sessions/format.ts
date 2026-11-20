@@ -1,5 +1,12 @@
-import { formatNumber, formatWeight, type WeightUnit } from '@/domain/units';
-import { formatDuration } from '@/domain/workout';
+import type { RecordKind } from '@/domain/records';
+import {
+  formatNumber,
+  formatWeight,
+  fromMetres,
+  type DistanceUnit,
+  type WeightUnit,
+} from '@/domain/units';
+import { formatDuration, formatPace } from '@/domain/workout';
 
 import type { PreviousSet } from './types';
 
@@ -15,4 +22,40 @@ export function formatSet(set: PreviousSet, unit: WeightUnit): string {
 
 export function formatHold(seconds: number): string {
   return seconds < 60 ? `${formatNumber(seconds, 0)} s` : formatDuration(seconds);
+}
+
+export const RECORD_LABELS: Record<RecordKind, string> = {
+  max_weight: 'Heaviest weight',
+  est_1rm: 'Estimated 1-rep max',
+  max_set_volume: 'Best set volume',
+  max_reps: 'Most reps',
+  max_hold: 'Longest hold',
+  longest_distance: 'Longest distance',
+  longest_duration: 'Longest session',
+  best_pace: 'Fastest pace',
+};
+
+/** A record value in the user's units. Pace is stored as seconds per km. */
+export function formatRecordValue(
+  kind: RecordKind,
+  value: number,
+  units: { weight: WeightUnit; distance: DistanceUnit },
+): string {
+  switch (kind) {
+    case 'max_weight':
+    case 'est_1rm':
+      return formatWeight(value, units.weight);
+    case 'max_set_volume':
+      return formatWeight(value, units.weight, 0);
+    case 'max_reps':
+      return `${value} reps`;
+    case 'max_hold':
+      return formatHold(value);
+    case 'longest_duration':
+      return formatDuration(value);
+    case 'longest_distance':
+      return `${formatNumber(fromMetres(value, units.distance), 2)} ${units.distance}`;
+    case 'best_pace':
+      return formatPace(Math.round(value / fromMetres(1000, units.distance)), units.distance);
+  }
 }

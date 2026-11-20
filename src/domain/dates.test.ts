@@ -1,6 +1,8 @@
 import {
   addDays,
   isLocalDate,
+  formatDay,
+  monthGrid,
   monthRange,
   nextMonday,
   shiftMonth,
@@ -86,5 +88,30 @@ describe('months', () => {
     [2026, 6, 0, 2026, 6],
   ])('%p-%p shifted by %p is %p-%p', (year, month, delta, y, m) => {
     expect(shiftMonth(year, month, delta)).toEqual({ year: y, month: m });
+  });
+});
+
+describe('formatDay', () => {
+  test('adds the year only when it is not the current one', () => {
+    expect(formatDay('2026-11-30')).toBe('Mon 30 Nov');
+    expect(formatDay('2026-11-30', '2026-12-01')).toBe('Mon 30 Nov');
+    expect(formatDay('2025-12-31', '2026-01-02')).toBe('Wed 31 Dec 2025');
+  });
+});
+
+describe('monthGrid', () => {
+  test('Monday-first weeks padded with empty cells', () => {
+    const weeks = monthGrid(2026, 11); // 1 Nov 2026 is a Sunday
+    expect(weeks[0]).toEqual([null, null, null, null, null, null, '2026-11-01']);
+    expect(weeks.at(-1)).toEqual(['2026-11-30', null, null, null, null, null, null]);
+    expect(weeks).toHaveLength(6);
+    expect(weeks.flat().filter(Boolean)).toHaveLength(30);
+  });
+
+  test('February in a leap year starting on a Monday', () => {
+    const weeks = monthGrid(2027, 2); // 1 Feb 2027 is a Monday, not a leap year
+    expect(weeks).toHaveLength(4);
+    expect(weeks[0]![0]).toBe('2027-02-01');
+    expect(monthGrid(2028, 2).flat().filter(Boolean)).toHaveLength(29);
   });
 });

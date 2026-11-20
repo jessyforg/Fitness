@@ -10,3 +10,5 @@ export {
 } from './sessionRepository';
 export type { Session } from './types';
 export { useToday } from './useToday';
+export { formatRecordValue, formatSet, RECORD_LABELS } from './format';
+export { currentRecords, type StoredRecord } from './recordRepository';

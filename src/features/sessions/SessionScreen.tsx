@@ -1,22 +1,30 @@
 import { useLocalSearchParams } from 'expo-router';
-import { SearchX } from 'lucide-react-native';
+import { SearchX, Trash2 } from 'lucide-react-native';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { EmptyState, ErrorState, LoadingState } from '@/components';
 import { useQuery } from '@/db';
 import { Screen, spacing, Text } from '@/design';
+import { formatDay } from '@/domain/dates';
 import { elapsedSeconds, formatDuration } from '@/domain/workout';
 
+import { CompletedSessionActions } from './CompletedSessionActions';
 import { getSessionDetail } from './sessionDetailRepository';
 import { SessionActions } from './SessionActions';
+import { SessionRecords } from './SessionRecords';
 import { SessionSummary } from './SessionSummary';
-import { Tracker } from './trackers';
+import { SessionEditor, Tracker } from './trackers';
 import { useNow } from './useNow';
 
-/** One session: the tracker for its activity while in progress, a summary once finished. */
+/**
+ * One session: the tracker for its activity while in progress; once finished, a summary with
+ * its records, which can be edited (reusing the trackers) or deleted from history.
+ */
 export default function SessionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const detail = useQuery((db) => getSessionDetail(db, id), [id], ['sessions']);
+  const [editing, setEditing] = useState(false);
 
   if (detail.error) return <ErrorState message={detail.error.message} />;
   if (detail.loading) return <LoadingState />;
@@ -28,6 +36,17 @@ export default function SessionScreen() {
       </Screen>
     );
   }
+  if (session.status === 'discarded') {
+    return (
+      <Screen bottomSafeArea>
+        <EmptyState
+          icon={Trash2}
+          title="Session deleted"
+          message="It is no longer in your history or statistics."
+        />
+      </Screen>
+    );
+  }
 
   return (
     <Screen bottomSafeArea>
@@ -35,7 +54,11 @@ export default function SessionScreen() {
         <Text variant="title" accessibilityRole="header">
           {session.title}
         </Text>
-        {session.status === 'in_progress' ? <Elapsed startedAt={session.startedAt} /> : null}
+        {session.status === 'in_progress' ? (
+          <Elapsed startedAt={session.startedAt} />
+        ) : (
+          <Text color="textSecondary">{formatDay(session.localDate)}</Text>
+        )}
       </View>
       {session.status === 'in_progress' ? (
         <>
@@ -43,7 +66,21 @@ export default function SessionScreen() {
           <SessionActions sessionId={session.id} />
         </>
       ) : (
-        <SessionSummary session={session} />
+        <>
+          {editing ? (
+            <SessionEditor session={session} />
+          ) : (
+            <>
+              <SessionSummary session={session} />
+              <SessionRecords sessionId={session.id} />
+            </>
+          )}
+          <CompletedSessionActions
+            sessionId={session.id}
+            editing={editing}
+            onEditingChange={setEditing}
+          />
+        </>
       )}
     </Screen>
   );
