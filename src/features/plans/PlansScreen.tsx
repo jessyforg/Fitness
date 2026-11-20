@@ -56,6 +56,8 @@ export default function PlansScreen() {
   const [tab, setTab] = useState<'programs' | 'routines'>('programs');
   return (
     <Screen title="Plans">
+      {/* First on the tab: the long program list used to push it out of sight. */}
+      <LibraryEntryCard />
       <View style={styles.tabs}>
         <Chip label="Programs" selected={tab === 'programs'} onPress={() => setTab('programs')} />
         <Chip
@@ -65,7 +67,6 @@ export default function PlansScreen() {
         />
       </View>
       {tab === 'programs' ? <Programs /> : <Routines />}
-      <LibraryEntryCard />
     </Screen>
   );
 }

@@ -108,3 +108,14 @@ describe('my routines', () => {
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeOnTheScreen();
   });
 });
+
+describe('exercise library', () => {
+  test('is the first thing on the Plans tab and opens the library', async () => {
+    await shared();
+    await renderRouter(APP_DIR, { initialUrl: '/plans' });
+    const buttons = await screen.findAllByRole('button');
+    expect(buttons[0]).toHaveTextContent(/Exercise library/);
+    await fireEvent.press(screen.getByRole('button', { name: /Exercise library/ }));
+    expect(await screen.findByLabelText('Search exercises')).toBeOnTheScreen();
+  });
+});
