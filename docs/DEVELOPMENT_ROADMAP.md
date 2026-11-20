@@ -9,8 +9,8 @@ Each phase ends with a report to the owner and waits for approval before the nex
 | 3 Database and catalogue                     | Complete                  |
 | 3.5 Exercise illustrations, larger catalogue | Complete                  |
 | 4a Strength, bodyweight and cardio tracking  | Complete                  |
-| 4b HIIT, mobility, sports and other tracking | Complete, awaiting review |
-| 5 Programs and routines                      | Not started               |
+| 4b HIIT, mobility, sports and other tracking | Complete                  |
+| 5 Programs and routines                      | Complete, awaiting review |
 | 6 History, analytics, records, goals         | Not started               |
 | 7 Profile, settings, export, backup          | Not started               |
 | 8 Testing, optimisation, bug fixing          | Not started               |

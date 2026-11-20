@@ -40,6 +40,16 @@ Repository tests use Node's built-in `node:sqlite` (no extra dependency) through
 
 ## Device checklists
 
+### Phase 5 (pending, for the owner)
+
+1. Plans → Programs: filter by level and days a week; open "Beginner Full Body" and read each day's exercises and targets.
+2. Start this program → Next Monday. Plans shows "Active program" with the next planned days.
+3. Start another program: it asks before replacing the current one.
+4. My routines → New routine → name it, pick an activity, Create, add exercises, change sets and reps, move one up and down.
+5. Open the routine → Start now: the session has the exercises with "Target: 3 × 8–12" and the sets ready.
+6. Open a routine → Plan it → Today. Home shows "Today" with Start; finish it and Home shows it as done.
+7. Edit the routine afterwards: the finished session in history keeps what you actually did.
+
 ### Phase 4b (pending, for the owner)
 
 1. Track → HIIT: set 3 rounds, 20 s work, 10 s rest, Start timer. The countdown runs; the phone vibrates when work turns to rest.

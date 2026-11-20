@@ -109,6 +109,12 @@ Session lifecycle, shared by all modes: start → incremental saves → finish (
 - `changes.ts`: repositories call `notifyChange([...tables])` after a committed write; `useQuery(load, deps, tables)` re-runs when one of its tables changes.
 - User-created ids come from `src/lib/ids.ts` (`expo-crypto` UUID v4).
 
+## Plans (Phase 5)
+
+- `src/features/plans`: `routineRepository` (routines and items; built-ins are read-only, used routines are archived), `programRepository` (list, adopt, stop), `scheduleRepository` (schedule, list, start from a routine or planned day).
+- Starting from a routine copies names and targets into the session in one transaction, so editing or deleting the routine later never changes history.
+- The Plans tab has Programs and My routines; Home shows `TodayCard`.
+
 ## Session tracking (Phase 4a)
 
 - `src/features/sessions/trackers.tsx` maps each tracking mode to a tracker component: strength → `StrengthTracker`, cardio → `CardioTracker`, interval → `IntervalTracker` (Phase 4b), mobility → `MobilityTracker` (reuses `ExerciseCard`), general → `SimpleTracker` with a results card. A new mode adds one entry.
