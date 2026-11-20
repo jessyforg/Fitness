@@ -25,7 +25,8 @@ Android only installs an update over the app if it is signed with the same key. 
 ## One-time setup on the PC
 
 1. Install Android Studio from developer.android.com/studio. Open it once and finish the setup wizard (Standard), which installs the Android SDK. It also bundles the JDK that Gradle uses.
-2. On the phone: Settings → About phone → tap "Build number" seven times, then Settings → System → Developer options → USB debugging (only needed to install over USB).
+1. In Android Studio → SDK Manager → SDK Tools, tick Show Package Details and install **CMake 4.1.2** and **Android SDK Command-line Tools**. The default CMake 3.22.1 cannot build on Windows (its ninja fails on paths over 260 characters). `plugins/withAndroidNativeBuild.js` pins 4.1.2 and builds for arm64-v8a only. Windows long paths must be enabled (`LongPathsEnabled` = 1, already set on the owner's PC).
+1. On the phone: Settings → About phone → tap "Build number" seven times, then Settings → System → Developer options → USB debugging (only needed to install over USB).
 
 ## Build
 
@@ -33,7 +34,7 @@ Android only installs an update over the app if it is signed with the same key. 
 powershell -ExecutionPolicy Bypass -File scripts/build-apk.ps1
 ```
 
-It regenerates `android/` from `app.json`, builds the release with Gradle, and writes `dist/fittrack-<version>-<versionCode>.apk`. The first build downloads Gradle and dependencies and takes several minutes.
+It regenerates `android/` from `app.json`, builds the release with Gradle, and writes `dist/fittrack-<version>-<versionCode>.apk`. The first build downloads Gradle and dependencies (about 15 minutes); later builds take about 6. First build, 2026-11-20: 39 MB APK, arm64-v8a, signed with the upload key (certificate SHA-256 `7d989e65…f71d7c53`).
 
 Before building an update: raise `expo.android.versionCode` in `app.json` (and `version` if you like).
 

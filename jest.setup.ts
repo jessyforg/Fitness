@@ -1,5 +1,10 @@
 // Registers React Native Testing Library's Jest matchers (toBeOnTheScreen, toBeDisabled, ...).
 import '@testing-library/react-native/matchers';
+import { configure } from '@testing-library/react-native';
+
+// findBy*/waitFor wait up to 5 s (default 1 s). Screen tests run real SQLite and routing, and on
+// a busy machine (e.g. right after a Gradle build) the default timed out on correct code.
+configure({ asyncUtilTimeout: 5000 });
 
 // expo-crypto's native module is unavailable in Jest; Node's randomUUID is equivalent.
 jest.mock('expo-crypto', () => ({

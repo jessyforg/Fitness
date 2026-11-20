@@ -38,3 +38,10 @@ test('applying twice changes nothing', () => {
 test('an unexpected template fails loudly instead of building with the debug key', () => {
   expect(() => applySigning('android { }')).toThrow(/no longer matches/);
 });
+
+test('native build pins CMake once', () => {
+  const { applyCmakeVersion } = require('./withAndroidNativeBuild');
+  const out = applyCmakeVersion('plugins\nandroid {\n    ndkVersion x\n}');
+  expect(out).toContain('externalNativeBuild { cmake { version "4.1.2" } }');
+  expect(applyCmakeVersion(out)).toBe(out);
+});
