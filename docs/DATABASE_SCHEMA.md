@@ -169,7 +169,7 @@ Mobility sessions need no detail table: they use the shared session plus `sessio
 
 ## Progress
 
-**personal_records** — a cache derived from completed sessions. It can be rebuilt at any time and is recomputed when a session is edited or discarded. Each row is one occasion a record was set, which gives a record timeline.
+**personal_records** — a cache derived from completed sessions. It can be rebuilt at any time and is recomputed, in the same transaction, when a session is finished, edited or deleted from history. Each row is one occasion a record was strictly beaten (a tie keeps the earlier date), which gives a record timeline. Pace is seconds per km and only counts sessions of at least 1 km.
 
 | Column                                               | Notes                                                                                                                  |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |

@@ -109,6 +109,14 @@ Session lifecycle, shared by all modes: start → incremental saves → finish (
 - `changes.ts`: repositories call `notifyChange([...tables])` after a committed write; `useQuery(load, deps, tables)` re-runs when one of its tables changes.
 - User-created ids come from `src/lib/ids.ts` (`expo-crypto` UUID v4).
 
+## History and records (Phase 6a)
+
+- `src/domain/records.ts` computes the record timeline from a chronological list of performances (`recordsFromSets`, `recordsFromCardio`) and picks a session's best set (`bestSet`). Weight records count completed working sets with lifted (external) weight and logged reps only.
+- `src/features/sessions/recordRepository.ts`: `rebuildRecords(tx, { exerciseIds, activityTypeIds })` deletes and re-derives `personal_records` for exactly what a write touched, inside that write's transaction. `finishSession`, any edit to a finished session and `deleteSessionFromHistory` call it, so records never disagree with history.
+- Finished sessions accept the same detail writes as in-progress ones (`requireEditable`); discarded sessions accept none. Interval timer controls stay in-progress only, so editing an interval session changes its duration, effort and notes (`SessionEditor` in `trackers.tsx`).
+- "Delete from history" marks a finished session `discarded` (nothing is hard-deleted) and turns a planned day it completed back into a planned one.
+- `src/features/insights/historyRepository.ts`: `listHistory` (search on title and notes, category, day, newest first), `historyMonth`, `historyCategories`, `exerciseHistory`. The Insights tab opens on History (list or Monday-first calendar); the exercise page shows `ExerciseProgress` (current records, recent sessions).
+
 ## Plans (Phase 5)
 
 - `src/features/plans`: `routineRepository` (routines and items; built-ins are read-only, used routines are archived), `programRepository` (list, adopt, stop), `scheduleRepository` (schedule, list, start from a routine or planned day).
@@ -118,7 +126,7 @@ Session lifecycle, shared by all modes: start → incremental saves → finish (
 ## Session tracking (Phase 4a)
 
 - `src/features/sessions/trackers.tsx` maps each tracking mode to a tracker component: strength → `StrengthTracker`, cardio → `CardioTracker`, interval → `IntervalTracker` (Phase 4b), mobility → `MobilityTracker` (reuses `ExerciseCard`), general → `SimpleTracker` with a results card. A new mode adds one entry.
-- Every field writes through `sessionDetailRepository` as it changes (one short transaction per edit); only in-progress sessions accept writes.
+- Every field writes through `sessionDetailRepository` as it changes (one short transaction per edit); in-progress and finished sessions accept writes, discarded ones do not.
 - Timers (elapsed, rest) are computed from stored timestamps and `useNow()`, so they are correct after the app was closed.
 - `ActiveSessionBar` is rendered above `BottomTabBar` through the tabs' custom `tabBar`; Home shows `ActiveSessionCard` (resume, finish, discard).
 
