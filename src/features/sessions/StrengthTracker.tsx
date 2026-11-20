@@ -68,6 +68,16 @@ export function StrengthTracker({ session }: { session: SessionDetail }) {
   );
 }
 
+/** "Target: 3 × 8–12" or "Target: 3 × 30 s" for exercises started from a routine. */
+function formatTarget(exercise: SessionExercise): string | null {
+  if (exercise.targetSets === null) return null;
+  const { targetSets: sets, targetRepsMin: min, targetRepsMax: max, targetHoldS: hold } = exercise;
+  if (min !== null)
+    return `Target: ${sets} × ${max !== null && max !== min ? `${min}–${max}` : min}`;
+  if (hold !== null) return `Target: ${sets} × ${hold} s`;
+  return `Target: ${sets} sets`;
+}
+
 /** One exercise of a session with its sets. Shared by the strength and mobility trackers. */
 export function ExerciseCard({
   sessionId,
@@ -91,6 +101,7 @@ export function ExerciseCard({
     { kind: 'set'; set: SessionSet } | { kind: 'exercise' } | null
   >(null);
 
+  const target = formatTarget(exercise);
   const lastTime = previous.data?.length
     ? `Last time: ${previous.data.map((s) => formatSet(s, unit)).join(', ')}`
     : null;
@@ -102,6 +113,11 @@ export function ExerciseCard({
           <Text variant="heading" accessibilityRole="header">
             {exercise.name}
           </Text>
+          {target ? (
+            <Text variant="label" color="accent">
+              {target}
+            </Text>
+          ) : null}
           {lastTime ? (
             <Text variant="label" color="textSecondary">
               {lastTime}
