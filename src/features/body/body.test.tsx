@@ -47,3 +47,26 @@ test('a typo is refused with a reason; waist is entered in cm', async () => {
   expect(await screen.findByText('82.5 cm')).toBeOnTheScreen();
   expect((await listMeasurements(db, 'waist'))[0]!.value).toBe(825);
 });
+
+test('years of weigh-ins are listed 30 at a time, newest first', async () => {
+  const db = await createTestDb();
+  testGlobal.__fittrackTestDb = db;
+  await db.transaction(async (tx) => {
+    for (let i = 0; i < 45; i++) {
+      const day = new Date(Date.UTC(2026, 0, 1 + i));
+      await tx.run(
+        `INSERT INTO body_measurements (id, metric, value, measured_at, local_date)
+         VALUES (?, 'weight', ?, ?, ?)`,
+        [`m${i}`, 70_000 + i * 100, day.getTime(), day.toISOString().slice(0, 10)],
+      );
+    }
+  });
+  await renderRouter(APP_DIR, { initialUrl: '/body' });
+  expect(await screen.findByText('74.4 kg')).toBeOnTheScreen();
+  expect(screen.getAllByRole('button', { name: /^Delete / })).toHaveLength(30);
+  expect(screen.queryByText('71.4 kg')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Show more' }));
+  expect(await screen.findByText('70 kg')).toBeOnTheScreen();
+  expect(screen.getAllByRole('button', { name: /^Delete / })).toHaveLength(45);
+  expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
+});

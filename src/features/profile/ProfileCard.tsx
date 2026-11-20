@@ -15,6 +15,7 @@ import {
   type FitnessLevel,
 } from '@/domain/profile';
 import { listCategories } from '@/features/catalog';
+import { useDebouncedCommit } from '@/lib/useDebouncedCommit';
 
 import { getPreferences } from './preferencesRepository';
 import { getProfile, updateProfile, type Profile, type ProfilePatch } from './profileRepository';
@@ -46,6 +47,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
       setError(e instanceof Error ? e.message : String(e)),
     );
   };
+  const nameCommit = useDebouncedCommit((text) => save({ displayName: text }));
 
   return (
     <Card style={styles.card}>
@@ -53,8 +55,11 @@ function ProfileForm({ profile }: { profile: Profile }) {
         label="Name"
         value={name}
         maxLength={60}
-        onChangeText={setName}
-        onBlur={() => save({ displayName: name })}
+        onChangeText={(text) => {
+          setName(text);
+          nameCommit.change(text);
+        }}
+        onBlur={nameCommit.flush}
       />
       <ChipGroup
         label="Fitness level"

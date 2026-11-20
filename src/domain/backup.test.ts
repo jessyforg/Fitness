@@ -28,7 +28,11 @@ describe('checkBackup', () => {
     ['another app', JSON.stringify({ ...valid, app: 'other' }), /not a FitTrack backup/],
     ['another format', JSON.stringify({ ...valid, format: 2 }), /different version/],
     ['a newer schema', JSON.stringify({ ...valid, schemaVersion: 8 }), /newer version/],
-    ['an older schema', JSON.stringify({ ...valid, schemaVersion: 6 }), /older version/],
+    [
+      'a version before backups existed',
+      JSON.stringify({ ...valid, schemaVersion: 6 }),
+      /unknown schema version/,
+    ],
     [
       'a missing table',
       JSON.stringify({ ...valid, tables: { sessions: [] } }),
@@ -54,6 +58,15 @@ describe('checkBackup', () => {
     const result = checkBackup(text, schema);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.reason).toMatch(reason);
+  });
+
+  test('an older backup passes with its own tables; values are still checked', () => {
+    const newer: SchemaShape = { version: 9, tables: { ...schema.tables, extra: ['id'] } };
+    const old = { ...valid, tables: { ...valid.tables, retired: [{ id: 'r', gone: 1 }] } };
+    expect(checkBackup(JSON.stringify(old), newer).ok).toBe(true);
+    const bad = { ...valid, tables: { goals: [{ id: [1] }] } };
+    const result = checkBackup(JSON.stringify(bad), newer);
+    expect(result).toEqual({ ok: false, reason: 'This backup is damaged (goals.id).' });
   });
 });
 

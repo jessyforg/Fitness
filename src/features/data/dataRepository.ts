@@ -82,19 +82,30 @@ export async function checkBackupText(db: Db, text: string): Promise<BackupCheck
 export class RestoreError extends Error {}
 
 /**
- * Replaces all data with a checked backup in one transaction. If any row breaks a constraint,
- * everything rolls back and the current data stays as it was.
+ * Replaces all data with a checked backup in one transaction: the database is rebuilt at the
+ * backup's version, its rows go in, and any newer migrations run over them, as they would have
+ * on the phone that made it. If anything fails, everything rolls back and the current data
+ * stays as it was.
  */
 export async function restoreBackup(db: Db, backup: Backup): Promise<void> {
-  const shape = await schemaShape(db);
-  const order = await parentFirst(db, Object.keys(shape.tables));
+  const before = await tableNames(db);
+  let after: string[] = [];
   try {
     await db.transaction(async (tx) => {
       await tx.exec('PRAGMA defer_foreign_keys = ON');
-      // Children first, so RESTRICT references never block a delete.
+      await dropAll(tx, before);
+      await migrate(tx, migrations.slice(0, backup.schemaVersion));
+      const shape = await schemaShape(tx);
+      for (const name of Object.keys(backup.tables)) {
+        if (!shape.tables[name]) throw new Error(`unknown table ${name}`);
+      }
+      const order = await parentFirst(tx, Object.keys(shape.tables));
+      // The rebuild seeded the catalogue; the backup has its own copy of every row.
       for (const name of [...order].reverse()) await tx.run(`DELETE FROM ${quote(name)}`);
       for (const name of order) {
-        for (const row of backup.tables[name] ?? []) {
+        const rows = backup.tables[name];
+        if (!rows) throw new Error(`the ${name} table is missing`);
+        for (const row of rows) {
           const columns = Object.keys(row);
           if (columns.length === 0) continue;
           await tx.run(
@@ -104,25 +115,33 @@ export async function restoreBackup(db: Db, backup: Backup): Promise<void> {
           );
         }
       }
+      await migrate(tx, migrations);
+      after = await tableNames(tx);
     });
   } catch (e) {
     throw new RestoreError(
       `The backup could not be restored, and nothing was changed. (${e instanceof Error ? e.message : String(e)})`,
     );
   }
-  notifyChange(Object.keys(shape.tables));
+  notifyChange([...new Set([...before, ...after])]);
+}
+
+/** Drops every table, children first, and marks the database as empty (version 0). */
+async function dropAll(tx: Db, names: string[]): Promise<void> {
+  const order = await parentFirst(tx, names);
+  for (const name of [...order].reverse()) await tx.exec(`DROP TABLE ${quote(name)}`);
+  await tx.exec('PRAGMA user_version = 0');
 }
 
 /** Deletes everything and recreates the database as on a fresh install. */
 export async function resetAllData(db: Db): Promise<void> {
   const names = await tableNames(db);
-  const order = await parentFirst(db, names);
   await db.transaction(async (tx) => {
     await tx.exec('PRAGMA defer_foreign_keys = ON');
-    for (const name of [...order].reverse()) await tx.exec(`DROP TABLE ${quote(name)}`);
-    await tx.exec('PRAGMA user_version = 0');
+    await dropAll(tx, names);
+    // In the same transaction, so a failure leaves the old data rather than an empty database.
+    await migrate(tx, migrations);
   });
-  await migrate(db, migrations);
   notifyChange(names);
 }
 

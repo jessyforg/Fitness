@@ -5,10 +5,13 @@ export const colors = {
   bg: '#0B0D10',
   surface: '#14171C',
   surfaceRaised: '#1B1F26',
+  /** Card and divider lines: decorative, never the only sign of a control. */
   border: '#262B33',
+  /** Edge of inputs, chips and stepper buttons: 3:1 on every surface (WCAG 1.4.11). */
+  controlBorder: '#6B7380',
   textPrimary: '#F2F4F7',
   textSecondary: '#A3ABB8',
-  textMuted: '#7D8593',
+  textMuted: '#8B93A1',
   accent: '#B8F34A',
   onAccent: '#0B0D10',
   danger: '#F87171',

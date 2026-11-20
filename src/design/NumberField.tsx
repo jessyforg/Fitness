@@ -1,5 +1,5 @@
 import { Minus, Plus, type LucideIcon } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { parseDecimal } from '@/lib/parseDecimal';
@@ -68,25 +68,46 @@ export function NumberField({
     if (!focused && parseDecimal(text) !== value) setText(format(value));
   }
 
+  // A commitOnBlur edit is saved even if the screen closes before the field loses focus.
+  const unsaved = useRef<(() => void) | null>(null);
+  useEffect(() => () => unsaved.current?.(), []);
+
   const emit = (next: number | null) => {
+    unsaved.current = null;
     setText(format(next));
     onChange(next);
   };
 
+  /** What leaving the field would commit; for commitOnBlur, it also runs on unmount. */
+  const settle = (raw: string) => {
+    if (commitOnBlur && raw.trim() === '') return { settled: null, changed: value !== null };
+    const parsed = parseDecimal(raw);
+    if (parsed === null) return null;
+    const settled = clamp(roundTo(parsed, decimals), min, max);
+    return { settled, changed: commitOnBlur ? settled !== value : settled !== parsed };
+  };
+
   const handleText = (next: string) => {
     setText(next);
-    if (!commitOnBlur) onChange(parseDecimal(next));
+    if (!commitOnBlur) {
+      onChange(parseDecimal(next));
+      return;
+    }
+    unsaved.current = () => {
+      const result = settle(next);
+      if (result?.changed) onChange(result.settled);
+    };
   };
 
   // Typing reports raw values so partial input works; leaving the field enforces
   // the min/max/decimals contract. Invalid text stays visible for the user to fix.
   const handleBlur = () => {
     setFocused(false);
-    const parsed = parseDecimal(text);
-    if (parsed === null) return;
-    const settled = clamp(roundTo(parsed, decimals), min, max);
-    setText(format(settled));
-    if (commitOnBlur ? settled !== value : settled !== parsed) onChange(settled);
+    unsaved.current = null;
+    const result = settle(text);
+    if (!result) return;
+    setText(format(result.settled));
+    if (result.changed) onChange(result.settled);
   };
 
   // Steps from what is on screen, not from `value`, so taps faster than a save all count.
@@ -171,7 +192,7 @@ const styles = StyleSheet.create({
     minHeight: touchTarget,
     color: colors.textPrimary,
     backgroundColor: colors.surfaceRaised,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderWidth: 1,
     borderRadius: radii.md,
     textAlign: 'center',
@@ -182,7 +203,7 @@ const styles = StyleSheet.create({
     height: touchTarget,
     borderRadius: radii.md,
     backgroundColor: colors.surfaceRaised,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

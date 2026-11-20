@@ -161,4 +161,46 @@ describe('while typing (review fixes)', () => {
     await rerender(<NumberField label="Weight" value={8} onChange={jest.fn()} />);
     expect(input()).toHaveDisplayValue('8');
   });
+
+  describe('commitOnBlur', () => {
+    const field = (onChange: jest.Mock, value: number | null = 70) => (
+      <NumberField label="Weight" value={value} onChange={onChange} decimals={1} commitOnBlur />
+    );
+
+    test('commits only when leaving the field', async () => {
+      const onChange = jest.fn();
+      await render(field(onChange));
+      await fireEvent.changeText(input(), '72,5');
+      expect(onChange).not.toHaveBeenCalled();
+      await fireEvent(input(), 'blur');
+      expect(onChange).toHaveBeenCalledWith(72.5);
+    });
+
+    test('an edit still in the field is committed when the screen closes', async () => {
+      const onChange = jest.fn();
+      const { unmount } = await render(field(onChange));
+      await fireEvent.changeText(input(), '75');
+      await unmount();
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith(75);
+    });
+
+    test('clearing the field commits null; nothing is committed twice', async () => {
+      const onChange = jest.fn();
+      const { unmount } = await render(field(onChange));
+      await fireEvent.changeText(input(), '');
+      await fireEvent(input(), 'blur');
+      expect(onChange).toHaveBeenCalledWith(null);
+      await unmount();
+      expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
+    test('invalid text is never committed', async () => {
+      const onChange = jest.fn();
+      const { unmount } = await render(field(onChange));
+      await fireEvent.changeText(input(), 'abc');
+      await unmount();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+  });
 });

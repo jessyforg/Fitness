@@ -88,6 +88,7 @@ Added at the owner's request after Phase 3. Plan: [docs/superpowers/plans/2026-1
 - **Objective:** hardening.
 - **Tasks:** end-to-end workflow tests; performance check with several years of generated data; accessibility pass (contrast, touch targets, screen-reader labels); bug fixing; documentation review.
 - **Acceptance:** all tests pass; lists and charts stay responsive on the large dataset; no known data-loss bugs.
+- **Status:** complete, awaiting review. Workflows in `src/features/workflows.test.tsx`, performance in `src/features/performance.test.ts` (data from `src/db/testing/generateHistory.ts`), accessibility audit in `src/features/accessibility.test.tsx`. Findings and fixes are listed in FEATURE_STATUS.md.
 
 ## Phase 9 — Personal deployment and release preparation
 

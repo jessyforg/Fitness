@@ -6,6 +6,7 @@ import { exerciseLoadMode } from './004_exercise_load_mode';
 import { intervalsAndMetrics } from './005_intervals_and_metrics';
 import { seedPrograms } from './006_programs';
 import { cardioTargetsAndProgramContent } from './007_cardio_targets_and_program_content';
+import { historyOrderIndex } from './008_history_order_index';
 
 /** All migrations, in order. Never edit one that has shipped; add a new one. */
 export const migrations: Migration[] = [
@@ -16,4 +17,5 @@ export const migrations: Migration[] = [
   intervalsAndMetrics,
   seedPrograms,
   cardioTargetsAndProgramContent,
+  historyOrderIndex,
 ];
