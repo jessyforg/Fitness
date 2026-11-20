@@ -1,6 +1,6 @@
 # Feature status
 
-Last updated: 2026-11-20 (end of Phase 6).
+Last updated: 2026-11-20 (end of Phase 7).
 
 Legend:
 
@@ -9,7 +9,7 @@ Legend:
 - **Implemented** — built and manually checked.
 - **Tested** — implemented and covered by passing automated tests.
 
-Phase 2 to 6 items are covered by automated tests and the Android bundle builds, but they have not yet been checked on the owner's phone (see the device checklists in [TESTING_STRATEGY.md](TESTING_STRATEGY.md)). They are marked "Tested (device check pending)".
+Phase 2 to 7 items are covered by automated tests and the Android bundle builds, but they have not yet been checked on the owner's phone (see the device checklists in [TESTING_STRATEGY.md](TESTING_STRATEGY.md)). They are marked "Tested (device check pending)".
 
 | Area       | Feature                                           | Status                                                   | Phase        |
 | ---------- | ------------------------------------------------- | -------------------------------------------------------- | ------------ |
@@ -39,6 +39,6 @@ Phase 2 to 6 items are covered by automated tests and the Android bundle builds,
 | Insights   | Body metrics                                      | Tested (device check pending; profile fields in 7)       | 6b, 7        |
 | Goals      | Goal creation and progress                        | Tested (device check pending)                            | 6b           |
 | Home       | Dashboard                                         | Tested (device check pending)                            | 2, 4a, 5, 6b |
-| Profile    | Profile, preferences, units                       | In progress (units tested; rest in 7)                    | 4a, 7        |
-| Data       | Backup, restore, CSV export                       | Planned                                                  | 7            |
+| Profile    | Profile, preferences, units                       | Tested (device check pending)                            | 4a, 7        |
+| Data       | Backup, restore, CSV export                       | Tested (device check pending; reset too)                 | 7            |
 | Release    | Android standalone build                          | Planned                                                  | 9            |
