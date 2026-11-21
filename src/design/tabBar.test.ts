@@ -1,4 +1,5 @@
 import { TAB_LABEL_MAX_SCALE, tabBarHeight } from './tabBar';
+import { typography } from './tokens';
 
 describe('tabBarHeight', () => {
   test('is at least the platform default of 49dp at normal font size', () => {
@@ -18,9 +19,9 @@ describe('tabBarHeight', () => {
   });
 
   test('fits the icon plus a label at maximum scale', () => {
-    // 28dp icon box + 18dp label line height scaled + vertical padding.
+    // 28dp icon box + the label's line height, scaled + vertical padding.
     expect(tabBarHeight(TAB_LABEL_MAX_SCALE, 0)).toBeGreaterThanOrEqual(
-      28 + 18 * TAB_LABEL_MAX_SCALE + 8,
+      28 + typography.label.lineHeight * TAB_LABEL_MAX_SCALE + 8,
     );
   });
 });
