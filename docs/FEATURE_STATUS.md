@@ -1,6 +1,6 @@
 # Feature status
 
-Last updated: 2026-11-21 (Phase 9: update test pending).
+Last updated: 2026-11-21 (Phase 9 complete).
 
 Legend:
 
@@ -11,41 +11,41 @@ Legend:
 
 Phase 2 to 8 items are covered by automated tests and the Android bundle builds, but they have not yet been checked on the owner's phone (see the device checklists in [TESTING_STRATEGY.md](TESTING_STRATEGY.md)). They are marked "Tested (device check pending)".
 
-| Area       | Feature                                              | Status                                                                  | Phase        |
-| ---------- | ---------------------------------------------------- | ----------------------------------------------------------------------- | ------------ |
-| Foundation | Project scaffold, linting, test runner               | Tested (device check pending)                                           | 2            |
-| Foundation | Design tokens and shared components                  | Tested (device check pending)                                           | 2            |
-| Foundation | Five-tab navigation                                  | Tested (device check pending)                                           | 2            |
-| Data       | Database driver and migrations                       | Tested (device check pending)                                           | 3            |
-| Data       | Schema and seed catalogue                            | Tested (device check pending)                                           | 3            |
-| Library    | Browse, search, filter, detail                       | Tested (device check pending)                                           | 3            |
-| Library    | Exercise drawings and library credit line            | Tested (device check pending)                                           | 3.5          |
-| Library    | Custom exercises and activity types                  | Tested (device check pending)                                           | 3, 4b        |
-| Tracking   | Shared session lifecycle and recovery                | Tested (device check pending)                                           | 3, 4a        |
-| Tracking   | Active-session bar                                   | Tested (device check pending)                                           | 4a           |
-| Tracking   | Strength                                             | Tested (device check pending)                                           | 4a           |
-| Tracking   | Bodyweight and calisthenics                          | Tested (device check pending)                                           | 4a           |
-| Tracking   | Running, walking, cycling, cardio                    | Tested (device check pending)                                           | 4a           |
-| Tracking   | HIIT and circuits                                    | Tested (device check pending)                                           | 4b           |
-| Tracking   | Yoga, mobility, flexibility                          | Tested (device check pending)                                           | 4b           |
-| Tracking   | Sports and other, custom metrics                     | Tested (device check pending; built-in results only)                    | 4b           |
-| Plans      | Built-in programs and adoption                       | Tested (device check pending)                                           | 5            |
-| Plans      | Routine builder                                      | Tested (device check pending)                                           | 5            |
-| Plans      | Scheduling                                           | Tested (device check pending; calendar view in 6)                       | 5            |
-| Insights   | History list, calendar, search, filters              | Tested (device check pending)                                           | 6a           |
-| Insights   | Session detail, edit and delete                      | Tested (device check pending; interval timer not re-run)                | 6a           |
-| Insights   | Personal records                                     | Tested (device check pending)                                           | 6a           |
-| Insights   | Activity, strength, cardio, consistency analytics    | Tested (device check pending)                                           | 6b           |
-| Insights   | Body metrics                                         | Tested (device check pending; profile fields in 7)                      | 6b, 7        |
-| Goals      | Goal creation and progress                           | Tested (device check pending)                                           | 6b           |
-| Home       | Dashboard                                            | Tested (device check pending)                                           | 2, 4a, 5, 6b |
-| Profile    | Profile, preferences, units                          | Tested (device check pending)                                           | 4a, 7        |
-| Data       | Backup, restore, CSV export                          | Tested (device check pending; reset too)                                | 7, 8         |
-| Quality    | End-to-end workflows, five-year performance check    | Tested (device check pending)                                           | 8            |
-| Quality    | Accessibility audit (names, touch targets, contrast) | Tested (device check pending; TalkBack not yet run)                     | 8            |
-| Release    | App icon, splash, identifiers, permissions           | Implemented (shown only in the standalone build)                        | 9            |
-| Release    | Signed release APK build (local)                     | Implemented: v1 installed and smoke-tested; update test with v3 pending | 9            |
-| Release    | Public release checklist                             | Written (docs/RELEASE.md)                                               | 9            |
+| Area       | Feature                                              | Status                                                           | Phase        |
+| ---------- | ---------------------------------------------------- | ---------------------------------------------------------------- | ------------ |
+| Foundation | Project scaffold, linting, test runner               | Tested (device check pending)                                    | 2            |
+| Foundation | Design tokens and shared components                  | Tested (device check pending)                                    | 2            |
+| Foundation | Five-tab navigation                                  | Tested (device check pending)                                    | 2            |
+| Data       | Database driver and migrations                       | Tested (device check pending)                                    | 3            |
+| Data       | Schema and seed catalogue                            | Tested (device check pending)                                    | 3            |
+| Library    | Browse, search, filter, detail                       | Tested (device check pending)                                    | 3            |
+| Library    | Exercise drawings and library credit line            | Tested (device check pending)                                    | 3.5          |
+| Library    | Custom exercises and activity types                  | Tested (device check pending)                                    | 3, 4b        |
+| Tracking   | Shared session lifecycle and recovery                | Tested (device check pending)                                    | 3, 4a        |
+| Tracking   | Active-session bar                                   | Tested (device check pending)                                    | 4a           |
+| Tracking   | Strength                                             | Tested (device check pending)                                    | 4a           |
+| Tracking   | Bodyweight and calisthenics                          | Tested (device check pending)                                    | 4a           |
+| Tracking   | Running, walking, cycling, cardio                    | Tested (device check pending)                                    | 4a           |
+| Tracking   | HIIT and circuits                                    | Tested (device check pending)                                    | 4b           |
+| Tracking   | Yoga, mobility, flexibility                          | Tested (device check pending)                                    | 4b           |
+| Tracking   | Sports and other, custom metrics                     | Tested (device check pending; built-in results only)             | 4b           |
+| Plans      | Built-in programs and adoption                       | Tested (device check pending)                                    | 5            |
+| Plans      | Routine builder                                      | Tested (device check pending)                                    | 5            |
+| Plans      | Scheduling                                           | Tested (device check pending; calendar view in 6)                | 5            |
+| Insights   | History list, calendar, search, filters              | Tested (device check pending)                                    | 6a           |
+| Insights   | Session detail, edit and delete                      | Tested (device check pending; interval timer not re-run)         | 6a           |
+| Insights   | Personal records                                     | Tested (device check pending)                                    | 6a           |
+| Insights   | Activity, strength, cardio, consistency analytics    | Tested (device check pending)                                    | 6b           |
+| Insights   | Body metrics                                         | Tested (device check pending; profile fields in 7)               | 6b, 7        |
+| Goals      | Goal creation and progress                           | Tested (device check pending)                                    | 6b           |
+| Home       | Dashboard                                            | Tested (device check pending)                                    | 2, 4a, 5, 6b |
+| Profile    | Profile, preferences, units                          | Tested (device check pending)                                    | 4a, 7        |
+| Data       | Backup, restore, CSV export                          | Tested (device check pending; reset too)                         | 7, 8         |
+| Quality    | End-to-end workflows, five-year performance check    | Tested (device check pending)                                    | 8            |
+| Quality    | Accessibility audit (names, touch targets, contrast) | Tested (device check pending; TalkBack not yet run)              | 8            |
+| Release    | App icon, splash, identifiers, permissions           | Implemented (shown only in the standalone build)                 | 9            |
+| Release    | Signed release APK build (local)                     | Installed on the owner's phone; updates keep data (v1 → v3 → v4) | 9            |
+| Release    | Public release checklist                             | Written (docs/RELEASE.md)                                        | 9            |
 
 ## Phase 8 changes
 
@@ -70,3 +70,7 @@ Phase 2 to 8 items are covered by automated tests and the Android bundle builds,
 
 - Routine editor: a Weight field for each lifting exercise (kg or lb, saved in grams); starting the routine fills every set with it, and the routine shows "3 × 8–12 · 60 kg".
 - During a strength workout: a "Total lifted" card at the top (reps × weight of done working sets with ordinary load, as in the summary; warm-ups, assisted and added-weight sets excluded) with the number of sets done, and "Lifted …" under each exercise. The summary calls it "Total lifted" (was "Volume").
+
+## Compact type scale (2026-11-21, owner request)
+
+- Smaller, more modern text after Material 3 sizes: body 14 (was 15), headings and buttons 15 (17), labels 12 (13), screen titles 20 (22), big numbers 28 (32), number fields 22 (28), interval timer 64 (72). Titles and big numbers have slightly tighter letter spacing. All text uses these tokens, so every screen changed together; the system font size setting still enlarges it.

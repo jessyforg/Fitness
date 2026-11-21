@@ -36,17 +36,36 @@ export const radii = {
   pill: 999,
 } as const;
 
-type TypeStyle = Pick<TextStyle, 'fontSize' | 'lineHeight' | 'fontWeight' | 'fontVariant'>;
+type TypeStyle = Pick<
+  TextStyle,
+  'fontSize' | 'lineHeight' | 'fontWeight' | 'fontVariant' | 'letterSpacing'
+>;
 
+/**
+ * Compact type scale after Material 3 sizes (body 14, labels 12): denser screens, tighter
+ * headlines. Larger system font settings still scale it.
+ */
 export const typography = {
-  display: { fontSize: 32, lineHeight: 40, fontWeight: '700' },
-  title: { fontSize: 22, lineHeight: 28, fontWeight: '600' },
-  heading: { fontSize: 17, lineHeight: 24, fontWeight: '600' },
-  body: { fontSize: 15, lineHeight: 22, fontWeight: '400' },
-  label: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
+  display: { fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.5 },
+  title: { fontSize: 20, lineHeight: 26, fontWeight: '700', letterSpacing: -0.3 },
+  heading: { fontSize: 15, lineHeight: 20, fontWeight: '600', letterSpacing: -0.1 },
+  body: { fontSize: 14, lineHeight: 20, fontWeight: '400' },
+  label: { fontSize: 12, lineHeight: 16, fontWeight: '500', letterSpacing: 0.1 },
   caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' },
-  numeric: { fontSize: 28, lineHeight: 34, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  timer: { fontSize: 72, lineHeight: 84, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  numeric: {
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+    letterSpacing: -0.2,
+  },
+  timer: {
+    fontSize: 64,
+    lineHeight: 72,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+    letterSpacing: -1,
+  },
 } as const satisfies Record<string, TypeStyle>;
 
 /** Minimum size, in dp, of anything the user can press. */
