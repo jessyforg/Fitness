@@ -8,15 +8,16 @@ import {
   Card,
   Chip,
   colors,
+  type ColorToken,
   ConfirmDialog,
+  iconSize,
   ListRow,
   NumberField,
+  typography,
   radii,
   Screen,
   spacing,
   Text,
-  typography,
-  type ColorToken,
   type TextVariant,
 } from '@/design';
 
@@ -94,7 +95,7 @@ export default function GalleryScreen() {
           <ListRow
             title="Bench press"
             subtitle="Chest · Barbell"
-            left={<Dumbbell size={20} color={colors.textSecondary} />}
+            left={<Dumbbell size={iconSize.md} color={colors.textSecondary} />}
             onPress={() => setLastAction('list row')}
           />
         </Card>

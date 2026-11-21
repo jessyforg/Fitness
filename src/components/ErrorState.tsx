@@ -1,7 +1,7 @@
 import { TriangleAlert } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, colors, spacing, Text } from '@/design';
+import { Button, colors, iconSize, spacing, Text } from '@/design';
 
 export type ErrorStateProps = {
   message: string;
@@ -11,7 +11,7 @@ export type ErrorStateProps = {
 export function ErrorState({ message, onRetry }: ErrorStateProps) {
   return (
     <View style={styles.container} accessibilityRole="alert">
-      <TriangleAlert size={28} color={colors.danger} />
+      <TriangleAlert size={iconSize.xl} color={colors.danger} />
       <Text variant="heading" style={styles.center}>
         Something went wrong
       </Text>

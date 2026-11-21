@@ -3,7 +3,7 @@ import { ChevronRight, CirclePlay } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useQuery } from '@/db';
-import { colors, spacing, Text, touchTarget } from '@/design';
+import { colors, iconSize, spacing, stateOpacity, Text, touchTarget } from '@/design';
 import { elapsedSeconds, formatDuration } from '@/domain/workout';
 
 import { getActiveSession } from './sessionRepository';
@@ -26,7 +26,7 @@ function Bar({ id, title, startedAt }: { id: string; title: string; startedAt: n
       onPress={() => router.push({ pathname: '/session/[id]', params: { id } })}
       style={({ pressed }) => [styles.bar, pressed && styles.pressed]}
     >
-      <CirclePlay size={20} color={colors.onAccent} />
+      <CirclePlay size={iconSize.md} color={colors.onAccent} />
       <View style={styles.text}>
         <Text variant="label" color="onAccent" numberOfLines={1}>
           {title}
@@ -35,7 +35,7 @@ function Bar({ id, title, startedAt }: { id: string; title: string; startedAt: n
       <Text variant="label" color="onAccent" style={styles.time}>
         {formatDuration(elapsedSeconds(startedAt, now))}
       </Text>
-      <ChevronRight size={20} color={colors.onAccent} />
+      <ChevronRight size={iconSize.md} color={colors.onAccent} />
     </Pressable>
   );
 }
@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     backgroundColor: colors.accent,
   },
-  pressed: { opacity: 0.85 },
+  pressed: { opacity: stateOpacity.pressed },
   text: { flex: 1 },
   time: { fontVariant: ['tabular-nums'] },
 });

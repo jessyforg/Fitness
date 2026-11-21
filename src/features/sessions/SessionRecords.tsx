@@ -2,7 +2,7 @@ import { Trophy } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { useQuery } from '@/db';
-import { Card, colors, spacing, Text } from '@/design';
+import { Card, colors, iconSize, spacing, Text } from '@/design';
 import { getPreferences } from '@/features/profile/preferencesRepository';
 
 import { formatRecordValue, RECORD_LABELS } from './format';
@@ -21,7 +21,7 @@ export function SessionRecords({ sessionId }: { sessionId: string }) {
   return (
     <Card style={styles.card}>
       <View style={styles.title}>
-        <Trophy size={20} color={colors.accent} />
+        <Trophy size={iconSize.md} color={colors.accent} />
         <Text variant="heading" accessibilityRole="header">
           New records
         </Text>

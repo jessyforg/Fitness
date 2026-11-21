@@ -1,7 +1,7 @@
 import { CircleAlert, CircleCheck } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { colors, radii, spacing, Text } from '@/design';
+import { colors, iconSize, radii, spacing, Text } from '@/design';
 import { formatDay } from '@/domain/dates';
 
 import { goalTitle, progressText, type Units } from './format';
@@ -51,14 +51,14 @@ export function GoalProgressRow({
       <Text color="textSecondary">{status}</Text>
       {progress.achieved ? (
         <View style={styles.badge}>
-          <CircleCheck size={16} color={colors.success} />
+          <CircleCheck size={iconSize.sm} color={colors.success} />
           <Text variant="label" color="success">
             Achieved
           </Text>
         </View>
       ) : progress.overdue ? (
         <View style={styles.badge}>
-          <CircleAlert size={16} color={colors.warning} />
+          <CircleAlert size={iconSize.sm} color={colors.warning} />
           <Text variant="label" color="warning">
             {`Was due ${formatDay(goal.dueDate!, today)}`}
           </Text>

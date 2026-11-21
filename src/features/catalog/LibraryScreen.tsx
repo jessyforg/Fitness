@@ -5,7 +5,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 
 import { ChipGroup, EmptyState, ErrorState } from '@/components';
 import { useQuery } from '@/db';
-import { Button, colors, ListRow, radii, Screen, spacing, TextField } from '@/design';
+import { Button, colors, iconSize, ListRow, radii, Screen, spacing, TextField } from '@/design';
 import {
   EQUIPMENT,
   EQUIPMENT_LABELS,
@@ -114,7 +114,7 @@ export default function LibraryScreen() {
               title={item.name}
               subtitle={exerciseSubtitle(item)}
               left={<ExerciseThumbnail mediaUri={item.mediaUri} />}
-              right={<ChevronRight size={20} color={colors.textMuted} />}
+              right={<ChevronRight size={iconSize.md} color={colors.textMuted} />}
               onPress={() => router.push({ pathname: '/library/[id]', params: { id: item.id } })}
             />
           )}

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Check, Plus, Timer, Trash2, X } from 'lucide-react-native';
+import { Plus, Timer, Trash2, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
 
@@ -7,13 +7,16 @@ import { useDb, useQuery } from '@/db';
 import {
   Button,
   Card,
+  CheckButton,
   colors,
   ConfirmDialog,
+  IconButton,
+  iconSize,
   NumberField,
+  touchTarget,
   radii,
   spacing,
   Text,
-  touchTarget,
 } from '@/design';
 import { LOAD_LABELS } from '@/domain/loadMode';
 import { fromGrams, toGrams, type WeightUnit } from '@/domain/units';
@@ -126,7 +129,7 @@ export function ExerciseCard({
         </View>
         <IconButton
           icon={Trash2}
-          label={`Remove ${exercise.name} from this session`}
+          accessibilityLabel={`Remove ${exercise.name} from this session`}
           onPress={() => setConfirm({ kind: 'exercise' })}
         />
       </View>
@@ -211,16 +214,12 @@ function SetRow({
       <View style={styles.setHeader}>
         <Text variant="label" color="textSecondary">{`Set ${number}`}</Text>
         <View style={styles.setActions}>
-          <IconButton icon={X} label={`Remove ${name}`} onPress={onRemove} />
-          <Pressable
-            accessibilityRole="checkbox"
+          <IconButton icon={X} accessibilityLabel={`Remove ${name}`} onPress={onRemove} />
+          <CheckButton
+            checked={done}
             accessibilityLabel={`${name} done`}
-            accessibilityState={{ checked: done }}
             onPress={() => save(() => setCompleted(db, set.id, done ? null : currentTime()))}
-            style={[styles.check, done && styles.checkOn]}
-          >
-            <Check size={22} color={done ? colors.onAccent : colors.textSecondary} />
-          </Pressable>
+          />
         </View>
       </View>
       <View style={styles.fields}>
@@ -310,7 +309,7 @@ function RestBanner({ session, save }: { session: SessionDetail; save: Save }) {
 
   return (
     <View style={styles.rest} testID="rest-banner">
-      <Timer size={20} color={colors.onAccent} />
+      <Timer size={iconSize.md} color={colors.onAccent} />
       <Text variant="heading" color="onAccent" style={styles.flex}>
         {`Rest ${formatDuration(remaining)}`}
       </Text>
@@ -338,27 +337,6 @@ function RestBanner({ session, save }: { session: SessionDetail; save: Save }) {
   );
 }
 
-function IconButton({
-  icon: Icon,
-  label,
-  onPress,
-}: {
-  icon: typeof X;
-  label: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
-    >
-      <Icon size={20} color={colors.textMuted} />
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   card: { gap: spacing.md },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
@@ -375,23 +353,6 @@ const styles = StyleSheet.create({
   setActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   field: { flexGrow: 1, flexBasis: 150 },
-  check: {
-    width: touchTarget,
-    height: touchTarget,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-  iconButton: {
-    width: touchTarget,
-    height: touchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: { opacity: 0.6 },
   rest: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -400,5 +361,12 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     backgroundColor: colors.accent,
   },
-  restButton: { minHeight: touchTarget, paddingHorizontal: spacing.sm, justifyContent: 'center' },
+  restButton: {
+    minHeight: touchTarget,
+    paddingHorizontal: spacing.md,
+    justifyContent: 'center',
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.onAccent,
+  },
 });

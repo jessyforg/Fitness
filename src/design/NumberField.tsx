@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { parseDecimal } from '@/lib/parseDecimal';
 
 import { Text } from './Text';
-import { colors, radii, spacing, touchTarget, typography } from './tokens';
+import { colors, iconSize, radii, spacing, stateOpacity, touchTarget, typography } from './tokens';
 
 export type NumberFieldProps = {
   label: string;
@@ -178,7 +178,7 @@ function StepButton({ icon: Icon, label, disabled, onPress }: StepButtonProps) {
         pressed && styles.stepPressed,
       ]}
     >
-      <Icon size={22} color={colors.textPrimary} />
+      <Icon size={iconSize.md} color={colors.textPrimary} />
     </Pressable>
   );
 }
@@ -208,6 +208,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepDisabled: { opacity: 0.35 },
+  stepDisabled: { opacity: stateOpacity.disabled },
   stepPressed: { backgroundColor: colors.border },
 });

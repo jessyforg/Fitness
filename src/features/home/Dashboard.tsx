@@ -3,7 +3,7 @@ import { Plus, Trophy } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { useQuery } from '@/db';
-import { Button, Card, colors, spacing, Text } from '@/design';
+import { Button, Card, colors, iconSize, spacing, Text } from '@/design';
 import { dayStreak, periodRange, summarize } from '@/domain/analytics';
 import { addDays, formatDay, toLocalDate } from '@/domain/dates';
 import { formatDuration } from '@/domain/workout';
@@ -123,7 +123,7 @@ function Highlights({ today }: { today: string }) {
   return (
     <Card style={styles.card}>
       <View style={styles.title}>
-        <Trophy size={20} color={colors.accent} />
+        <Trophy size={iconSize.md} color={colors.accent} />
         <Text variant="heading" accessibilityRole="header">
           Recent records
         </Text>

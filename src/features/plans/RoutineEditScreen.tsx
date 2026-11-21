@@ -1,21 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react-native';
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ChipGroup } from '@/components';
 import { useDb, useQuery } from '@/db';
-import {
-  Button,
-  Card,
-  colors,
-  NumberField,
-  Screen,
-  spacing,
-  Text,
-  TextField,
-  touchTarget,
-} from '@/design';
+import { Button, Card, IconButton, NumberField, Screen, spacing, Text, TextField } from '@/design';
 import { fromMetres, toMetres } from '@/domain/units';
 import { listActivityTypes } from '@/features/catalog';
 import { getPreferences } from '@/features/profile/preferencesRepository';
@@ -202,19 +192,19 @@ function ItemCard({
         </Text>
         <IconButton
           icon={ArrowUp}
-          label={`Move ${name} up`}
+          accessibilityLabel={`Move ${name} up`}
           disabled={first}
           onPress={() => save(() => moveRoutineItem(db, item.id, -1))}
         />
         <IconButton
           icon={ArrowDown}
-          label={`Move ${name} down`}
+          accessibilityLabel={`Move ${name} down`}
           disabled={last}
           onPress={() => save(() => moveRoutineItem(db, item.id, 1))}
         />
         <IconButton
           icon={Trash2}
-          label={`Remove ${name}`}
+          accessibilityLabel={`Remove ${name}`}
           onPress={() => save(() => removeRoutineItem(db, item.id))}
         />
       </View>
@@ -344,42 +334,10 @@ function Field({ children }: { children: React.ReactNode }) {
   return <View style={styles.field}>{children}</View>;
 }
 
-function IconButton({
-  icon: Icon,
-  label,
-  onPress,
-  disabled = false,
-}: {
-  icon: typeof Trash2;
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={[styles.iconButton, disabled && styles.disabled]}
-    >
-      <Icon size={20} color={colors.textMuted} />
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   card: { gap: spacing.sm },
   header: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   field: { flexGrow: 1, flexBasis: 140 },
-  iconButton: {
-    width: touchTarget,
-    height: touchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  disabled: { opacity: 0.3 },
 });

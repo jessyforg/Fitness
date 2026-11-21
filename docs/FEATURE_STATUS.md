@@ -58,3 +58,10 @@ Phase 2 to 8 items are covered by automated tests and the Android bundle builds,
 
 - Adding exercises to a workout or a routine: search matches every word in any order ("bench barbell"); Muscle and Equipment filter chips; each row shows the drawing and "Chest · Barbell"; an info button opens how to do the exercise. Tick several exercises, then "Add N exercises" adds them in the order ticked, all in one write (nothing is added if one fails). The exercise library search uses the same word matching. Device check pending (ships as versionCode 3).
 - The Exercise library card is now the first item on the Plans tab (it was below the program list). It is also on the Track tab.
+
+## Visual consistency (2026-11-21, owner request)
+
+- One `IconButton` (48 dp square, 20 dp icon) for every icon-only control: removing sets and exercises, moving routine items, deleting measurements, calendar months, exercise info. One `CheckButton` for marking sets and interval rounds done.
+- Icon sizes come from `iconSize` (16, 20, 24, 28) and pressed and disabled looks from `stateOpacity`; before, screens used five icon sizes and four pressed looks.
+- The rest banner's "+30 s" and "Skip" are outlined pills, so they read as buttons.
+- `src/design/consistency.test.ts` fails if a screen types its own icon size or opacity, or adds a hand-made icon button.

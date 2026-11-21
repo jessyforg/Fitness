@@ -11,6 +11,7 @@ import {
   Chip,
   colors,
   ConfirmDialog,
+  iconSize,
   ListRow,
   Screen,
   spacing,
@@ -114,7 +115,7 @@ function Programs() {
             key={p.id}
             title={p.name}
             subtitle={`${LEVEL_LABEL[p.level]} · ${p.daysPerWeek} days a week · ${p.durationWeeks} weeks`}
-            right={<ChevronRight size={20} color={colors.textMuted} />}
+            right={<ChevronRight size={iconSize.md} color={colors.textMuted} />}
             onPress={() => router.push({ pathname: '/program/[id]', params: { id: p.id } })}
           />
         ))}
@@ -204,7 +205,7 @@ function Routines() {
               key={r.id}
               title={r.name}
               subtitle={`${r.activityName} · ${r.itemCount} ${r.itemCount === 1 ? 'item' : 'items'}`}
-              right={<ChevronRight size={20} color={colors.textMuted} />}
+              right={<ChevronRight size={iconSize.md} color={colors.textMuted} />}
               onPress={() => router.push({ pathname: '/routine/[id]', params: { id: r.id } })}
             />
           ))}

@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ErrorState } from '@/components';
 import { useQuery } from '@/db';
-import { Card, colors, radii, spacing, Text, touchTarget } from '@/design';
+import { Card, colors, IconButton, touchTarget, radii, spacing, Text } from '@/design';
 import { formatDay, MONTH_NAMES, monthGrid, shiftMonth } from '@/domain/dates';
 import { useToday } from '@/features/sessions';
 
@@ -38,25 +38,21 @@ export function HistoryCalendar() {
     <>
       <Card style={styles.card}>
         <View style={styles.header}>
-          <Pressable
-            accessibilityRole="button"
+          <IconButton
+            icon={ChevronLeft}
+            color="accent"
             accessibilityLabel="Previous month"
             onPress={() => go(-1)}
-            style={styles.arrow}
-          >
-            <ChevronLeft size={24} color={colors.accent} />
-          </Pressable>
+          />
           <Text variant="heading" accessibilityRole="header" style={styles.month}>
             {label}
           </Text>
-          <Pressable
-            accessibilityRole="button"
+          <IconButton
+            icon={ChevronRight}
+            color="accent"
             accessibilityLabel="Next month"
             onPress={() => go(1)}
-            style={styles.arrow}
-          >
-            <ChevronRight size={24} color={colors.accent} />
-          </Pressable>
+          />
         </View>
         <View style={styles.week}>
           {WEEKDAYS.map((d, i) => (
@@ -147,12 +143,6 @@ function DaySessions({ date }: { date: string }) {
 const styles = StyleSheet.create({
   card: { gap: spacing.xs },
   header: { flexDirection: 'row', alignItems: 'center' },
-  arrow: {
-    width: touchTarget,
-    height: touchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   month: { flex: 1, textAlign: 'center' },
   week: { flexDirection: 'row' },
   weekday: { flex: 1, textAlign: 'center' },
