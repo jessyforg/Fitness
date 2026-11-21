@@ -6,9 +6,14 @@ import {
   type DistanceUnit,
   type WeightUnit,
 } from '@/domain/units';
-import { formatDuration, formatPace } from '@/domain/workout';
+import { formatDuration, formatPace, strengthVolumeGrams } from '@/domain/workout';
 
-import type { PreviousSet } from './types';
+import type { PreviousSet, SessionSet } from './types';
+
+/** Total weight lifted in grams: reps × weight of done working sets with ordinary load. */
+export function liftedGrams(sets: SessionSet[]): number {
+  return strengthVolumeGrams(sets.map((s) => ({ ...s, completed: s.completedAt !== null })));
+}
 
 /** "60 kg × 8", "+10 kg × 6" (added), "−20 kg × 6" (assistance), "× 12", "45 s". */
 export function formatSet(set: PreviousSet, unit: WeightUnit): string {
