@@ -5,7 +5,17 @@ import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { ChipGroup, EmptyState, ErrorState } from '@/components';
 import { useDb, useQuery } from '@/db';
-import { Button, colors, radii, Screen, spacing, Text, TextField, touchTarget } from '@/design';
+import {
+  Button,
+  colors,
+  IconButton,
+  touchTarget,
+  radii,
+  Screen,
+  spacing,
+  Text,
+  TextField,
+} from '@/design';
 import {
   EQUIPMENT,
   EQUIPMENT_LABELS,
@@ -209,14 +219,11 @@ function PickerRow({
           ) : null}
         </View>
       </Pressable>
-      <Pressable
-        accessibilityRole="button"
+      <IconButton
+        icon={Info}
         accessibilityLabel={`How to do ${exercise.name}`}
         onPress={() => router.push({ pathname: '/library/[id]', params: { id: exercise.id } })}
-        style={styles.info}
-      >
-        <Info size={20} color={colors.textSecondary} />
-      </Pressable>
+      />
     </View>
   );
 }
@@ -250,6 +257,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   markOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-  info: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center' },
   footer: { gap: spacing.sm, paddingTop: spacing.sm },
 });

@@ -2,7 +2,15 @@ import type { LucideIcon } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from './Text';
-import { colors, radii, spacing, touchTarget, type ColorToken } from './tokens';
+import {
+  colors,
+  iconSize,
+  radii,
+  spacing,
+  stateOpacity,
+  touchTarget,
+  type ColorToken,
+} from './tokens';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
@@ -57,7 +65,7 @@ export function Button({
         {loading ? (
           <ActivityIndicator color={colors[v.text]} />
         ) : (
-          Icon && <Icon size={20} color={colors[v.text]} />
+          Icon && <Icon size={iconSize.md} color={colors[v.text]} />
         )}
         <Text variant="heading" color={v.text} style={styles.label}>
           {label}
@@ -84,6 +92,6 @@ const styles = StyleSheet.create({
   },
   // Lets long labels wrap within the button instead of overflowing beside an icon.
   label: { flexShrink: 1, textAlign: 'center' },
-  disabled: { opacity: 0.4 },
-  pressed: { opacity: 0.75 },
+  disabled: { opacity: stateOpacity.disabled },
+  pressed: { opacity: stateOpacity.pressed },
 });

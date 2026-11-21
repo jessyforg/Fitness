@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 
 import { useQuery } from '@/db';
-import { colors, ListRow } from '@/design';
+import { colors, iconSize, ListRow } from '@/design';
 import { formatDay } from '@/domain/dates';
 import {
   formatNumber,
@@ -51,7 +51,7 @@ export function HistoryRow({ entry, context }: { entry: HistoryEntry; context: R
     <ListRow
       title={entry.title}
       subtitle={parts.join(' · ')}
-      right={<ChevronRight size={20} color={colors.textMuted} />}
+      right={<ChevronRight size={iconSize.md} color={colors.textMuted} />}
       onPress={() => router.push({ pathname: '/session/[id]', params: { id: entry.id } })}
     />
   );

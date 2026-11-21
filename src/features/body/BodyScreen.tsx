@@ -1,19 +1,18 @@
 import { Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ChartCard, ChipGroup, ErrorState, type ChartPoint } from '@/components';
 import { useDb, useQuery } from '@/db';
 import {
   Button,
   Card,
-  colors,
   ConfirmDialog,
+  IconButton,
   NumberField,
   Screen,
   spacing,
   Text,
-  touchTarget,
 } from '@/design';
 import {
   BODY_METRIC_LABELS,
@@ -164,14 +163,11 @@ export default function BodyScreen() {
                   {formatDay(m.localDate, today)}
                 </Text>
                 <Text variant="heading">{show(m)}</Text>
-                <Pressable
-                  accessibilityRole="button"
+                <IconButton
+                  icon={Trash2}
                   accessibilityLabel={`Delete ${show(m)} on ${formatDay(m.localDate, today)}`}
                   onPress={() => setDeleting(m)}
-                  style={styles.icon}
-                >
-                  <Trash2 size={20} color={colors.textSecondary} />
-                </Pressable>
+                />
               </View>
             ))}
           {list.length > shown ? (
@@ -204,5 +200,4 @@ const styles = StyleSheet.create({
   card: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
-  icon: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center' },
 });

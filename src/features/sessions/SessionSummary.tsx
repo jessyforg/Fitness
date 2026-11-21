@@ -2,7 +2,7 @@ import { CircleCheck } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { useQuery } from '@/db';
-import { Card, colors, spacing, Text } from '@/design';
+import { Card, colors, iconSize, spacing, Text } from '@/design';
 import { formatNumber, formatWeight, fromMetres } from '@/domain/units';
 import {
   formatDuration,
@@ -59,7 +59,7 @@ export function SessionSummary({ session }: { session: SessionDetail }) {
   return (
     <>
       <View style={styles.saved}>
-        <CircleCheck size={20} color={colors.success} />
+        <CircleCheck size={iconSize.md} color={colors.success} />
         <Text color="success">Saved to your history</Text>
       </View>
       <Card style={styles.card}>

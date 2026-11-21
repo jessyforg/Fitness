@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { useQuery } from '@/db';
-import { Card, colors, ListRow, spacing, Text } from '@/design';
+import { Card, colors, iconSize, ListRow, spacing, Text } from '@/design';
 import { formatDay, toLocalDate } from '@/domain/dates';
 import { getPreferences } from '@/features/profile/preferencesRepository';
 import {
@@ -72,7 +72,7 @@ export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
               ]
                 .filter(Boolean)
                 .join(' · ')}
-              right={<ChevronRight size={20} color={colors.textMuted} />}
+              right={<ChevronRight size={iconSize.md} color={colors.textMuted} />}
               onPress={() =>
                 router.push({ pathname: '/session/[id]', params: { id: h.sessionId } })
               }

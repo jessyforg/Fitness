@@ -1,7 +1,7 @@
 import { Dumbbell } from 'lucide-react-native';
 import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radii, spacing, Text, touchTarget } from '@/design';
+import { colors, iconSize, touchTarget, radii, spacing, Text } from '@/design';
 
 import { exerciseFrames, MEDIA_CREDIT } from './exerciseMedia';
 
@@ -83,7 +83,7 @@ export function ExerciseThumbnail({ mediaUri }: { mediaUri: string | null }) {
           resizeMode="contain"
         />
       ) : (
-        <Dumbbell size={20} color={colors.textMuted} />
+        <Dumbbell size={iconSize.md} color={colors.textMuted} />
       )}
     </View>
   );

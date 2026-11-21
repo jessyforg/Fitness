@@ -52,5 +52,19 @@ export const typography = {
 /** Minimum size, in dp, of anything the user can press. */
 export const touchTarget = 48;
 
+/** Icon sizes: sm inline with small text, md in buttons and rows, lg for primary toggles, xl in empty states. */
+export const iconSize = {
+  sm: 16,
+  md: 20,
+  lg: 24,
+  xl: 28,
+} as const;
+
+/** One look for every pressed and disabled control. */
+export const stateOpacity = {
+  pressed: 0.7,
+  disabled: 0.4,
+} as const;
+
 export type ColorToken = keyof typeof colors;
 export type TextVariant = keyof typeof typography;

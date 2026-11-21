@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, colors, radii, spacing, Text } from '@/design';
+import { Button, colors, iconSize, radii, spacing, Text, touchTarget } from '@/design';
 
 export type EmptyStateProps = {
   icon: LucideIcon;
@@ -14,7 +14,7 @@ export function EmptyState({ icon: Icon, title, message, action }: EmptyStatePro
   return (
     <View style={styles.container}>
       <View style={styles.iconWrap}>
-        <Icon size={28} color={colors.accent} />
+        <Icon size={iconSize.xl} color={colors.accent} />
       </View>
       <Text variant="title" style={styles.center}>
         {title}
@@ -36,8 +36,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   iconWrap: {
-    width: 64,
-    height: 64,
+    width: touchTarget + spacing.lg,
+    height: touchTarget + spacing.lg,
     borderRadius: radii.pill,
     backgroundColor: colors.surfaceRaised,
     alignItems: 'center',

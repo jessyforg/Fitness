@@ -1,11 +1,20 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
-import { Check, Pause, Play, Plus, SkipForward } from 'lucide-react-native';
+import { Pause, Play, Plus, SkipForward } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Vibration, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Vibration, View } from 'react-native';
 
 import { useDb } from '@/db';
-import { Button, Card, colors, NumberField, radii, spacing, Text, touchTarget } from '@/design';
+import {
+  Button,
+  Card,
+  CheckButton,
+  colors,
+  NumberField,
+  spacing,
+  Text,
+  touchTarget,
+} from '@/design';
 import { intervalClock, type IntervalClock as Clock, type IntervalPhase } from '@/domain/intervals';
 import { formatDuration } from '@/domain/workout';
 
@@ -271,17 +280,13 @@ function Circuit({
           <View key={exercise.id} style={styles.exerciseRow}>
             <Text style={styles.flex}>{exercise.name}</Text>
             {clock ? (
-              <Pressable
-                accessibilityRole="checkbox"
+              <CheckButton
+                checked={done}
                 accessibilityLabel={`${name} done in round ${round}`}
-                accessibilityState={{ checked: done }}
                 onPress={() =>
                   save(() => setRoundExercise(db, exercise.id, round, !done, currentTime()))
                 }
-                style={[styles.check, done && styles.checkOn]}
-              >
-                <Check size={22} color={done ? colors.onAccent : colors.textSecondary} />
-              </Pressable>
+              />
             ) : null}
           </View>
         );
@@ -312,14 +317,4 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     minHeight: touchTarget,
   },
-  check: {
-    width: touchTarget,
-    height: touchTarget,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkOn: { backgroundColor: colors.accent, borderColor: colors.accent },
 });
