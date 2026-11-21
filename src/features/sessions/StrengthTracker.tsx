@@ -19,11 +19,11 @@ import {
   Text,
 } from '@/design';
 import { LOAD_LABELS } from '@/domain/loadMode';
-import { fromGrams, toGrams, type WeightUnit } from '@/domain/units';
+import { formatWeight, fromGrams, toGrams, type WeightUnit } from '@/domain/units';
 import { formatDuration, restRemaining } from '@/domain/workout';
 import { getPreferences } from '@/features/profile/preferencesRepository';
 
-import { formatSet } from './format';
+import { formatSet, liftedGrams } from './format';
 import {
   addSet,
   previousPerformance,
@@ -48,6 +48,7 @@ export function StrengthTracker({ session }: { session: SessionDetail }) {
   return (
     <>
       <RestBanner session={session} save={save} />
+      {session.exercises.length > 0 ? <LiftedTotal session={session} unit={unit} /> : null}
       <SaveError error={error} />
       {session.exercises.map((exercise) => (
         <ExerciseCard
@@ -68,6 +69,30 @@ export function StrengthTracker({ session }: { session: SessionDetail }) {
       />
       <NotesField session={session} save={save} />
     </>
+  );
+}
+
+/** Total weight lifted so far and sets done; updates as sets are ticked. */
+function LiftedTotal({ session, unit }: { session: SessionDetail; unit: WeightUnit }) {
+  const sets = session.exercises.flatMap((e) => e.sets);
+  const total = liftedGrams(sets);
+  const done = sets.filter((s) => s.completedAt !== null && s.setKind === 'normal').length;
+  const lifted = formatWeight(total, unit, 0);
+  const setsText = `${done} ${done === 1 ? 'set' : 'sets'} done`;
+  return (
+    <Card
+      style={styles.total}
+      accessible
+      accessibilityLabel={`Total lifted ${lifted}, ${setsText}`}
+    >
+      <View style={styles.flex}>
+        <Text variant="label" color="textSecondary">
+          Total lifted
+        </Text>
+        <Text variant="title">{lifted}</Text>
+      </View>
+      <Text color="textSecondary">{setsText}</Text>
+    </Card>
   );
 }
 
@@ -105,6 +130,7 @@ export function ExerciseCard({
   >(null);
 
   const target = formatTarget(exercise);
+  const lifted = liftedGrams(exercise.sets);
   const lastTime = previous.data?.length
     ? `Last time: ${previous.data.map((s) => formatSet(s, unit)).join(', ')}`
     : null;
@@ -124,6 +150,11 @@ export function ExerciseCard({
           {lastTime ? (
             <Text variant="label" color="textSecondary">
               {lastTime}
+            </Text>
+          ) : null}
+          {lifted > 0 ? (
+            <Text variant="label" color="textSecondary">
+              {`Lifted ${formatWeight(lifted, unit, 0)}`}
             </Text>
           ) : null}
         </View>
@@ -338,6 +369,7 @@ function RestBanner({ session, save }: { session: SessionDetail; save: Save }) {
 }
 
 const styles = StyleSheet.create({
+  total: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   card: { gap: spacing.md },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   flex: { flex: 1 },

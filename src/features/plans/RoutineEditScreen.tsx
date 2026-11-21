@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { ChipGroup } from '@/components';
 import { useDb, useQuery } from '@/db';
 import { Button, Card, IconButton, NumberField, Screen, spacing, Text, TextField } from '@/design';
-import { fromMetres, toMetres } from '@/domain/units';
+import { fromGrams, fromMetres, toGrams, toMetres, type WeightUnit } from '@/domain/units';
 import { listActivityTypes } from '@/features/catalog';
 import { getPreferences } from '@/features/profile/preferencesRepository';
 
@@ -85,6 +85,7 @@ function RoutineForm({ routine }: { routine: Routine }) {
   const db = useDb();
   const prefs = useQuery((d) => getPreferences(d), [], ['user_profile']);
   const distanceUnit = prefs.data?.distanceUnit ?? 'km';
+  const weightUnit = prefs.data?.weightUnit ?? 'kg';
   const [name, setName] = useState(routine.name);
   const [error, setError] = useState<string>();
   const cardio = routine.trackingMode === 'cardio';
@@ -120,6 +121,7 @@ function RoutineForm({ routine }: { routine: Routine }) {
           first={index === 0}
           last={index === routine.items.length - 1}
           distanceUnit={distanceUnit}
+          weightUnit={weightUnit}
           save={save}
         />
       ))}
@@ -170,6 +172,7 @@ function ItemCard({
   first,
   last,
   distanceUnit,
+  weightUnit,
   save,
 }: {
   item: RoutineItem;
@@ -177,6 +180,7 @@ function ItemCard({
   first: boolean;
   last: boolean;
   distanceUnit: 'km' | 'mi';
+  weightUnit: WeightUnit;
   save: (action: () => Promise<unknown>) => void;
 }) {
   const db = useDb();
@@ -264,6 +268,26 @@ function ItemCard({
                 />
               </Field>
             </>
+          ) : null}
+          {item.measure === 'reps_weight' ? (
+            <Field>
+              <NumberField
+                label="Weight"
+                unit={weightUnit}
+                accessibilityLabel={`${name} weight in ${weightUnit}`}
+                value={
+                  item.targetWeightG === null
+                    ? null
+                    : Math.round(fromGrams(item.targetWeightG, weightUnit) * 100) / 100
+                }
+                decimals={2}
+                step={weightUnit === 'kg' ? 2.5 : 5}
+                min={0}
+                max={weightUnit === 'kg' ? 500 : 1100}
+                commitOnBlur
+                onChange={(v) => set({ targetWeightG: v === null ? null : toGrams(v, weightUnit) })}
+              />
+            </Field>
           ) : null}
           {timed ? (
             <Field>

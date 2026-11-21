@@ -65,3 +65,8 @@ Phase 2 to 8 items are covered by automated tests and the Android bundle builds,
 - Icon sizes come from `iconSize` (16, 20, 24, 28) and pressed and disabled looks from `stateOpacity`; before, screens used five icon sizes and four pressed looks.
 - The rest banner's "+30 s" and "Skip" are outlined pills, so they read as buttons.
 - `src/design/consistency.test.ts` fails if a screen types its own icon size or opacity, or adds a hand-made icon button.
+
+## Routine weights and total lifted (2026-11-21, owner request)
+
+- Routine editor: a Weight field for each lifting exercise (kg or lb, saved in grams); starting the routine fills every set with it, and the routine shows "3 × 8–12 · 60 kg".
+- During a strength workout: a "Total lifted" card at the top (reps × weight of done working sets with ordinary load, as in the summary; warm-ups, assisted and added-weight sets excluded) with the number of sets done, and "Lifted …" under each exercise. The summary calls it "Total lifted" (was "Volume").
