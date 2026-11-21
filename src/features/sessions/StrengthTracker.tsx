@@ -136,9 +136,6 @@ export function ExerciseCard({
 
   const target = formatTarget(exercise);
   const lifted = liftedGrams(exercise.sets);
-  const lastTime = previous.data?.length
-    ? `Last time: ${previous.data.map((s) => formatSet(s, unit)).join(', ')}`
-    : null;
 
   return (
     <Card style={styles.card}>
@@ -150,11 +147,6 @@ export function ExerciseCard({
           {target ? (
             <Text variant="label" color="accent">
               {target}
-            </Text>
-          ) : null}
-          {lastTime ? (
-            <Text variant="label" color="textSecondary">
-              {lastTime}
             </Text>
           ) : null}
           {lifted > 0 ? (

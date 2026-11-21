@@ -104,7 +104,13 @@ describe('strength tracker', () => {
     const second = await startSession(db, { activityTypeId: WEIGHTS, now: Date.now() });
     await addSessionExercise(db, second.id, BENCH);
     await renderRouter(APP_DIR, { initialUrl: `/session/${second.id}` });
-    expect(await screen.findByText('Last time: 60 kg × 8')).toBeOnTheScreen();
+    // In the PREVIOUS column of the set it belongs to (no separate "Last time" line).
+    expect(
+      await screen.findByRole('button', {
+        name: 'Use last time for Barbell bench press set 1: 60 kg × 8',
+      }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/^Last time:/)).not.toBeOnTheScreen();
   });
 
   test('assisted exercises ask for assistance, holds ask for seconds', async () => {
