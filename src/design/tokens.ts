@@ -5,6 +5,8 @@ export const colors = {
   bg: '#0B0D10',
   surface: '#14171C',
   surfaceRaised: '#1B1F26',
+  /** Background of a completed set row. */
+  doneSurface: '#13261B',
   /** Card and divider lines: decorative, never the only sign of a control. */
   border: '#262B33',
   /** Edge of inputs, chips and stepper buttons: 3:1 on every surface (WCAG 1.4.11). */

@@ -74,3 +74,7 @@ Phase 2 to 8 items are covered by automated tests and the Android bundle builds,
 ## Compact type scale (2026-11-21, owner request)
 
 - Smaller, more modern text after Material 3 sizes: body 14 (was 15), headings and buttons 15 (17), labels 12 (13), screen titles 20 (22), big numbers 28 (32), number fields 22 (28), interval timer 64 (72). Titles and big numbers have slightly tighter letter spacing. All text uses these tokens, so every screen changed together; the system font size setting still enlarges it.
+
+## Workout set table (2026-11-21, owner request)
+
+- Strength and mobility workouts show each exercise as a compact table, one row per set: SET · PREVIOUS · KG (or +KG / −KG / SEC) · REPS · ✓, in the style common to workout loggers. Inputs are small boxes with no −/+ buttons (`NumberField compact`). Tapping the previous value copies last time's set into the row; tapping the set number asks to remove it; ticking turns the row green (`doneSurface`) and gives a short vibration. Warm-up sets show "W". A Volume · Sets strip replaces the Total lifted card.

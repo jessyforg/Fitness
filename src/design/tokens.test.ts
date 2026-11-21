@@ -2,7 +2,12 @@ import { contrastRatio } from '@/lib/contrast';
 
 import { colors, touchTarget } from './tokens';
 
-const surfaces = { bg: colors.bg, surface: colors.surface, surfaceRaised: colors.surfaceRaised };
+const surfaces = {
+  bg: colors.bg,
+  surface: colors.surface,
+  surfaceRaised: colors.surfaceRaised,
+  doneSurface: colors.doneSurface,
+};
 
 describe.each(Object.entries(surfaces))('text on %s', (_name, bg) => {
   test('primary and secondary text meet 4.5:1', () => {

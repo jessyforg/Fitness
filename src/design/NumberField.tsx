@@ -23,6 +23,11 @@ export type NumberFieldProps = {
    * values whose in-between states would be invalid, such as a rep range being retyped.
    */
   commitOnBlur?: boolean;
+  /**
+   * Just the box: no visible label and no −/+ buttons, for tables such as a workout's sets,
+   * where the column heading names the value. The spoken name still comes from the label.
+   */
+  compact?: boolean;
 };
 
 function roundTo(value: number, decimals: number): number {
@@ -52,6 +57,7 @@ export function NumberField({
   decimals = 0,
   accessibilityLabel,
   commitOnBlur = false,
+  compact = false,
 }: NumberFieldProps) {
   const spokenName = accessibilityLabel ?? (unit ? `${label} in ${unit}` : label);
   // The text is the source of truth while the user edits: it keeps partial entries such as
@@ -121,6 +127,23 @@ export function NumberField({
   const atMin = current !== null && min !== undefined && current <= min;
   const atMax = current !== null && max !== undefined && current >= max;
 
+  const input = (
+    <TextInput
+      accessibilityLabel={spokenName}
+      value={text}
+      onChangeText={handleText}
+      onFocus={() => setFocused(true)}
+      onBlur={handleBlur}
+      keyboardType="decimal-pad"
+      inputMode="decimal"
+      selectTextOnFocus
+      style={compact ? styles.compactInput : styles.input}
+      placeholder="–"
+      placeholderTextColor={colors.textMuted}
+    />
+  );
+  if (compact) return input;
+
   return (
     <View style={styles.container}>
       <Text variant="label" color="textSecondary">
@@ -133,19 +156,7 @@ export function NumberField({
           disabled={atMin}
           onPress={() => stepBy(-1)}
         />
-        <TextInput
-          accessibilityLabel={spokenName}
-          value={text}
-          onChangeText={handleText}
-          onFocus={() => setFocused(true)}
-          onBlur={handleBlur}
-          keyboardType="decimal-pad"
-          inputMode="decimal"
-          selectTextOnFocus
-          style={styles.input}
-          placeholder="–"
-          placeholderTextColor={colors.textMuted}
-        />
+        {input}
         <StepButton
           icon={Plus}
           label={`Increase ${spokenName}`}
@@ -207,6 +218,19 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  compactInput: {
+    ...typography.heading,
+    minHeight: touchTarget,
+    minWidth: 0,
+    color: colors.textPrimary,
+    backgroundColor: colors.surfaceRaised,
+    borderColor: colors.controlBorder,
+    borderWidth: 1,
+    borderRadius: radii.sm,
+    textAlign: 'center',
+    paddingHorizontal: spacing.xs,
+    paddingVertical: 0,
   },
   stepDisabled: { opacity: stateOpacity.disabled },
   stepPressed: { backgroundColor: colors.border },

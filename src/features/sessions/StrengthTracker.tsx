@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { Plus, Timer, Trash2, X } from 'lucide-react-native';
+import { Plus, Timer, Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, Vibration, View } from 'react-native';
 
 import { useDb, useQuery } from '@/db';
 import {
@@ -33,7 +33,7 @@ import {
   setRestTarget,
   updateSet,
 } from './sessionDetailRepository';
-import type { SessionDetail, SessionExercise, SessionSet } from './types';
+import type { PreviousSet, SessionDetail, SessionExercise, SessionSet } from './types';
 import { NotesField, SaveError, type Save, useSave } from './trackerParts';
 import { useNow } from './useNow';
 
@@ -72,7 +72,7 @@ export function StrengthTracker({ session }: { session: SessionDetail }) {
   );
 }
 
-/** Total weight lifted so far and sets done; updates as sets are ticked. */
+/** Live stats strip: total lifted (volume) and sets done; updates as sets are ticked. */
 function LiftedTotal({ session, unit }: { session: SessionDetail; unit: WeightUnit }) {
   const sets = session.exercises.flatMap((e) => e.sets);
   const total = liftedGrams(sets);
@@ -80,19 +80,24 @@ function LiftedTotal({ session, unit }: { session: SessionDetail; unit: WeightUn
   const lifted = formatWeight(total, unit, 0);
   const setsText = `${done} ${done === 1 ? 'set' : 'sets'} done`;
   return (
-    <Card
-      style={styles.total}
+    <View
+      style={styles.stats}
       accessible
       accessibilityLabel={`Total lifted ${lifted}, ${setsText}`}
     >
-      <View style={styles.flex}>
-        <Text variant="label" color="textSecondary">
-          Total lifted
+      <View style={styles.stat}>
+        <Text variant="label" color="textMuted">
+          Volume
         </Text>
-        <Text variant="title">{lifted}</Text>
+        <Text variant="heading">{lifted}</Text>
       </View>
-      <Text color="textSecondary">{setsText}</Text>
-    </Card>
+      <View style={styles.stat}>
+        <Text variant="label" color="textMuted">
+          Sets
+        </Text>
+        <Text variant="heading">{String(done)}</Text>
+      </View>
+    </View>
   );
 }
 
@@ -165,11 +170,13 @@ export function ExerciseCard({
         />
       </View>
 
+      <SetTableHeader exercise={exercise} unit={unit} />
       {exercise.sets.map((set, index) => (
         <SetRow
           key={set.id}
           number={index + 1}
           set={set}
+          previous={previous.data?.[index] ?? null}
           exercise={exercise}
           unit={unit}
           save={save}
@@ -213,9 +220,61 @@ export function ExerciseCard({
   );
 }
 
+/** Which value columns an exercise's set table has. */
+function columnsFor(exercise: SessionExercise, unit: WeightUnit) {
+  const weightLabel = exercise.measure === 'reps_weight' ? LOAD_LABELS[exercise.loadMode] : null;
+  const prefix =
+    exercise.loadMode === 'weighted' ? '+' : exercise.loadMode === 'assisted' ? '−' : '';
+  return {
+    weight: weightLabel ? `${prefix}${unit.toUpperCase()}` : null,
+    reps: exercise.measure === 'reps_weight' || exercise.measure === 'reps',
+    time: exercise.measure === 'hold' || exercise.measure === 'duration',
+  };
+}
+
+/** Column headings: SET · PREVIOUS · KG · REPS · ✓ (hidden from screen readers; each field is named). */
+function SetTableHeader({ exercise, unit }: { exercise: SessionExercise; unit: WeightUnit }) {
+  const columns = columnsFor(exercise, unit);
+  return (
+    <View
+      style={styles.tableRow}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Text variant="label" color="textMuted" style={styles.setCol}>
+        SET
+      </Text>
+      <Text variant="label" color="textMuted" style={styles.previousCol}>
+        PREVIOUS
+      </Text>
+      {columns.weight ? (
+        <Text variant="label" color="textMuted" style={styles.valueColHead}>
+          {columns.weight}
+        </Text>
+      ) : null}
+      {columns.reps ? (
+        <Text variant="label" color="textMuted" style={styles.valueColHead}>
+          REPS
+        </Text>
+      ) : null}
+      {columns.time ? (
+        <Text variant="label" color="textMuted" style={styles.valueColHead}>
+          SEC
+        </Text>
+      ) : null}
+      <View style={styles.checkCol} />
+    </View>
+  );
+}
+
+/**
+ * One set as a table row. Tap the set number to remove it, tap "previous" to copy last time's
+ * values, tick to complete (the row turns green and the phone gives a short buzz).
+ */
 function SetRow({
   number,
   set,
+  previous,
   exercise,
   unit,
   save,
@@ -223,84 +282,114 @@ function SetRow({
 }: {
   number: number;
   set: SessionSet;
+  previous: PreviousSet | null;
   exercise: SessionExercise;
   unit: WeightUnit;
   save: Save;
   onRemove: () => void;
 }) {
   const db = useDb();
-  const weightLabel = LOAD_LABELS[set.loadMode];
+  const columns = columnsFor(exercise, unit);
+  const weightLabel = LOAD_LABELS[set.loadMode] ?? 'Weight';
   const done = set.completedAt !== null;
-  const showWeight = exercise.measure === 'reps_weight' && weightLabel !== null;
-  const showReps = exercise.measure === 'reps_weight' || exercise.measure === 'reps';
-  const timed = exercise.measure === 'hold' || exercise.measure === 'duration';
   const timeLabel = exercise.measure === 'hold' ? 'Hold' : 'Duration';
   // Two decimals so fractional plates (1.25 kg, 0.25 lb) show exactly as entered.
   const displayWeight =
     set.weightG === null ? null : Math.round(fromGrams(set.weightG, unit) * 100) / 100;
   const name = `${exercise.name} set ${number}`;
+  const previousText = previous ? formatSet(previous, unit) : null;
+
+  const toggleDone = () => {
+    if (!done) Vibration.vibrate(15);
+    save(() => setCompleted(db, set.id, done ? null : currentTime()));
+  };
+  const usePrevious = () => {
+    if (!previous) return;
+    save(() =>
+      updateSet(db, set.id, {
+        weightG: previous.weightG,
+        reps: previous.reps,
+        holdS: previous.holdS,
+      }),
+    );
+  };
 
   return (
-    <View style={[styles.setRow, done && styles.setDone]}>
-      <View style={styles.setHeader}>
-        <Text variant="label" color="textSecondary">{`Set ${number}`}</Text>
-        <View style={styles.setActions}>
-          <IconButton icon={X} accessibilityLabel={`Remove ${name}`} onPress={onRemove} />
-          <CheckButton
-            checked={done}
-            accessibilityLabel={`${name} done`}
-            onPress={() => save(() => setCompleted(db, set.id, done ? null : currentTime()))}
+    <View style={[styles.tableRow, styles.setRow, done && styles.setDone]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Remove ${name}`}
+        onPress={onRemove}
+        style={styles.setCol}
+      >
+        <Text variant="heading" color={set.setKind === 'warmup' ? 'warning' : 'textPrimary'}>
+          {set.setKind === 'warmup' ? 'W' : String(number)}
+        </Text>
+      </Pressable>
+      {previousText ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Use last time for ${name}: ${previousText}`}
+          onPress={usePrevious}
+          style={styles.previousCol}
+        >
+          <Text variant="caption" color="textSecondary" numberOfLines={1}>
+            {previousText}
+          </Text>
+        </Pressable>
+      ) : (
+        <Text variant="caption" color="textMuted" style={styles.previousCol}>
+          –
+        </Text>
+      )}
+      {columns.weight ? (
+        <View style={styles.valueCol}>
+          <NumberField
+            compact
+            label={weightLabel}
+            accessibilityLabel={`${name} ${weightLabel.toLowerCase()} in ${unit}`}
+            value={displayWeight}
+            decimals={2}
+            min={0}
+            max={unit === 'kg' ? 1000 : 2200}
+            onChange={(v) =>
+              save(() => updateSet(db, set.id, { weightG: v === null ? null : toGrams(v, unit) }))
+            }
           />
         </View>
-      </View>
-      <View style={styles.fields}>
-        {showWeight ? (
-          <View style={styles.field}>
-            <NumberField
-              label={weightLabel}
-              unit={unit}
-              accessibilityLabel={`${name} ${weightLabel.toLowerCase()} in ${unit}`}
-              value={displayWeight}
-              decimals={2}
-              step={unit === 'kg' ? 2.5 : 5}
-              min={0}
-              max={unit === 'kg' ? 1000 : 2200}
-              onChange={(v) =>
-                save(() => updateSet(db, set.id, { weightG: v === null ? null : toGrams(v, unit) }))
-              }
-            />
-          </View>
-        ) : null}
-        {showReps ? (
-          <View style={styles.field}>
-            <NumberField
-              label="Reps"
-              accessibilityLabel={`${name} reps`}
-              value={set.reps}
-              min={0}
-              max={1000}
-              onChange={(v) =>
-                save(() => updateSet(db, set.id, { reps: v === null ? null : Math.round(v) }))
-              }
-            />
-          </View>
-        ) : null}
-        {timed ? (
-          <View style={styles.field}>
-            <NumberField
-              label={timeLabel}
-              unit="s"
-              accessibilityLabel={`${name} ${timeLabel.toLowerCase()} in seconds`}
-              value={set.holdS}
-              step={5}
-              min={0}
-              max={86_400}
-              onChange={(v) =>
-                save(() => updateSet(db, set.id, { holdS: v === null ? null : Math.round(v) }))
-              }
-            />
-          </View>
-        ) : null}
+      ) : null}
+      {columns.reps ? (
+        <View style={styles.valueCol}>
+          <NumberField
+            compact
+            label="Reps"
+            accessibilityLabel={`${name} reps`}
+            value={set.reps}
+            min={0}
+            max={1000}
+            onChange={(v) =>
+              save(() => updateSet(db, set.id, { reps: v === null ? null : Math.round(v) }))
+            }
+          />
+        </View>
+      ) : null}
+      {columns.time ? (
+        <View style={styles.valueCol}>
+          <NumberField
+            compact
+            label={timeLabel}
+            accessibilityLabel={`${name} ${timeLabel.toLowerCase()} in seconds`}
+            value={set.holdS}
+            min={0}
+            max={86_400}
+            onChange={(v) =>
+              save(() => updateSet(db, set.id, { holdS: v === null ? null : Math.round(v) }))
+            }
+          />
+        </View>
+      ) : null}
+      <View style={styles.checkCol}>
+        <CheckButton checked={done} accessibilityLabel={`${name} done`} onPress={toggleDone} />
       </View>
     </View>
   );
@@ -369,22 +458,31 @@ function RestBanner({ session, save }: { session: SessionDetail; save: Save }) {
 }
 
 const styles = StyleSheet.create({
-  total: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  card: { gap: spacing.md },
+  stats: {
+    flexDirection: 'row',
+    gap: spacing.xl,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  stat: { gap: spacing.xs / 2 },
+  card: { gap: spacing.xs },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   flex: { flex: 1 },
-  setRow: {
-    gap: spacing.sm,
-    padding: spacing.sm,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+  // Set table: SET · PREVIOUS · values · ✓
+  tableRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  setRow: { borderRadius: radii.sm, paddingVertical: spacing.xs / 2 },
+  setDone: { backgroundColor: colors.doneSurface },
+  setCol: {
+    width: touchTarget - spacing.sm,
+    minHeight: touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  setDone: { borderColor: colors.accent },
-  setHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  setActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  fields: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  field: { flexGrow: 1, flexBasis: 150 },
+  previousCol: { flex: 1.3, minHeight: touchTarget, justifyContent: 'center' },
+  valueCol: { flex: 1 },
+  valueColHead: { flex: 1, textAlign: 'center' },
+  checkCol: { width: touchTarget, alignItems: 'center' },
   rest: {
     flexDirection: 'row',
     alignItems: 'center',
