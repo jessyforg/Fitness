@@ -25,6 +25,7 @@ import { getPreferences, type Preferences } from '@/features/profile/preferences
 import { formatRecordValue, RECORD_LABELS, recordsBetween, useToday } from '@/features/sessions';
 
 import { sessionFacts, setsPerMuscle, topExercises, volumeBetween } from './analyticsRepository';
+import { MuscleMap } from './MuscleMap';
 import { MuscleBars } from './MuscleSets';
 
 const TOP = 5;
@@ -226,7 +227,8 @@ function ReportBody({ year, month, report }: { year: number; month: number; repo
           {report.muscles.length > 0 ? (
             <>
               <SectionHeader title="Sets per muscle group" />
-              <Card>
+              <Card style={styles.card}>
+                <MuscleMap rows={report.muscles} />
                 <MuscleBars rows={report.muscles} empty="" />
               </Card>
             </>

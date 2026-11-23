@@ -54,6 +54,7 @@ test('a month in review: totals with the change from last month, records, muscle
   expect(screen.getAllByText('Barbell bench press · Heaviest weight').length).toBeGreaterThan(0);
   expect(screen.getByText('Barbell bench press')).toBeOnTheScreen();
   expect(screen.getByLabelText('Chest: 3 sets')).toBeOnTheScreen();
+  expect(screen.getByTestId('muscle-map')).toBeOnTheScreen();
 
   await fireEvent.press(screen.getByRole('button', { name: 'Previous month, October 2026' }));
   expect(await screen.findByText('October 2026')).toBeOnTheScreen();
@@ -73,6 +74,7 @@ test('Insights links to this month, and shows sets per muscle group', async () =
   await renderRouter(APP_DIR, { initialUrl: '/insights' });
   expect(await screen.findByText('Sets per muscle group')).toBeOnTheScreen();
   expect(await screen.findByLabelText('Chest: 2 sets')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Muscle map. Worked: Chest.')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: /^Monthly report/ }));
   expect(await screen.findByLabelText('Sessions: 1')).toBeOnTheScreen();
 });

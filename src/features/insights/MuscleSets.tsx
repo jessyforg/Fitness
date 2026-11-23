@@ -7,6 +7,7 @@ import { periodRange, type PeriodKind } from '@/domain/analytics';
 import { MUSCLE_LABELS } from '@/domain/catalog';
 
 import { setsPerMuscle, type MuscleSets } from './analyticsRepository';
+import { MuscleMap } from './MuscleMap';
 
 const PERIODS: { value: PeriodKind; label: string }[] = [
   { value: 'week', label: 'This week' },
@@ -40,6 +41,7 @@ export function MuscleSetsCard({ today, weekStartsOn }: { today: string; weekSta
             />
           ))}
         </View>
+        {rows.data?.length ? <MuscleMap rows={rows.data} /> : null}
         {rows.data ? <MuscleBars rows={rows.data} empty={`No lifting sets ${label} yet.`} /> : null}
       </Card>
     </>
