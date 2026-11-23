@@ -47,6 +47,8 @@ export type SessionExercise = {
   loadMode: LoadMode;
   mediaUri: string | null;
   equipment: Equipment;
+  /** Joined to the next exercise in a superset (see src/domain/supersets.ts). */
+  supersetNext: boolean;
   /** Targets copied from the routine the session was started from. */
   targetSets: number | null;
   targetRepsMin: number | null;

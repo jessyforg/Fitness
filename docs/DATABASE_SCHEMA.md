@@ -94,12 +94,13 @@ Unique partial index on `status` where `status = 'in_progress'`: at most one act
 
 **session_exercises**
 
-| Column                                                                  | Notes                                 |
-| ----------------------------------------------------------------------- | ------------------------------------- |
-| id, session_id → sessions (cascade), exercise_id → exercises (restrict) |                                       |
-| position                                                                | Order in the session                  |
-| exercise_name                                                           | Snapshot, so history survives renames |
-| target_rest_s, notes                                                    |                                       |
+| Column                                                                  | Notes                                                                                               |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| id, session_id → sessions (cascade), exercise_id → exercises (restrict) |                                                                                                     |
+| position                                                                | Order in the session                                                                                |
+| exercise_name                                                           | Snapshot, so history survives renames                                                               |
+| target_rest_s, notes                                                    |                                                                                                     |
+| superset_next                                                           | 0/1 (migration 010): joined to the next exercise in a superset; rest follows only the last of a run |
 
 **session_sets**
 
@@ -152,12 +153,13 @@ Mobility sessions need no detail table: they use the shared session plus `sessio
 
 **routine_items**
 
-| Column                                                                        | Notes                                                 |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------- |
-| id, routine_id (cascade), position                                            |                                                       |
-| exercise_id                                                                   | Nullable; null for a pure distance or duration target |
-| target_sets, target_reps_min, target_reps_max, target_weight_g, target_hold_s | Nullable                                              |
-| target_duration_s, target_distance_m, rest_s, notes                           | Nullable                                              |
+| Column                                                                        | Notes                                                                |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| id, routine_id (cascade), position                                            |                                                                      |
+| exercise_id                                                                   | Nullable; null for a pure distance or duration target                |
+| target_sets, target_reps_min, target_reps_max, target_weight_g, target_hold_s | Nullable                                                             |
+| target_duration_s, target_distance_m, rest_s, notes                           | Nullable                                                             |
+| superset_next                                                                 | 0/1 (migration 010), copied into the session when the routine starts |
 
 **scheduled_activities**
 

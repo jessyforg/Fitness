@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Calculator, Plus, Timer, Trash2 } from 'lucide-react-native';
+import { Calculator, Link2, Plus, Timer, Trash2, Unlink2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Pressable, Vibration, View } from 'react-native';
 
@@ -13,6 +13,7 @@ import {
   iconSize,
   makeStyles,
   NumberField,
+  plateTokens,
   touchTarget,
   radii,
   spacing,
@@ -21,6 +22,7 @@ import {
 } from '@/design';
 import { LOAD_LABELS } from '@/domain/loadMode';
 import { formatWeight, fromGrams, toGrams, type WeightUnit } from '@/domain/units';
+import { restsAfter, supersetPlaces, type SupersetPlace } from '@/domain/supersets';
 import { formatDuration, restRemaining } from '@/domain/workout';
 import { ExerciseThumbnail } from '@/features/catalog';
 import { getPreferences } from '@/features/profile/preferencesRepository';
@@ -33,6 +35,7 @@ import {
   removeSet,
   setCompleted,
   setRestTarget,
+  setSupersetNext,
   updateSet,
 } from './sessionDetailRepository';
 import type { PreviousSet, SessionDetail, SessionExercise, SessionSet } from './types';
@@ -47,19 +50,22 @@ export function StrengthTracker({ session }: { session: SessionDetail }) {
   const prefs = useQuery((db) => getPreferences(db), [], ['user_profile']);
   const unit = prefs.data?.weightUnit ?? 'kg';
   const { error, save } = useSave();
+  const places = supersetPlaces(session.exercises.map((e) => e.supersetNext));
 
   return (
     <>
       <RestBanner session={session} save={save} />
       {session.exercises.length > 0 ? <LiftedTotal session={session} unit={unit} /> : null}
       <SaveError error={error} />
-      {session.exercises.map((exercise) => (
+      {session.exercises.map((exercise, index) => (
         <ExerciseCard
           key={exercise.id}
           sessionId={session.id}
           exercise={exercise}
           unit={unit}
           save={save}
+          place={places[index]}
+          nextName={session.exercises[index + 1]?.name ?? null}
         />
       ))}
       <Button
@@ -121,13 +127,21 @@ export function ExerciseCard({
   exercise,
   unit,
   save,
+  place,
+  nextName = null,
 }: {
   sessionId: string;
   exercise: SessionExercise;
   unit: WeightUnit;
   save: Save;
+  /** Where it sits in a superset; omitted where supersets are not offered. */
+  place?: SupersetPlace;
+  /** The exercise after this one, which it can be joined to in a superset. */
+  nextName?: string | null;
 }) {
   const styles = useStyles();
+  const colors = useColors();
+  const tone = place?.index != null ? colors[plateTokens[place.index % plateTokens.length]!] : null;
   const db = useDb();
   const previous = useQuery(
     (d) => previousPerformance(d, exercise.exerciseId, sessionId),
@@ -148,7 +162,12 @@ export function ExerciseCard({
   const numbers = exercise.sets.map((s) => (s.setKind === 'warmup' ? 0 : ++working));
 
   return (
-    <Card style={styles.card}>
+    <Card style={[styles.card, tone ? [styles.inSuperset, { borderLeftColor: tone }] : null]}>
+      {place?.label && place.first ? (
+        <Text variant="label" style={{ color: tone ?? undefined }}>
+          {`Superset ${place.label}`}
+        </Text>
+      ) : null}
       <View style={styles.cardHeader}>
         <ExerciseThumbnail mediaUri={exercise.mediaUri} />
         <View style={styles.flex}>
@@ -195,13 +214,32 @@ export function ExerciseCard({
         />
       ))}
 
-      <Button
-        label="Add set"
-        accessibilityLabel={`Add set to ${exercise.name}`}
-        icon={Plus}
-        variant="ghost"
-        onPress={() => save(() => addSet(db, exercise.id))}
-      />
+      <View style={styles.cardActions}>
+        <View style={styles.flex}>
+          <Button
+            label="Add set"
+            accessibilityLabel={`Add set to ${exercise.name}`}
+            icon={Plus}
+            variant="ghost"
+            onPress={() => save(() => addSet(db, exercise.id))}
+          />
+        </View>
+        {place && nextName ? (
+          <View style={styles.flex}>
+            <Button
+              label={exercise.supersetNext ? 'Unlink' : 'Superset'}
+              accessibilityLabel={
+                exercise.supersetNext
+                  ? `Unlink ${exercise.name} from ${nextName}`
+                  : `Superset ${exercise.name} with ${nextName}`
+              }
+              icon={exercise.supersetNext ? Unlink2 : Link2}
+              variant="ghost"
+              onPress={() => save(() => setSupersetNext(db, exercise.id, !exercise.supersetNext))}
+            />
+          </View>
+        ) : null}
+      </View>
 
       <ConfirmDialog
         visible={confirm?.kind === 'set'}
@@ -432,16 +470,24 @@ function RestBanner({ session, save }: { session: SessionDetail; save: Save }) {
   const now = useNow();
   const [skipped, setSkipped] = useState<number | null>(null);
 
-  let latest: { completedAt: number; exercise: SessionExercise } | null = null;
-  for (const exercise of session.exercises) {
+  let latest: { completedAt: number; exercise: SessionExercise; index: number } | null = null;
+  for (const [index, exercise] of session.exercises.entries()) {
     for (const set of exercise.sets) {
-      if (set.completedAt !== null && (!latest || set.completedAt > latest.completedAt)) {
-        latest = { completedAt: set.completedAt, exercise };
+      // On a tie, the exercise later in the workout counts as the latest.
+      if (set.completedAt !== null && (!latest || set.completedAt >= latest.completedAt)) {
+        latest = { completedAt: set.completedAt, exercise, index };
       }
     }
   }
   const completedAt = latest?.completedAt ?? null;
-  const targetS = latest?.exercise.targetRestS ?? 0;
+  // Within a superset you go straight to the next exercise; rest follows the last one.
+  const rests = latest
+    ? restsAfter(
+        session.exercises.map((e) => e.supersetNext),
+        latest.index,
+      )
+    : false;
+  const targetS = rests ? (latest?.exercise.targetRestS ?? 0) : 0;
   const remaining = latest ? restRemaining(latest.completedAt, targetS, now) : 0;
   const running = latest !== null && skipped !== completedAt && remaining > 0;
 
@@ -498,6 +544,9 @@ const useStyles = makeStyles((c) => ({
   },
   stat: { gap: 0 },
   card: { gap: spacing.xs },
+  /** A superset's exercises share a coloured edge. */
+  inSuperset: { borderLeftWidth: 4 },
+  cardActions: { flexDirection: 'row', gap: spacing.sm },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',

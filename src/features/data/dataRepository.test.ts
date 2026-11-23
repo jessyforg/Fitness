@@ -1,7 +1,6 @@
 import { migrate } from '@/db/migrate';
 import { migrations } from '@/db/migrations';
 import { createTestDb } from '@/db/testing/createTestDb';
-import { openNodeDb } from '@/db/testing/nodeDriver';
 import { addMeasurement } from '@/features/body/bodyRepository';
 import { createGoal } from '@/features/goals/goalRepository';
 import { scheduleRoutine, startScheduled } from '@/features/plans/scheduleRepository';
@@ -129,11 +128,21 @@ describe('backup and restore', () => {
 });
 
 describe('backups from an older version', () => {
-  /** A database as the first version with backups (schema 7) left it. */
+  /**
+   * A database as the first version with backups (schema 7) left it: filled by today's code
+   * (which needs today's columns), then stripped back to version 7's tables and columns.
+   * Each migration after 7 that adds a table or column undoes it here.
+   */
   async function version7(): Promise<Db> {
-    const db = openNodeDb();
-    await migrate(db, migrations.slice(0, 7));
-    return populated(db);
+    const db = await populated();
+    await db.exec(`
+      DROP TABLE app_settings;
+      ALTER TABLE session_exercises DROP COLUMN superset_next;
+      ALTER TABLE routine_items DROP COLUMN superset_next;
+      DROP INDEX IF EXISTS sessions_status_started;
+      PRAGMA user_version = 7;
+    `);
+    return db;
   }
 
   test('restore and then get the newer migrations, like the phone that made them', async () => {

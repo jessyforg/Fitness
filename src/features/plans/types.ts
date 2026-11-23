@@ -15,6 +15,8 @@ export type RoutineItem = {
   targetDistanceM: number | null;
   restS: number | null;
   notes: string | null;
+  /** Joined to the next item in a superset. */
+  supersetNext: boolean;
 };
 
 export type Routine = {

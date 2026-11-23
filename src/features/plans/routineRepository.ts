@@ -33,6 +33,7 @@ type ItemRow = {
   target_distance_m: number | null;
   rest_s: number | null;
   notes: string | null;
+  superset_next: number;
 };
 
 async function write<T>(db: Db, fn: (tx: Db) => Promise<T>): Promise<T> {
@@ -79,7 +80,7 @@ export async function getRoutine(db: Db, id: string): Promise<Routine | null> {
   const items = await db.all<ItemRow>(
     `SELECT i.id, i.position, i.exercise_id, e.name AS exercise_name, e.measure, i.target_sets,
             i.target_reps_min, i.target_reps_max, i.target_weight_g, i.target_hold_s,
-            i.target_duration_s, i.target_distance_m, i.rest_s, i.notes
+            i.target_duration_s, i.target_distance_m, i.rest_s, i.notes, i.superset_next
      FROM routine_items i LEFT JOIN exercises e ON e.id = i.exercise_id
      WHERE i.routine_id = ? ORDER BY i.position`,
     [id],
@@ -114,6 +115,7 @@ function toItem(i: ItemRow): RoutineItem {
     targetDistanceM: i.target_distance_m,
     restS: i.rest_s,
     notes: i.notes,
+    supersetNext: i.superset_next === 1,
   };
 }
 
@@ -198,8 +200,9 @@ export async function copyItems(tx: Db, items: RoutineItem[], routineId: string)
   for (const i of items) {
     await tx.run(
       `INSERT INTO routine_items (id, routine_id, position, exercise_id, target_sets, target_reps_min,
-         target_reps_max, target_weight_g, target_hold_s, target_duration_s, target_distance_m, rest_s, notes)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         target_reps_max, target_weight_g, target_hold_s, target_duration_s, target_distance_m, rest_s, notes,
+         superset_next)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         newId(),
         routineId,
@@ -214,6 +217,7 @@ export async function copyItems(tx: Db, items: RoutineItem[], routineId: string)
         i.targetDistanceM,
         i.restS,
         i.notes,
+        i.supersetNext ? 1 : 0,
       ],
     );
   }
@@ -391,6 +395,17 @@ async function renumber(tx: Db, routineId: string): Promise<void> {
 export async function removeRoutineItem(db: Db, itemId: string): Promise<void> {
   await write(db, async (tx) => {
     const routineId = await routineOfItem(tx, itemId);
+    const removed = (await tx.get<{ position: number; superset_next: number }>(
+      'SELECT position, superset_next FROM routine_items WHERE id = ?',
+      [itemId],
+    ))!;
+    // Removing the last exercise of a superset ends the superset at the one before it.
+    if (removed.superset_next === 0) {
+      await tx.run(
+        'UPDATE routine_items SET superset_next = 0 WHERE routine_id = ? AND position = ?',
+        [routineId, removed.position - 1],
+      );
+    }
     await tx.run('DELETE FROM routine_items WHERE id = ?', [itemId]);
     await renumber(tx, routineId);
   });
@@ -412,5 +427,21 @@ export async function moveRoutineItem(db: Db, itemId: string, direction: -1 | 1)
     for (const [position, id] of order.entries()) {
       await tx.run('UPDATE routine_items SET position = ? WHERE id = ?', [position, id]);
     }
+  });
+}
+
+/** Joins a routine item to the next one in a superset, or takes it out. */
+export async function setRoutineItemSuperset(
+  db: Db,
+  itemId: string,
+  joined: boolean,
+): Promise<void> {
+  await write(db, async (tx) => {
+    const routineId = await routineOfItem(tx, itemId);
+    await requireEditable(tx, routineId);
+    await tx.run('UPDATE routine_items SET superset_next = ? WHERE id = ?', [
+      joined ? 1 : 0,
+      itemId,
+    ]);
   });
 }

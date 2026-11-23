@@ -53,8 +53,8 @@ export async function startFromRoutine(
       const sessionExerciseId = newId();
       await tx.run(
         `INSERT INTO session_exercises (id, session_id, exercise_id, position, exercise_name,
-           target_rest_s, target_sets, target_reps_min, target_reps_max, target_hold_s)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           target_rest_s, target_sets, target_reps_min, target_reps_max, target_hold_s, superset_next)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           sessionExerciseId,
           started.id,
@@ -66,6 +66,7 @@ export async function startFromRoutine(
           item.targetRepsMin,
           item.targetRepsMax,
           item.targetHoldS,
+          item.supersetNext ? 1 : 0,
         ],
       );
       const sets = Math.max(1, item.targetSets ?? 1);

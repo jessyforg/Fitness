@@ -47,6 +47,7 @@ type ExerciseRow = {
   load_mode: LoadMode;
   media_uri: string | null;
   equipment: Equipment;
+  superset_next: number;
   target_sets: number | null;
   target_reps_min: number | null;
   target_reps_max: number | null;
@@ -92,7 +93,7 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
 
   const exerciseRows = await db.all<ExerciseRow>(
     `SELECT se.id, se.exercise_id, se.exercise_name, se.position, se.target_rest_s,
-            e.measure, e.load_mode, e.media_uri, e.equipment, se.target_sets, se.target_reps_min,
+            e.measure, e.load_mode, e.media_uri, e.equipment, se.superset_next, se.target_sets, se.target_reps_min,
             se.target_reps_max, se.target_hold_s
      FROM session_exercises se JOIN exercises e ON e.id = se.exercise_id
      WHERE se.session_id = ? ORDER BY se.position`,
@@ -161,6 +162,7 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
     loadMode: e.load_mode,
     mediaUri: e.media_uri,
     equipment: e.equipment,
+    supersetNext: e.superset_next === 1,
     targetSets: e.target_sets,
     targetRepsMin: e.target_reps_min,
     targetRepsMax: e.target_reps_max,
@@ -371,10 +373,17 @@ export async function addSessionExercises(
 export async function removeSessionExercise(db: Db, sessionExerciseId: string): Promise<void> {
   await write(db, async (tx) => {
     const sessionId = await sessionOfExercise(tx, sessionExerciseId);
-    const removed = await tx.get<{ exercise_id: string }>(
-      'SELECT exercise_id FROM session_exercises WHERE id = ?',
+    const removed = await tx.get<{ exercise_id: string; position: number; superset_next: number }>(
+      'SELECT exercise_id, position, superset_next FROM session_exercises WHERE id = ?',
       [sessionExerciseId],
     );
+    // Removing the last exercise of a superset ends the superset at the one before it.
+    if (removed && removed.superset_next === 0) {
+      await tx.run(
+        'UPDATE session_exercises SET superset_next = 0 WHERE session_id = ? AND position = ?',
+        [sessionId, removed.position - 1],
+      );
+    }
     await tx.run('DELETE FROM session_exercises WHERE id = ?', [sessionExerciseId]);
     const rest = await tx.all<{ id: string }>(
       'SELECT id FROM session_exercises WHERE session_id = ? ORDER BY position',
@@ -384,6 +393,21 @@ export async function removeSessionExercise(db: Db, sessionExerciseId: string): 
       await tx.run('UPDATE session_exercises SET position = ? WHERE id = ?', [position, row.id]);
     }
     await refreshRecords(tx, sessionId, removed ? [removed.exercise_id] : []);
+  });
+}
+
+/** Joins an exercise to the next one in a superset, or takes it out. */
+export async function setSupersetNext(
+  db: Db,
+  sessionExerciseId: string,
+  joined: boolean,
+): Promise<void> {
+  await write(db, async (tx) => {
+    await sessionOfExercise(tx, sessionExerciseId);
+    await tx.run('UPDATE session_exercises SET superset_next = ? WHERE id = ?', [
+      joined ? 1 : 0,
+      sessionExerciseId,
+    ]);
   });
 }
 

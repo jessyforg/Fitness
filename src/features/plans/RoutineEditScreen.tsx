@@ -1,11 +1,23 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, Link2, Plus, Trash2, Unlink2 } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ChipGroup } from '@/components';
 import { useDb, useQuery } from '@/db';
-import { Button, Card, IconButton, NumberField, Screen, spacing, Text, TextField } from '@/design';
+import {
+  Button,
+  Card,
+  IconButton,
+  NumberField,
+  plateTokens,
+  Screen,
+  spacing,
+  Text,
+  TextField,
+  useColors,
+} from '@/design';
+import { supersetPlaces, type SupersetPlace } from '@/domain/supersets';
 import { fromGrams, fromMetres, toGrams, toMetres, type WeightUnit } from '@/domain/units';
 import { listActivityTypes } from '@/features/catalog';
 import { getPreferences } from '@/features/profile/preferencesRepository';
@@ -16,6 +28,7 @@ import {
   getRoutine,
   moveRoutineItem,
   removeRoutineItem,
+  setRoutineItemSuperset,
   updateRoutine,
   updateRoutineItem,
 } from './routineRepository';
@@ -89,6 +102,7 @@ function RoutineForm({ routine }: { routine: Routine }) {
   const [name, setName] = useState(routine.name);
   const [error, setError] = useState<string>();
   const cardio = routine.trackingMode === 'cardio';
+  const places = supersetPlaces(routine.items.map((i) => i.supersetNext));
 
   const save = (action: () => Promise<unknown>) => {
     setError(undefined);
@@ -117,6 +131,12 @@ function RoutineForm({ routine }: { routine: Routine }) {
         <ItemCard
           key={item.id}
           item={item}
+          place={places[index]!}
+          nextName={
+            routine.items[index + 1]?.exerciseId && item.exerciseId
+              ? uniqueName(routine.items, routine.items[index + 1]!)
+              : null
+          }
           name={uniqueName(routine.items, item)}
           first={index === 0}
           last={index === routine.items.length - 1}
@@ -168,6 +188,8 @@ function uniqueName(items: RoutineItem[], item: RoutineItem): string {
 
 function ItemCard({
   item,
+  place,
+  nextName,
   name,
   first,
   last,
@@ -176,6 +198,9 @@ function ItemCard({
   save,
 }: {
   item: RoutineItem;
+  place: SupersetPlace;
+  /** The next exercise, which this one can be joined to in a superset. */
+  nextName: string | null;
   name: string;
   first: boolean;
   last: boolean;
@@ -187,9 +212,16 @@ function ItemCard({
   const set = (patch: ItemTargets) => save(() => updateRoutineItem(db, item.id, patch));
   const byReps = item.measure === 'reps_weight' || item.measure === 'reps';
   const timed = item.measure === 'hold' || item.measure === 'duration';
+  const colors = useColors();
+  const tone = place.index !== null ? colors[plateTokens[place.index % plateTokens.length]!] : null;
 
   return (
-    <Card style={styles.card}>
+    <Card style={[styles.card, tone ? { borderLeftWidth: 4, borderLeftColor: tone } : null]}>
+      {place.label && place.first ? (
+        <Text variant="label" style={{ color: tone ?? undefined }}>
+          {`Superset ${place.label}`}
+        </Text>
+      ) : null}
       <View style={styles.header}>
         <Text variant="heading" style={styles.flex}>
           {name}
@@ -350,6 +382,19 @@ function ItemCard({
           </Field>
         </View>
       )}
+      {nextName ? (
+        <Button
+          label={item.supersetNext ? 'Unlink from next' : 'Superset with next'}
+          accessibilityLabel={
+            item.supersetNext
+              ? `Unlink ${name} from ${nextName}`
+              : `Superset ${name} with ${nextName}`
+          }
+          icon={item.supersetNext ? Unlink2 : Link2}
+          variant="ghost"
+          onPress={() => save(() => setRoutineItemSuperset(db, item.id, !item.supersetNext))}
+        />
+      ) : null}
     </Card>
   );
 }

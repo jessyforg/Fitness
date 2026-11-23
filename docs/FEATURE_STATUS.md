@@ -51,6 +51,7 @@ Phase 2 to 8 items are covered by automated tests and the Android bundle builds,
 | Tracking   | Plate calculator and warm-up sets                    | Tested (device check pending)                                    | 10a          |
 | Insights   | Sets per muscle group                                | Tested (device check pending)                                    | 10a          |
 | Insights   | Monthly report                                       | Tested (device check pending)                                    | 10a          |
+| Tracking   | Supersets (workouts and routines)                    | Tested (device check pending)                                    | 10b          |
 
 ## Phase 8 changes
 
@@ -91,3 +92,4 @@ Phase 2 to 8 items are covered by automated tests and the Android bundle builds,
 - **Plates and warm-up (10a):** a calculator button on every lifting exercise in a workout opens a sheet: the working weight (the heaviest set entered), the plates for each side drawn in competition colours (barbells only), and warm-up sets from a preset (Light, Standard, Thorough) that "Add N warm-up sets" puts before the working sets. Bar weight and owned plates are saved per unit. Warm-ups show "W"; working sets keep their own numbers 1, 2, 3.
 - **Sets per muscle group (10a):** Insights → Progress, for this week, month or year: completed working sets per primary muscle.
 - **Monthly report (10a):** Insights → Progress → Monthly report: sessions, active time, active days, lifted and distance with the change from the previous month, the month's records, most trained exercises and sets per muscle; previous and next month.
+- **Supersets (10b):** "Superset" under an exercise joins it to the next one (in a workout or in the routine editor); "Unlink" separates them. A superset's exercises share a coloured edge and a "Superset A" label, and the rest timer starts only after a set of the last exercise in it. Routines carry their supersets into the workouts started from them, and duplicated or adopted routines keep them.
