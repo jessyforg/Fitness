@@ -99,3 +99,13 @@ Added at the owner's request after Phase 3. Plan: [docs/superpowers/plans/2026-1
 - **Limitations:** iOS build and store submission are documented, not performed.
 - **Decisions (owner, 2026-11-20):** local Gradle build on the PC (not EAS); keep the package `com.fittrack.app`; add `expo-splash-screen` and `expo-system-ui`.
 - **Status:** complete (2026-11-21). versionCode 1 was installed on the owner's phone (Xiaomi, Android 15) and the smoke test passed; versionCodes 3 and 4 were installed over it as updates and the owner confirmed all data was kept. Steps and checklist: `docs/RELEASE.md`.
+
+## Phase 10 — Features chosen from Hevy, and the "Iron & plates" redesign
+
+Owner request 2026-11-23: research Hevy (free and Pro), choose features, build them all, and make the app more polished. Owner decisions: "Iron & plates" look with Barlow Semi Condensed; light theme; progress photos backed up separately from the data backup; one branch (`feature/phase-10`) with a commit per phase, no merge or version bump until the owner reviews. Built in the order 10c, 10a, 10b, 10d, 10e, because every later phase adds UI that should be built on the theme once.
+
+- **10c — Theme and redesign.** Light and dark palettes, Appearance setting, theme hooks, shared `Stat`, `SectionHeader`, `Sheet`, pill buttons, week strip on Home, plate-coloured activity tones, new icons. Design record: [DESIGN.md](DESIGN.md). Acceptance: every screen draws from the active palette (enforced by `consistency.test.ts`), both palettes pass the contrast tests.
+- **10a — Gym tools and analytics (no new dependencies).** Plate calculator and warm-up sets (sheet on each lifting exercise; bar and owned plates and warm-up preset saved in `app_settings`), sets per muscle group (Insights), monthly report (`/report/YYYY-MM`). Acceptance: calculations unit-tested in `src/domain/plates.ts` and `warmup.ts`; report figures match fixtures.
+- **10b — Supersets.** Planned.
+- **10d — Rest alert and progress photos.** Planned (new dependencies).
+- **10e — Muscle heatmap.** Planned (body outline artwork drawn for this project).

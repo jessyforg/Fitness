@@ -104,6 +104,10 @@ Distance and duration can be entered by hand. GPS is out of scope.
 - Destructive actions ask for confirmation.
 - One shared design system: tokens and reusable components.
 
+## Phase 10 additions (owner approved 2026-11-23)
+
+Chosen from a review of Hevy's free and Pro features: plate calculator, warm-up set calculator, supersets, sets per muscle group, muscle heatmap, monthly report, rest-timer alert when the phone is locked, progress photos (backed up separately), and a light theme. Hevy features that stay out of scope are those in the list below (social feed, accounts and sync, wearables, AI coaching, the coach platform, subscriptions).
+
 ## Out of scope for the MVP
 
 AI workout generation, coaching or recommendations; nutrition and calorie tracking; social features and messaging; online accounts; cloud sync; subscriptions; paid APIs; GPS route recording; advanced wearable integration; trainer or gym management; leaderboards.

@@ -15,3 +15,4 @@ export * from './navigation';
 export * from './SectionHeader';
 export * from './Stat';
 export * from './trackingTone';
+export * from './Sheet';

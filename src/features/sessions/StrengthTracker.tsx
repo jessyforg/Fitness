@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Plus, Timer, Trash2 } from 'lucide-react-native';
+import { Calculator, Plus, Timer, Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Pressable, Vibration, View } from 'react-native';
 
@@ -38,6 +38,7 @@ import {
 import type { PreviousSet, SessionDetail, SessionExercise, SessionSet } from './types';
 import { NotesField, SaveError, type Save, useSave } from './trackerParts';
 import { useNow } from './useNow';
+import { WeightToolsSheet } from './WeightToolsSheet';
 
 /** Read the clock only in event handlers (React Compiler treats Date.now as impure). */
 const currentTime = () => Date.now();
@@ -137,9 +138,14 @@ export function ExerciseCard({
   const [confirm, setConfirm] = useState<
     { kind: 'set'; set: SessionSet } | { kind: 'exercise' } | null
   >(null);
+  const [tools, setTools] = useState(false);
 
   const target = formatTarget(exercise);
   const lifted = liftedGrams(exercise.sets);
+  const lifting = exercise.measure === 'reps_weight' && exercise.loadMode === 'external';
+  // Warm-ups show "W"; working sets are numbered 1, 2, 3 on their own.
+  let working = 0;
+  const numbers = exercise.sets.map((s) => (s.setKind === 'warmup' ? 0 : ++working));
 
   return (
     <Card style={styles.card}>
@@ -160,6 +166,13 @@ export function ExerciseCard({
             </Text>
           ) : null}
         </View>
+        {lifting ? (
+          <IconButton
+            icon={Calculator}
+            accessibilityLabel={`Plates and warm-up for ${exercise.name}`}
+            onPress={() => setTools(true)}
+          />
+        ) : null}
         <IconButton
           icon={Trash2}
           accessibilityLabel={`Remove ${exercise.name} from this session`}
@@ -171,7 +184,8 @@ export function ExerciseCard({
       {exercise.sets.map((set, index) => (
         <SetRow
           key={set.id}
-          number={index + 1}
+          number={numbers[index]!}
+          warmupNumber={index + 1}
           set={set}
           previous={previous.data?.[index] ?? null}
           exercise={exercise}
@@ -213,6 +227,15 @@ export function ExerciseCard({
         }}
         onCancel={() => setConfirm(null)}
       />
+      {tools ? (
+        <WeightToolsSheet
+          exercise={exercise}
+          unit={unit}
+          visible
+          onClose={() => setTools(false)}
+          save={save}
+        />
+      ) : null}
     </Card>
   );
 }
@@ -271,6 +294,7 @@ function SetTableHeader({ exercise, unit }: { exercise: SessionExercise; unit: W
  */
 function SetRow({
   number,
+  warmupNumber,
   set,
   previous,
   exercise,
@@ -278,7 +302,10 @@ function SetRow({
   save,
   onRemove,
 }: {
+  /** Working-set number; 0 for a warm-up. */
   number: number;
+  /** Position among all sets, which names a warm-up for screen readers. */
+  warmupNumber: number;
   set: SessionSet;
   previous: PreviousSet | null;
   exercise: SessionExercise;
@@ -295,7 +322,10 @@ function SetRow({
   // Two decimals so fractional plates (1.25 kg, 0.25 lb) show exactly as entered.
   const displayWeight =
     set.weightG === null ? null : Math.round(fromGrams(set.weightG, unit) * 100) / 100;
-  const name = `${exercise.name} set ${number}`;
+  const name =
+    set.setKind === 'warmup'
+      ? `${exercise.name} warm-up set ${warmupNumber}`
+      : `${exercise.name} set ${number}`;
   const previousText = previous ? formatSet(previous, unit) : null;
 
   const toggleDone = () => {

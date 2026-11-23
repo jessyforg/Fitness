@@ -1,4 +1,4 @@
-import type { ExerciseMeasure, TrackingMode } from '@/domain/catalog';
+import type { Equipment, ExerciseMeasure, TrackingMode } from '@/domain/catalog';
 import type { IntervalTimer } from '@/domain/intervals';
 import type { LoadMode } from '@/domain/loadMode';
 
@@ -46,6 +46,7 @@ export type SessionExercise = {
   measure: ExerciseMeasure;
   loadMode: LoadMode;
   mediaUri: string | null;
+  equipment: Equipment;
   /** Targets copied from the routine the session was started from. */
   targetSets: number | null;
   targetRepsMin: number | null;

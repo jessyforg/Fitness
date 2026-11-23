@@ -203,3 +203,14 @@ export async function recentRecords(db: Db, since: number, limit: number): Promi
   );
   return rows.map(toRecord);
 }
+
+/** Records set in finished sessions dated from `start` (inclusive) to `end` (exclusive). */
+export async function recordsBetween(db: Db, start: string, end: string): Promise<StoredRecord[]> {
+  const rows = await db.all<Row>(
+    `${SELECT} JOIN sessions s ON s.id = r.session_id
+     WHERE s.status = 'completed' AND s.local_date >= ? AND s.local_date < ?
+     ORDER BY r.achieved_at DESC, name`,
+    [start, end],
+  );
+  return rows.map(toRecord);
+}

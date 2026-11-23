@@ -1,6 +1,6 @@
 # Feature status
 
-Last updated: 2026-11-21 (Phase 9 complete).
+Last updated: 2026-11-23 (Phase 10 in progress on `feature/phase-10`).
 
 Legend:
 
@@ -46,6 +46,11 @@ Phase 2 to 8 items are covered by automated tests and the Android bundle builds,
 | Release    | App icon, splash, identifiers, permissions           | Implemented (shown only in the standalone build)                 | 9            |
 | Release    | Signed release APK build (local)                     | Installed on the owner's phone; updates keep data (v1 → v3 → v4) | 9            |
 | Release    | Public release checklist                             | Written (docs/RELEASE.md)                                        | 9            |
+| Design     | Light and dark themes, Appearance setting            | Tested (device check pending)                                    | 10c          |
+| Design     | "Iron & plates" redesign (docs/DESIGN.md)            | Tested (device check pending; not yet seen on a phone)           | 10c          |
+| Tracking   | Plate calculator and warm-up sets                    | Tested (device check pending)                                    | 10a          |
+| Insights   | Sets per muscle group                                | Tested (device check pending)                                    | 10a          |
+| Insights   | Monthly report                                       | Tested (device check pending)                                    | 10a          |
 
 ## Phase 8 changes
 
@@ -78,3 +83,11 @@ Phase 2 to 8 items are covered by automated tests and the Android bundle builds,
 ## Workout set table (2026-11-21, owner request)
 
 - Strength and mobility workouts show each exercise as a compact table, one row per set: SET · PREVIOUS · KG (or +KG / −KG / SEC) · REPS · ✓, in the style common to workout loggers. Inputs are small boxes with no −/+ buttons (`NumberField compact`). Tapping the previous value copies last time's set into the row; tapping the set number asks to remove it; ticking turns the row green (`doneSurface`) and gives a short vibration. Warm-up sets show "W". A Volume · Sets strip replaces the Total lifted card. The separate "Last time: …" line under each exercise was removed (2026-11-21); the PREVIOUS column shows it per set.
+
+## Phase 10 (2026-11-23, owner request; branch `feature/phase-10`)
+
+- **Theme (10c):** Profile → Appearance: System, Light or Dark, applied at once. Both palettes are contrast-tested. Titles and figures use Barlow Semi Condensed.
+- **Redesign (10c):** pill-shaped buttons; section titles above cards with "All …" links; Home has today's date, a week strip (a filled plate for each day trained) and larger figures; history rows and Track categories carry their activity's plate colour; the selected tab sits on a soft pill; workout exercises show their drawing; new icon and splash colours. Not yet checked on the phone.
+- **Plates and warm-up (10a):** a calculator button on every lifting exercise in a workout opens a sheet: the working weight (the heaviest set entered), the plates for each side drawn in competition colours (barbells only), and warm-up sets from a preset (Light, Standard, Thorough) that "Add N warm-up sets" puts before the working sets. Bar weight and owned plates are saved per unit. Warm-ups show "W"; working sets keep their own numbers 1, 2, 3.
+- **Sets per muscle group (10a):** Insights → Progress, for this week, month or year: completed working sets per primary muscle.
+- **Monthly report (10a):** Insights → Progress → Monthly report: sessions, active time, active days, lifted and distance with the change from the previous month, the month's records, most trained exercises and sets per muscle; previous and next month.

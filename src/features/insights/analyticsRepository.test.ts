@@ -22,7 +22,10 @@ import {
   loggedExercises,
   scheduledSince,
   sessionFacts,
+  setsPerMuscle,
   strengthSeries,
+  topExercises,
+  volumeBetween,
 } from './analyticsRepository';
 
 const BENCH = 'builtin:exercise:barbell-bench-press';
@@ -110,4 +113,68 @@ test('scheduled activities feed the completion rate', async () => {
   await finishSession(db, session.id, at('2026-11-01') + 60_000);
   const rows = await scheduledSince(db, '2026-10-01');
   expect(completionRate(rows, '2026-11-10')).toEqual({ completed: 1, total: 2, rate: 0.5 });
+});
+
+describe('setsPerMuscle', () => {
+  test('counts completed working sets by primary muscle, within the dates', async () => {
+    const db = await createTestDb();
+    await bench(db, '2026-11-16', [
+      [40, 8, 'warmup'],
+      [60, 8],
+      [60, 8],
+    ]);
+    await bench(db, '2026-11-18', [[62.5, 6]]);
+    await bench(db, '2026-11-25', [[65, 5]]); // after the range
+    // An unfinished set in a finished session does not count.
+    const s = await startSession(db, {
+      activityTypeId: 'builtin:activity:weight-training',
+      now: at('2026-11-17'),
+      offsetMinutes: 0,
+    });
+    await addSessionExercise(db, s.id, 'builtin:exercise:barbell-back-squat');
+    await finishSession(db, s.id, at('2026-11-17') + 600_000);
+
+    expect(await setsPerMuscle(db, '2026-11-16', '2026-11-23')).toEqual([
+      { muscle: 'chest', sets: 3 },
+    ]);
+  });
+
+  test('an in-progress session does not count', async () => {
+    const db = await createTestDb();
+    const s = await startSession(db, {
+      activityTypeId: 'builtin:activity:weight-training',
+      now: at('2026-11-16'),
+      offsetMinutes: 0,
+    });
+    const exId = await addSessionExercise(db, s.id, BENCH);
+    const [set] = (await getSessionDetail(db, s.id))!.exercises[0]!.sets;
+    await setCompleted(db, set!.id, at('2026-11-16'));
+    expect(exId).toBeTruthy();
+    expect(await setsPerMuscle(db, '2026-11-16', '2026-11-23')).toEqual([]);
+  });
+});
+
+describe('month totals', () => {
+  test('volume counts completed working sets with ordinary load, within the dates', async () => {
+    const db = await createTestDb();
+    await bench(db, '2026-11-02', [
+      [40, 10, 'warmup'],
+      [60, 8],
+      [60, 8],
+    ]);
+    await bench(db, '2026-12-01', [[100, 1]]);
+    expect(await volumeBetween(db, '2026-11-01', '2026-12-01')).toBe(2 * 60_000 * 8);
+    expect(await volumeBetween(db, '2026-10-01', '2026-11-01')).toBe(0);
+  });
+
+  test('top exercises by completed working sets', async () => {
+    const db = await createTestDb();
+    await bench(db, '2026-11-02', [
+      [60, 8],
+      [60, 8],
+    ]);
+    expect(await topExercises(db, '2026-11-01', '2026-12-01', 5)).toEqual([
+      { exerciseId: BENCH, name: 'Barbell bench press', sets: 2 },
+    ]);
+  });
 });

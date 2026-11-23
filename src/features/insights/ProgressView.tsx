@@ -32,6 +32,8 @@ import {
   sessionFacts,
   strengthSeries,
 } from './analyticsRepository';
+import { MonthlyReportLink } from './MonthlyReport';
+import { MuscleSetsCard } from './MuscleSets';
 
 const PERIODS: { value: PeriodKind; label: string; previous: string }[] = [
   { value: 'week', label: 'This week', previous: 'last week' },
@@ -56,6 +58,8 @@ export function ProgressView() {
   return (
     <>
       <PeriodSummary facts={facts.data} prefs={prefs.data} today={today} />
+      <MonthlyReportLink today={today} />
+      <MuscleSetsCard today={today} weekStartsOn={prefs.data.weekStartsOn} />
       <WeeklyChart facts={facts.data} prefs={prefs.data} today={today} />
       <Consistency facts={facts.data} prefs={prefs.data} today={today} />
       <StrengthProgress prefs={prefs.data} />

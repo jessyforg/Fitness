@@ -1,6 +1,6 @@
 import { notifyChange } from '@/db/changes';
 import type { Db, SqlValue } from '@/db/driver';
-import type { ExerciseMeasure, TrackingMode } from '@/domain/catalog';
+import type { Equipment, ExerciseMeasure, TrackingMode } from '@/domain/catalog';
 import type { LoadMode } from '@/domain/loadMode';
 import { newId } from '@/lib/ids';
 
@@ -46,6 +46,7 @@ type ExerciseRow = {
   measure: ExerciseMeasure;
   load_mode: LoadMode;
   media_uri: string | null;
+  equipment: Equipment;
   target_sets: number | null;
   target_reps_min: number | null;
   target_reps_max: number | null;
@@ -91,7 +92,7 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
 
   const exerciseRows = await db.all<ExerciseRow>(
     `SELECT se.id, se.exercise_id, se.exercise_name, se.position, se.target_rest_s,
-            e.measure, e.load_mode, e.media_uri, se.target_sets, se.target_reps_min,
+            e.measure, e.load_mode, e.media_uri, e.equipment, se.target_sets, se.target_reps_min,
             se.target_reps_max, se.target_hold_s
      FROM session_exercises se JOIN exercises e ON e.id = se.exercise_id
      WHERE se.session_id = ? ORDER BY se.position`,
@@ -159,6 +160,7 @@ export async function getSessionDetail(db: Db, id: string): Promise<SessionDetai
     measure: e.measure,
     loadMode: e.load_mode,
     mediaUri: e.media_uri,
+    equipment: e.equipment,
     targetSets: e.target_sets,
     targetRepsMin: e.target_reps_min,
     targetRepsMax: e.target_reps_max,
@@ -431,6 +433,52 @@ export async function addSet(db: Db, sessionExerciseId: string): Promise<string>
     );
     await refreshRecords(tx, sessionId);
     return id;
+  });
+}
+
+/**
+ * Inserts warm-up sets after any warm-ups already there and before the working sets, in one
+ * write. Their load mode follows the exercise's sets.
+ */
+export async function addWarmupSets(
+  db: Db,
+  sessionExerciseId: string,
+  sets: { weightG: number; reps: number }[],
+): Promise<void> {
+  if (sets.length === 0) return;
+  for (const set of sets) {
+    checkCount('Reps', set.reps, 1000);
+    checkCount('Weight', set.weightG, 1_000_000);
+  }
+  await write(db, async (tx) => {
+    const sessionId = await sessionOfExercise(tx, sessionExerciseId);
+    const existing = await tx.all<SetRow>(
+      'SELECT * FROM session_sets WHERE session_exercise_id = ? ORDER BY position',
+      [sessionExerciseId],
+    );
+    const loadMode =
+      existing[0]?.load_mode ??
+      (await tx.get<{ load_mode: LoadMode }>(
+        `SELECT e.load_mode FROM session_exercises se JOIN exercises e ON e.id = se.exercise_id
+         WHERE se.id = ?`,
+        [sessionExerciseId],
+      ))!.load_mode;
+    // New warm-ups go after the leading warm-ups.
+    let at = 0;
+    while (existing[at]?.set_kind === 'warmup') at += 1;
+    const insertAt = existing[at]?.position ?? (existing.at(-1)?.position ?? -1) + 1;
+    await tx.run(
+      'UPDATE session_sets SET position = position + ? WHERE session_exercise_id = ? AND position >= ?',
+      [sets.length, sessionExerciseId, insertAt],
+    );
+    for (const [i, set] of sets.entries()) {
+      await tx.run(
+        `INSERT INTO session_sets (id, session_exercise_id, position, set_kind, load_mode, reps, weight_g)
+         VALUES (?, ?, ?, 'warmup', ?, ?, ?)`,
+        [newId(), sessionExerciseId, insertAt + i, loadMode, set.reps, set.weightG],
+      );
+    }
+    await refreshRecords(tx, sessionId);
   });
 }
 
