@@ -1,18 +1,11 @@
 import { Stack } from 'expo-router';
 
-import { colors } from '@/design';
+import { useStackScreenOptions } from '@/design';
 
 export default function LibraryLayout() {
+  const screenOptions = useStackScreenOptions();
   return (
-    <Stack
-      screenOptions={{
-        headerShown: true,
-        headerStyle: { backgroundColor: colors.surface },
-        headerTintColor: colors.textPrimary,
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: colors.bg },
-      }}
-    >
+    <Stack screenOptions={screenOptions}>
       <Stack.Screen name="index" options={{ title: 'Exercise library' }} />
       <Stack.Screen name="[id]" options={{ title: 'Exercise' }} />
       <Stack.Screen name="new" options={{ title: 'New exercise' }} />

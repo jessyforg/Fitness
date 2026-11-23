@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Text } from './Text';
-import { colors, spacing, touchTarget } from './tokens';
+import { makeStyles } from './theme';
+import { spacing, touchTarget } from './tokens';
 
 export type ListRowProps = {
   title: string;
@@ -13,6 +14,7 @@ export type ListRowProps = {
 };
 
 export function ListRow({ title, subtitle, left, right, onPress }: ListRowProps) {
+  const styles = useStyles();
   const content = (
     <>
       {left}
@@ -37,7 +39,7 @@ export function ListRow({ title, subtitle, left, right, onPress }: ListRowProps)
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   row: {
     minHeight: touchTarget,
     flexDirection: 'row',
@@ -46,5 +48,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   text: { flex: 1 },
-  pressed: { backgroundColor: colors.surfaceRaised },
-});
+  pressed: { backgroundColor: c.surfaceRaised },
+}));

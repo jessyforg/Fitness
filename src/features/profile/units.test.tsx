@@ -17,3 +17,14 @@ test('Profile lets you choose pounds and miles', async () => {
     await screen.findByRole('button', { name: 'Distance unit: mi', selected: true }),
   ).toBeOnTheScreen();
 });
+
+test('Appearance switches between system, light and dark, and is saved', async () => {
+  await renderRouter(APP_DIR, { initialUrl: '/profile' });
+  expect(await screen.findByRole('button', { name: 'Appearance: System' })).toBeSelected();
+  await fireEvent.press(screen.getByRole('button', { name: 'Appearance: Light' }));
+  expect(
+    await screen.findByRole('button', { name: 'Appearance: Light', selected: true }),
+  ).toBeOnTheScreen();
+  // The screen is now drawn with the light palette.
+  expect(screen.getByTestId('screen-root')).toHaveStyle({ backgroundColor: '#F2F3F5' });
+});

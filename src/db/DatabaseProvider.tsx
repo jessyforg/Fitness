@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { View } from 'react-native';
 
 import { ErrorState, LoadingState } from '@/components';
-import { colors } from '@/design';
+import { useColors } from '@/design';
 
 import type { Db } from './driver';
 import { openExpoDb } from './expoDriver';
@@ -22,6 +22,7 @@ export type DatabaseProviderProps = {
 
 /** Opens and migrates the database before rendering the app; offers a retry if that fails. */
 export function DatabaseProvider({ open = openExpoDb, children }: DatabaseProviderProps) {
+  const colors = useColors();
   const [state, setState] = useState<State>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 

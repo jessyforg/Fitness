@@ -1,31 +1,35 @@
 import { Dumbbell, Play, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { EmptyState, ErrorState, LoadingState } from '@/components';
 import {
   Button,
   Card,
   Chip,
-  colors,
   type ColorToken,
   ConfirmDialog,
   iconSize,
   ListRow,
+  makeStyles,
   NumberField,
   typography,
   radii,
   Screen,
   spacing,
+  palettes,
+  useColors,
   Text,
   type TextVariant,
 } from '@/design';
 
-const swatches = Object.keys(colors) as ColorToken[];
+const swatches = Object.keys(palettes.dark) as ColorToken[];
 const variants = Object.keys(typography) as TextVariant[];
 
 /** Development-only page showing every design-system primitive in each state. */
 export default function GalleryScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const [weight, setWeight] = useState<number | null>(62.5);
   const [chip, setChip] = useState('Strength');
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -141,6 +145,7 @@ export default function GalleryScreen() {
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.section}>
       <Text variant="heading" accessibilityRole="header">
@@ -151,7 +156,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   section: { gap: spacing.md },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
@@ -160,6 +165,6 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: c.border,
   },
-});
+}));

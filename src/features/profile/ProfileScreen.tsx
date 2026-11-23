@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
 import { ChevronRight, Database, LayoutGrid, Ruler, Target } from 'lucide-react-native';
 
-import { Card, colors, iconSize, ListRow, Screen } from '@/design';
+import { Card, iconSize, ListRow, Screen, useColors } from '@/design';
 
+import { AppearanceCard } from './AppearanceCard';
 import { ProfileCard } from './ProfileCard';
 import { UnitsCard } from './UnitsCard';
 
 export default function ProfileScreen() {
+  const colors = useColors();
   return (
     <Screen title="Profile">
       <Card>
@@ -34,6 +36,7 @@ export default function ProfileScreen() {
       </Card>
       <ProfileCard />
       <UnitsCard />
+      <AppearanceCard />
       {__DEV__ ? (
         <Card>
           <ListRow

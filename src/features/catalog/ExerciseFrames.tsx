@@ -1,12 +1,13 @@
 import { Dumbbell } from 'lucide-react-native';
-import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Linking, Pressable, View } from 'react-native';
 
-import { colors, iconSize, touchTarget, radii, spacing, Text } from '@/design';
+import { iconSize, makeStyles, touchTarget, radii, spacing, useColors, Text } from '@/design';
 
 import { exerciseFrames, MEDIA_CREDIT } from './exerciseMedia';
 
 /** The three movement frames of an exercise. The licence credit is in the library footer. */
 export function ExerciseFrames({ name, mediaUri }: { name: string; mediaUri: string | null }) {
+  const styles = useStyles();
   const frames = exerciseFrames(mediaUri);
   if (!frames) return null;
 
@@ -35,6 +36,7 @@ export function ExerciseFrames({ name, mediaUri }: { name: string; mediaUri: str
  * changed, and the licence (tapping opens it). Shown once, at the end of the exercise library.
  */
 export function DrawingCreditLine() {
+  const styles = useStyles();
   const text = `Exercise drawings: ${MEDIA_CREDIT.creator}, after ${MEDIA_CREDIT.adaptedFrom}, resized, ${MEDIA_CREDIT.licence}`;
   return (
     <View style={styles.creditRow}>
@@ -68,6 +70,8 @@ export function DrawingCreditLine() {
 
 /** List thumbnail: the first frame, or a neutral icon. Decorative, so hidden from screen readers. */
 export function ExerciseThumbnail({ mediaUri }: { mediaUri: string | null }) {
+  const styles = useStyles();
+  const colors = useColors();
   const first = exerciseFrames(mediaUri)?.[0];
   return (
     <View
@@ -89,15 +93,15 @@ export function ExerciseThumbnail({ mediaUri }: { mediaUri: string | null }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   container: { gap: spacing.sm },
   // Three equal squares; on very narrow screens they shrink rather than wrap unevenly.
   frames: { flexDirection: 'row', gap: spacing.sm },
   frame: {
     flex: 1,
     aspectRatio: 1,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
+    backgroundColor: c.surface,
+    borderColor: c.border,
     borderWidth: 1,
     borderRadius: radii.md,
     padding: spacing.xs,
@@ -110,9 +114,9 @@ const styles = StyleSheet.create({
     width: touchTarget,
     height: touchTarget,
     borderRadius: radii.sm,
-    backgroundColor: colors.surface,
+    backgroundColor: c.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   thumbImage: { width: touchTarget - 4, height: touchTarget - 4 },
-});
+}));

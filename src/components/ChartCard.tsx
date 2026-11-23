@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { BarChart, LineChart } from 'react-native-gifted-charts';
 
-import { Button, Card, colors, radii, spacing, Text, typography } from '@/design';
+import { Button, Card, makeStyles, typography, radii, spacing, useColors, Text } from '@/design';
 
 export type ChartPoint = {
   /** Short axis label; empty to skip a crowded label. */
@@ -32,6 +32,8 @@ const Y_AXIS_WIDTH = 44;
  * lists every plotted number, so nothing depends on reading the chart.
  */
 export function ChartCard({ title, subtitle, kind, points, formatAxis }: ChartCardProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const [width, setWidth] = useState(0);
   const [showValues, setShowValues] = useState(false);
   const last = points.at(-1);
@@ -149,10 +151,10 @@ function lineOffset(points: ChartPoint[]) {
   return { yAxisOffset: offset, maxValue: max - offset + (max - min) * 0.1 };
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   card: { gap: spacing.sm },
   plot: { minHeight: HEIGHT + spacing.xl, overflow: 'hidden' },
-  axisText: { ...typography.caption, color: colors.textMuted },
+  axisText: { ...typography.caption, color: c.textMuted },
   row: { flexDirection: 'row', gap: spacing.sm },
   flex: { flex: 1 },
-});
+}));

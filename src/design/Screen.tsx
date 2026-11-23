@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from './Text';
-import { colors, spacing } from './tokens';
+import { makeStyles } from './theme';
+import { spacing } from './tokens';
 
 export type ScreenProps = {
   title?: string;
+  /** One quiet line under the title (today's date on Home). */
+  subtitle?: string;
   scroll?: boolean;
   /**
    * Pad content above the system navigation bar. Use on full-screen (stack) pages;
@@ -17,7 +20,14 @@ export type ScreenProps = {
 };
 
 /** Page container: safe area, theme background, keyboard avoidance, optional title. */
-export function Screen({ title, scroll = true, bottomSafeArea = false, children }: ScreenProps) {
+export function Screen({
+  title,
+  subtitle,
+  scroll = true,
+  bottomSafeArea = false,
+  children,
+}: ScreenProps) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const contentStyle = [
     styles.content,
@@ -26,16 +36,19 @@ export function Screen({ title, scroll = true, bottomSafeArea = false, children 
   const body = (
     <>
       {title ? (
-        <Text variant="display" accessibilityRole="header" style={styles.title}>
-          {title}
-        </Text>
+        <View style={styles.title}>
+          <Text variant="display" accessibilityRole="header">
+            {title}
+          </Text>
+          {subtitle ? <Text color="textSecondary">{subtitle}</Text> : null}
+        </View>
       ) : null}
       {children}
     </>
   );
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
+    <SafeAreaView testID="screen-root" edges={['top', 'left', 'right']} style={styles.safe}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -58,9 +71,9 @@ export function Screen({ title, scroll = true, bottomSafeArea = false, children 
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+const useStyles = makeStyles((c) => ({
+  safe: { flex: 1, backgroundColor: c.bg },
   flex: { flex: 1 },
   content: { flexGrow: 1, padding: spacing.lg, gap: spacing.lg },
-  title: { marginBottom: spacing.xs },
-});
+  title: { marginTop: spacing.sm, marginBottom: spacing.xs },
+}));

@@ -2,18 +2,18 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { Pause, Play, Plus, SkipForward } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, Vibration, View } from 'react-native';
+import { AccessibilityInfo, Vibration, View } from 'react-native';
 
 import { useDb } from '@/db';
 import {
   Button,
   Card,
   CheckButton,
-  colors,
+  makeStyles,
   NumberField,
+  touchTarget,
   spacing,
   Text,
-  touchTarget,
 } from '@/design';
 import { intervalClock, type IntervalClock as Clock, type IntervalPhase } from '@/domain/intervals';
 import { formatDuration } from '@/domain/workout';
@@ -74,6 +74,7 @@ function RunningIntervals({ session, save }: { session: SessionDetail; save: Sav
 }
 
 function IntervalSetup({ session, save }: { session: SessionDetail; save: Save }) {
+  const styles = useStyles();
   const db = useDb();
   const [values, setValues] = useState({
     rounds: session.intervals?.rounds ?? 8,
@@ -160,6 +161,7 @@ function IntervalClock({
   save: Save;
   clock: Clock;
 }) {
+  const styles = useStyles();
   const db = useDb();
   const intervals = session.intervals!;
   const phaseKey = `${clock.phase}-${clock.round}`;
@@ -256,6 +258,7 @@ function Circuit({
   save: Save;
   clock: Clock | null;
 }) {
+  const styles = useStyles();
   const db = useDb();
   const round = clock?.round ?? 1;
   const nameCounts = new Map<string, number>();
@@ -303,10 +306,10 @@ function Circuit({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   card: { gap: spacing.md },
   clock: { alignItems: 'center' },
-  clockWork: { borderColor: colors.accent },
+  clockWork: { borderColor: c.accent },
   // Full width so adjustsFontSizeToFit shrinks the countdown instead of clipping it.
   timer: { alignSelf: 'stretch', textAlign: 'center' },
   controls: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'stretch' },
@@ -317,4 +320,4 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     minHeight: touchTarget,
   },
-});
+}));

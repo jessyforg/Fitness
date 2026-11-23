@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { BookOpen, ChevronRight } from 'lucide-react-native';
 
-import { Card, colors, iconSize, ListRow } from '@/design';
+import { Card, iconSize, ListRow, useColors } from '@/design';
 
 /** Entry point to the exercise library, shown on the Track and Plans tabs. */
 export function LibraryEntryCard() {
+  const colors = useColors();
   return (
     <Card>
       <ListRow

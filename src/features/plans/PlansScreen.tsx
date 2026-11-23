@@ -9,12 +9,12 @@ import {
   Button,
   Card,
   Chip,
-  colors,
   ConfirmDialog,
   iconSize,
   ListRow,
   Screen,
   spacing,
+  useColors,
   Text,
 } from '@/design';
 import { addDays } from '@/domain/dates';
@@ -73,6 +73,7 @@ export default function PlansScreen() {
 }
 
 function Programs() {
+  const colors = useColors();
   const [level, setLevel] = useState<ProgramLevel>();
   const [days, setDays] = useState<number>();
   const [equipment, setEquipment] = useState<ProgramEquipment>();
@@ -183,6 +184,7 @@ function ActiveProgramCard() {
 }
 
 function Routines() {
+  const colors = useColors();
   const routines = useQuery((db) => listRoutines(db), [], ['routines']);
   return (
     <>

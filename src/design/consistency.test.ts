@@ -51,3 +51,12 @@ test('no new hand-made pressables outside the shared components', () => {
     .filter((f) => !ROW_PRESSABLES.has(f));
   expect(offenders).toEqual([]);
 });
+
+/** Light and dark themes switch live, so colours come from useColors() or makeStyles(). */
+test('screens take colours from the theme, never a fixed value', () => {
+  const offenders = screens.filter((f) => {
+    const src = readFileSync(f, 'utf8');
+    return /#[0-9a-fA-F]{3,8}\b['"]/.test(src) || /StyleSheet\.create\([^)]*colors\./s.test(src);
+  });
+  expect(offenders.map(rel)).toEqual([]);
+});

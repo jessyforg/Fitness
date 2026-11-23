@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.fittrack.app"
@@ -42,7 +42,8 @@
         }
       ],
       "./plugins/withReleaseSigning",
-      "./plugins/withAndroidNativeBuild"
+      "./plugins/withAndroidNativeBuild",
+      "expo-font"
     ],
     "scheme": "fittrack",
     "backgroundColor": "#0B0D10",

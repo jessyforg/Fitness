@@ -1,11 +1,12 @@
 import { Minus, Plus, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 
 import { parseDecimal } from '@/lib/parseDecimal';
 
 import { Text } from './Text';
-import { colors, iconSize, radii, spacing, stateOpacity, touchTarget, typography } from './tokens';
+import { makeStyles, useColors } from './theme';
+import { iconSize, radii, spacing, stateOpacity, touchTarget, typography } from './tokens';
 
 export type NumberFieldProps = {
   label: string;
@@ -59,6 +60,8 @@ export function NumberField({
   commitOnBlur = false,
   compact = false,
 }: NumberFieldProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const spokenName = accessibilityLabel ?? (unit ? `${label} in ${unit}` : label);
   // The text is the source of truth while the user edits: it keeps partial entries such as
   // "62," and is never overwritten by a value that arrives while the field is focused
@@ -176,6 +179,8 @@ type StepButtonProps = {
 };
 
 function StepButton({ icon: Icon, label, disabled, onPress }: StepButtonProps) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <Pressable
       accessibilityRole="button"
@@ -194,16 +199,16 @@ function StepButton({ icon: Icon, label, disabled, onPress }: StepButtonProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   container: { gap: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   input: {
     ...typography.numeric,
     flex: 1,
     minHeight: touchTarget,
-    color: colors.textPrimary,
-    backgroundColor: colors.surfaceRaised,
-    borderColor: colors.controlBorder,
+    color: c.textPrimary,
+    backgroundColor: c.surfaceRaised,
+    borderColor: c.controlBorder,
     borderWidth: 1,
     borderRadius: radii.md,
     textAlign: 'center',
@@ -213,8 +218,8 @@ const styles = StyleSheet.create({
     width: touchTarget,
     height: touchTarget,
     borderRadius: radii.md,
-    backgroundColor: colors.surfaceRaised,
-    borderColor: colors.controlBorder,
+    backgroundColor: c.surfaceRaised,
+    borderColor: c.controlBorder,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -223,9 +228,9 @@ const styles = StyleSheet.create({
     ...typography.heading,
     minHeight: touchTarget,
     minWidth: 0,
-    color: colors.textPrimary,
-    backgroundColor: colors.surfaceRaised,
-    borderColor: colors.controlBorder,
+    color: c.textPrimary,
+    backgroundColor: c.surfaceRaised,
+    borderColor: c.controlBorder,
     borderWidth: 1,
     borderRadius: radii.sm,
     textAlign: 'center',
@@ -233,5 +238,5 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
   },
   stepDisabled: { opacity: stateOpacity.disabled },
-  stepPressed: { backgroundColor: colors.border },
-});
+  stepPressed: { backgroundColor: c.border },
+}));

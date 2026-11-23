@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 
 import { useQuery } from '@/db';
-import { colors, iconSize, ListRow } from '@/design';
+import { iconSize, ListRow, useColors } from '@/design';
 import { formatDay } from '@/domain/dates';
 import {
   formatNumber,
@@ -32,6 +32,7 @@ export function useRowContext(): RowContext {
 
 /** One finished session: date and what it contained; opens the session. */
 export function HistoryRow({ entry, context }: { entry: HistoryEntry; context: RowContext }) {
+  const colors = useColors();
   const { today, weightUnit, distanceUnit } = context;
 
   const parts = [formatDay(entry.localDate, today)];

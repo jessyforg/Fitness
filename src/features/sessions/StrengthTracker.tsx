@@ -1,21 +1,22 @@
 import { router } from 'expo-router';
 import { Plus, Timer, Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Vibration, View } from 'react-native';
+import { AccessibilityInfo, Pressable, Vibration, View } from 'react-native';
 
 import { useDb, useQuery } from '@/db';
 import {
   Button,
   Card,
   CheckButton,
-  colors,
   ConfirmDialog,
   IconButton,
   iconSize,
+  makeStyles,
   NumberField,
   touchTarget,
   radii,
   spacing,
+  useColors,
   Text,
 } from '@/design';
 import { LOAD_LABELS } from '@/domain/loadMode';
@@ -74,6 +75,7 @@ export function StrengthTracker({ session }: { session: SessionDetail }) {
 
 /** Live stats strip: total lifted (volume) and sets done; updates as sets are ticked. */
 function LiftedTotal({ session, unit }: { session: SessionDetail; unit: WeightUnit }) {
+  const styles = useStyles();
   const sets = session.exercises.flatMap((e) => e.sets);
   const total = liftedGrams(sets);
   const done = sets.filter((s) => s.completedAt !== null && s.setKind === 'normal').length;
@@ -123,6 +125,7 @@ export function ExerciseCard({
   unit: WeightUnit;
   save: Save;
 }) {
+  const styles = useStyles();
   const db = useDb();
   const previous = useQuery(
     (d) => previousPerformance(d, exercise.exerciseId, sessionId),
@@ -226,6 +229,7 @@ function columnsFor(exercise: SessionExercise, unit: WeightUnit) {
 
 /** Column headings: SET · PREVIOUS · KG · REPS · ✓ (hidden from screen readers; each field is named). */
 function SetTableHeader({ exercise, unit }: { exercise: SessionExercise; unit: WeightUnit }) {
+  const styles = useStyles();
   const columns = columnsFor(exercise, unit);
   return (
     <View
@@ -280,6 +284,7 @@ function SetRow({
   save: Save;
   onRemove: () => void;
 }) {
+  const styles = useStyles();
   const db = useDb();
   const columns = columnsFor(exercise, unit);
   const weightLabel = LOAD_LABELS[set.loadMode] ?? 'Weight';
@@ -389,6 +394,8 @@ function SetRow({
 
 /** Rest countdown after the most recently completed set, from its stored completion time. */
 function RestBanner({ session, save }: { session: SessionDetail; save: Save }) {
+  const styles = useStyles();
+  const colors = useColors();
   const db = useDb();
   const now = useNow();
   const [skipped, setSkipped] = useState<number | null>(null);
@@ -449,13 +456,13 @@ function RestBanner({ session, save }: { session: SessionDetail; save: Save }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   stats: {
     flexDirection: 'row',
     gap: spacing.xl,
     paddingVertical: spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: c.border,
   },
   stat: { gap: spacing.xs / 2 },
   card: { gap: spacing.xs },
@@ -464,7 +471,7 @@ const styles = StyleSheet.create({
   // Set table: SET · PREVIOUS · values · ✓
   tableRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   setRow: { borderRadius: radii.sm, paddingVertical: spacing.xs / 2 },
-  setDone: { backgroundColor: colors.doneSurface },
+  setDone: { backgroundColor: c.doneSurface },
   setCol: {
     width: touchTarget - spacing.sm,
     minHeight: touchTarget,
@@ -481,7 +488,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.md,
     borderRadius: radii.lg,
-    backgroundColor: colors.accent,
+    backgroundColor: c.accent,
   },
   restButton: {
     minHeight: touchTarget,
@@ -489,6 +496,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.onAccent,
+    borderColor: c.onAccent,
   },
-});
+}));

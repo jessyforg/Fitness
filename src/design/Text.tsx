@@ -1,6 +1,7 @@
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
 
-import { colors, typography, type ColorToken, type TextVariant } from './tokens';
+import { useColors } from './theme';
+import { typography, type ColorToken, type TextVariant } from './tokens';
 
 export type TextProps = RNTextProps & {
   variant?: TextVariant;
@@ -8,5 +9,6 @@ export type TextProps = RNTextProps & {
 };
 
 export function Text({ variant = 'body', color = 'textPrimary', style, ...rest }: TextProps) {
+  const colors = useColors();
   return <RNText style={[typography[variant], { color: colors[color] }, style]} {...rest} />;
 }

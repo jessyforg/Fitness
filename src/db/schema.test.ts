@@ -3,6 +3,7 @@ import { createTestDb } from './testing/createTestDb';
 const EXPECTED_TABLES = [
   'activity_categories',
   'activity_types',
+  'app_settings',
   'body_measurements',
   'cardio_details',
   'exercise_muscles',

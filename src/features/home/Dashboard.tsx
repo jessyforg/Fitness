@@ -3,7 +3,7 @@ import { Plus, Trophy } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { useQuery } from '@/db';
-import { Button, Card, colors, iconSize, spacing, Text } from '@/design';
+import { Button, Card, iconSize, spacing, useColors, Text } from '@/design';
 import { dayStreak, periodRange, summarize } from '@/domain/analytics';
 import { addDays, formatDay, toLocalDate } from '@/domain/dates';
 import { formatDuration } from '@/domain/workout';
@@ -115,6 +115,7 @@ function RecentActivity() {
 
 /** Records set in the last 30 days. */
 function Highlights({ today }: { today: string }) {
+  const colors = useColors();
   const since = Date.parse(`${addDays(today, -HIGHLIGHT_DAYS)}T00:00:00`);
   const records = useQuery((db) => recentRecords(db, since, 3), [since], ['sessions']);
   const context = useRowContext();

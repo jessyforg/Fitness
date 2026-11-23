@@ -11,7 +11,7 @@ import {
 import { useWindowDimensions, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, TAB_LABEL_MAX_SCALE, tabBarHeight, Text, typography } from '@/design';
+import { TAB_LABEL_MAX_SCALE, tabBarHeight, Text, typography, useColors } from '@/design';
 import { ActiveSessionBar } from '@/features/sessions';
 
 function tabIcon(Icon: LucideIcon) {
@@ -41,11 +41,9 @@ function options(title: string, icon: LucideIcon) {
   return { title, tabBarIcon: tabIcon(icon), tabBarLabel: tabLabel(title) };
 }
 
-/** Static tab options; the bar's height depends on font scale and insets, so it is set below. */
+/** Static tab options; colours, height and insets are set below. */
 export const tabScreenOptions = {
   headerShown: false,
-  tabBarActiveTintColor: colors.accent,
-  tabBarInactiveTintColor: colors.textSecondary,
   // On Android the keyboard would otherwise push the tab bar up over form fields.
   tabBarHideOnKeyboard: true,
 } as const;
@@ -53,6 +51,7 @@ export const tabScreenOptions = {
 export default function TabsLayout() {
   const { fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const colors = useColors();
 
   return (
     <Tabs
@@ -65,6 +64,8 @@ export default function TabsLayout() {
       )}
       screenOptions={{
         ...tabScreenOptions,
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors.textSecondary,
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,

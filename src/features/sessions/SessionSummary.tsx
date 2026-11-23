@@ -2,7 +2,7 @@ import { CircleCheck } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { useQuery } from '@/db';
-import { Card, colors, iconSize, spacing, Text } from '@/design';
+import { Card, iconSize, spacing, useColors, Text } from '@/design';
 import { formatNumber, formatWeight, fromMetres } from '@/domain/units';
 import {
   formatDuration,
@@ -19,6 +19,7 @@ import type { SessionDetail } from './types';
 
 /** Read-only summary of a completed session, computed from what was stored. */
 export function SessionSummary({ session }: { session: SessionDetail }) {
+  const colors = useColors();
   const prefs = useQuery((d) => getPreferences(d), [], ['user_profile']);
   const weightUnit = prefs.data?.weightUnit ?? 'kg';
   const distanceUnit = prefs.data?.distanceUnit ?? 'km';

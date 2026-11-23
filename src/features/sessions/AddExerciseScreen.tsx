@@ -1,14 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Info, SearchX } from 'lucide-react-native';
 import { useRef, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 
 import { ChipGroup, EmptyState, ErrorState } from '@/components';
 import { useDb, useQuery } from '@/db';
 import {
   Button,
-  colors,
   IconButton,
+  makeStyles,
   touchTarget,
   radii,
   Screen,
@@ -47,6 +47,7 @@ const toggle = <T,>(current: T | undefined, value: T) => (current === value ? un
  * in the order they were ticked.
  */
 export default function AddExerciseScreen() {
+  const styles = useStyles();
   const { sessionId, routineId, categoryKey } = useLocalSearchParams<{
     sessionId?: string;
     routineId?: string;
@@ -191,6 +192,7 @@ function PickerRow({
   order: number;
   onToggle: () => void;
 }) {
+  const styles = useStyles();
   const subtitle = exerciseSubtitle(exercise);
   const checked = order > 0;
   return (
@@ -229,13 +231,14 @@ function PickerRow({
 }
 
 function Separator() {
+  const styles = useStyles();
   return <View style={styles.separator} />;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   controls: { gap: spacing.sm },
   list: { flex: 1 },
-  separator: { height: 1, backgroundColor: colors.border },
+  separator: { height: 1, backgroundColor: c.border },
   row: { flexDirection: 'row', alignItems: 'center' },
   choose: {
     flex: 1,
@@ -245,17 +248,17 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingVertical: spacing.sm,
   },
-  pressed: { backgroundColor: colors.surfaceRaised },
+  pressed: { backgroundColor: c.surfaceRaised },
   text: { flex: 1 },
   mark: {
     width: 28,
     height: 28,
     borderRadius: radii.pill,
     borderWidth: 2,
-    borderColor: colors.controlBorder,
+    borderColor: c.controlBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  markOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+  markOn: { backgroundColor: c.accent, borderColor: c.accent },
   footer: { gap: spacing.sm, paddingTop: spacing.sm },
-});
+}));

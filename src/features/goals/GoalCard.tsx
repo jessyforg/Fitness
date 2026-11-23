@@ -1,7 +1,7 @@
 import { CircleAlert, CircleCheck } from 'lucide-react-native';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { colors, iconSize, radii, spacing, Text } from '@/design';
+import { iconSize, makeStyles, radii, spacing, useColors, Text } from '@/design';
 import { formatDay } from '@/domain/dates';
 
 import { goalTitle, progressText, type Units } from './format';
@@ -28,6 +28,8 @@ export function GoalProgressRow({
   today,
   inButton = false,
 }: RowProps & { inButton?: boolean }) {
+  const styles = useStyles();
+  const colors = useColors();
   const { goal, progress } = entry;
   const title = goalTitle(goal, units);
   const status = progressText(goal, progress, units);
@@ -72,10 +74,10 @@ export function GoalProgressRow({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   row: { gap: spacing.xs, paddingVertical: spacing.sm },
-  track: { height: 8, borderRadius: radii.pill, backgroundColor: colors.surfaceRaised },
-  fill: { height: 8, borderRadius: radii.pill, backgroundColor: colors.accent },
-  fillDone: { backgroundColor: colors.success },
+  track: { height: 8, borderRadius: radii.pill, backgroundColor: c.surfaceRaised },
+  fill: { height: 8, borderRadius: radii.pill, backgroundColor: c.accent },
+  fillDone: { backgroundColor: c.success },
   badge: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-});
+}));

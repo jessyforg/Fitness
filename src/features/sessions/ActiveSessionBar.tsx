@@ -1,9 +1,17 @@
 import { router } from 'expo-router';
 import { ChevronRight, CirclePlay } from 'lucide-react-native';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { useQuery } from '@/db';
-import { colors, iconSize, spacing, stateOpacity, Text, touchTarget } from '@/design';
+import {
+  iconSize,
+  makeStyles,
+  touchTarget,
+  spacing,
+  stateOpacity,
+  useColors,
+  Text,
+} from '@/design';
 import { elapsedSeconds, formatDuration } from '@/domain/workout';
 
 import { getActiveSession } from './sessionRepository';
@@ -18,6 +26,8 @@ export function ActiveSessionBar() {
 }
 
 function Bar({ id, title, startedAt }: { id: string; title: string; startedAt: number }) {
+  const styles = useStyles();
+  const colors = useColors();
   const now = useNow();
   return (
     <Pressable
@@ -40,16 +50,16 @@ function Bar({ id, title, startedAt }: { id: string; title: string; startedAt: n
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   bar: {
     minHeight: touchTarget,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
-    backgroundColor: colors.accent,
+    backgroundColor: c.accent,
   },
   pressed: { opacity: stateOpacity.pressed },
   text: { flex: 1 },
   time: { fontVariant: ['tabular-nums'] },
-});
+}));

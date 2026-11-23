@@ -1,7 +1,16 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Button, colors, iconSize, radii, spacing, Text, touchTarget } from '@/design';
+import {
+  Button,
+  iconSize,
+  makeStyles,
+  touchTarget,
+  radii,
+  spacing,
+  useColors,
+  Text,
+} from '@/design';
 
 export type EmptyStateProps = {
   icon: LucideIcon;
@@ -11,6 +20,8 @@ export type EmptyStateProps = {
 };
 
 export function EmptyState({ icon: Icon, title, message, action }: EmptyStateProps) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.container}>
       <View style={styles.iconWrap}>
@@ -27,7 +38,7 @@ export function EmptyState({ icon: Icon, title, message, action }: EmptyStatePro
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -39,9 +50,9 @@ const styles = StyleSheet.create({
     width: touchTarget + spacing.lg,
     height: touchTarget + spacing.lg,
     borderRadius: radii.pill,
-    backgroundColor: colors.surfaceRaised,
+    backgroundColor: c.surfaceRaised,
     alignItems: 'center',
     justifyContent: 'center',
   },
   center: { textAlign: 'center' },
-});
+}));

@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ChartCard, ChipGroup, ErrorState, type ChartPoint } from '@/components';
 import { useQuery } from '@/db';
-import { Button, Card, Chip, colors, radii, spacing, Text } from '@/design';
+import { Button, Card, Chip, makeStyles, radii, spacing, Text } from '@/design';
 import {
   bestDayStreak,
   categorySplit,
@@ -78,6 +78,7 @@ function delta(now: number, before: number, unit: (n: number) => string) {
 }
 
 function PeriodSummary({ facts, prefs, today }: Props) {
+  const styles = useStyles();
   const [period, setPeriod] = useState<PeriodKind>('week');
   const meta = PERIODS.find((p) => p.value === period)!;
   const range = periodRange(period, today, prefs.weekStartsOn);
@@ -188,6 +189,7 @@ function WeeklyChart({ facts, prefs, today }: Props) {
 }
 
 function Consistency({ facts, prefs, today }: Props) {
+  const styles = useStyles();
   const scheduled = useQuery(
     (db) => scheduledSince(db, addDays(today, -COMPLETION_DAYS)),
     [today],
@@ -368,7 +370,7 @@ function BodyProgress({ prefs }: { prefs: Preferences }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   card: { gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingVertical: spacing.xs },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
@@ -376,8 +378,8 @@ const styles = StyleSheet.create({
   split: { gap: spacing.sm },
   splitRow: { gap: spacing.xs },
   splitText: { flexDirection: 'row' },
-  track: { height: 8, borderRadius: radii.pill, backgroundColor: colors.surfaceRaised },
-  fill: { height: 8, borderRadius: radii.pill, backgroundColor: colors.accent },
+  track: { height: 8, borderRadius: radii.pill, backgroundColor: c.surfaceRaised },
+  fill: { height: 8, borderRadius: radii.pill, backgroundColor: c.accent },
   statRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
-});
+}));

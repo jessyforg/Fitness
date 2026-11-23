@@ -2,14 +2,15 @@ import type { LucideIcon } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from './Text';
+import { useColors } from './theme';
 import {
-  colors,
   iconSize,
   radii,
   spacing,
   stateOpacity,
   touchTarget,
   type ColorToken,
+  type Palette,
 } from './tokens';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -25,15 +26,21 @@ export type ButtonProps = {
   accessibilityLabel?: string;
 };
 
-const variantStyles: Record<
-  ButtonVariant,
-  { background: string; border: string; text: ColorToken }
-> = {
-  primary: { background: colors.accent, border: colors.accent, text: 'onAccent' },
-  secondary: { background: colors.surfaceRaised, border: colors.border, text: 'textPrimary' },
-  ghost: { background: 'transparent', border: 'transparent', text: 'accent' },
-  danger: { background: colors.danger, border: colors.danger, text: 'onAccent' },
-};
+function variantStyle(
+  variant: ButtonVariant,
+  c: Palette,
+): { background: string; border: string; text: ColorToken } {
+  switch (variant) {
+    case 'primary':
+      return { background: c.accent, border: c.accent, text: 'onAccent' };
+    case 'secondary':
+      return { background: c.surfaceRaised, border: c.controlBorder, text: 'textPrimary' };
+    case 'ghost':
+      return { background: 'transparent', border: 'transparent', text: 'accent' };
+    case 'danger':
+      return { background: c.danger, border: c.danger, text: 'onAccent' };
+  }
+}
 
 export function Button({
   label,
@@ -44,7 +51,8 @@ export function Button({
   loading = false,
   accessibilityLabel,
 }: ButtonProps) {
-  const v = variantStyles[variant];
+  const colors = useColors();
+  const v = variantStyle(variant, colors);
   const inactive = disabled || loading;
 
   return (

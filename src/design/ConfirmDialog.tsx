@@ -3,7 +3,8 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from './Button';
 import { Text } from './Text';
-import { colors, radii, spacing } from './tokens';
+import { makeStyles } from './theme';
+import { radii, spacing } from './tokens';
 
 export type ConfirmDialogProps = {
   visible: boolean;
@@ -25,6 +26,7 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const styles = useStyles();
   // Only the first answer counts until the dialog is reopened, so a fast double tap
   // during the fade-out cannot run a destructive action twice.
   const [answered, setAnswered] = useState(false);
@@ -81,7 +83,7 @@ export function ConfirmDialog({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   overlay: {
     flex: 1,
     justifyContent: 'center',
@@ -89,8 +91,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.6)',
   },
   dialog: {
-    backgroundColor: colors.surfaceRaised,
-    borderColor: colors.border,
+    backgroundColor: c.surfaceRaised,
+    borderColor: c.border,
     borderWidth: 1,
     borderRadius: radii.lg,
     padding: spacing.xl,
@@ -98,4 +100,4 @@ const styles = StyleSheet.create({
   },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
   action: { flexGrow: 1, flexBasis: 120 },
-});
+}));

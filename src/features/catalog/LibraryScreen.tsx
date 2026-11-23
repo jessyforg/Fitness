@@ -1,11 +1,21 @@
 import { router } from 'expo-router';
 import { ChevronRight, Plus, SearchX } from 'lucide-react-native';
 import { useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 
 import { ChipGroup, EmptyState, ErrorState } from '@/components';
 import { useQuery } from '@/db';
-import { Button, colors, iconSize, ListRow, radii, Screen, spacing, TextField } from '@/design';
+import {
+  Button,
+  iconSize,
+  ListRow,
+  makeStyles,
+  radii,
+  Screen,
+  spacing,
+  useColors,
+  TextField,
+} from '@/design';
 import {
   EQUIPMENT,
   EQUIPMENT_LABELS,
@@ -26,6 +36,8 @@ const EQUIPMENT_OPTIONS = EQUIPMENT.map((e) => ({ value: e, label: EQUIPMENT_LAB
 const toggle = <T,>(current: T | undefined, value: T) => (current === value ? undefined : value);
 
 export default function LibraryScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState<string>();
   const [muscle, setMuscle] = useState<Muscle>();
@@ -125,16 +137,17 @@ export default function LibraryScreen() {
 }
 
 function Separator() {
+  const styles = useStyles();
   return <View style={styles.separator} />;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   controls: { gap: spacing.md },
   list: {
     flex: 1,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: c.border,
     borderRadius: radii.sm,
   },
-  separator: { height: 1, backgroundColor: colors.border },
-});
+  separator: { height: 1, backgroundColor: c.border },
+}));

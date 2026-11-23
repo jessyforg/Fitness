@@ -1,7 +1,8 @@
-import { StyleSheet, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 
 import { Text } from './Text';
-import { colors, radii, spacing, touchTarget, typography } from './tokens';
+import { makeStyles, useColors } from './theme';
+import { radii, spacing, touchTarget, typography } from './tokens';
 
 export type TextFieldProps = {
   label: string;
@@ -28,6 +29,8 @@ export function TextField({
   labelHidden = false,
   onBlur,
 }: TextFieldProps) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.container}>
       {labelHidden ? null : (
@@ -56,19 +59,19 @@ export function TextField({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   container: { gap: spacing.xs },
   input: {
     ...typography.body,
     minHeight: touchTarget,
-    color: colors.textPrimary,
-    backgroundColor: colors.surfaceRaised,
-    borderColor: colors.controlBorder,
+    color: c.textPrimary,
+    backgroundColor: c.surfaceRaised,
+    borderColor: c.controlBorder,
     borderWidth: 1,
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
   multiline: { minHeight: 96, textAlignVertical: 'top' },
-  inputError: { borderColor: colors.danger },
-});
+  inputError: { borderColor: c.danger },
+}));

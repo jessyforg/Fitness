@@ -1,7 +1,8 @@
 import { Check, type LucideIcon } from 'lucide-react-native';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 
-import { colors, iconSize, radii, stateOpacity, touchTarget, type ColorToken } from './tokens';
+import { makeStyles, useColors } from './theme';
+import { iconSize, radii, stateOpacity, touchTarget, type ColorToken } from './tokens';
 
 export type IconButtonProps = {
   icon: LucideIcon;
@@ -23,6 +24,8 @@ export function IconButton({
   variant = 'plain',
   color = 'textSecondary',
 }: IconButtonProps) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <Pressable
       accessibilityRole="button"
@@ -50,6 +53,8 @@ export type CheckButtonProps = {
 
 /** The square tick used to mark a set or round as done. */
 export function CheckButton({ checked, accessibilityLabel, onPress }: CheckButtonProps) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -68,7 +73,7 @@ export function CheckButton({ checked, accessibilityLabel, onPress }: CheckButto
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   base: {
     width: touchTarget,
     height: touchTarget,
@@ -78,10 +83,10 @@ const styles = StyleSheet.create({
   },
   outlined: {
     borderWidth: 1,
-    borderColor: colors.controlBorder,
-    backgroundColor: colors.surfaceRaised,
+    borderColor: c.controlBorder,
+    backgroundColor: c.surfaceRaised,
   },
-  checked: { backgroundColor: colors.accent, borderColor: colors.accent },
+  checked: { backgroundColor: c.accent, borderColor: c.accent },
   pressed: { opacity: stateOpacity.pressed },
   disabled: { opacity: stateOpacity.disabled },
-});
+}));

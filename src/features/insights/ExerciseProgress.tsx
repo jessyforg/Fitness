@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { useQuery } from '@/db';
-import { Card, colors, iconSize, ListRow, spacing, Text } from '@/design';
+import { Card, iconSize, ListRow, spacing, useColors, Text } from '@/design';
 import { formatDay, toLocalDate } from '@/domain/dates';
 import { getPreferences } from '@/features/profile/preferencesRepository';
 import {
@@ -20,6 +20,7 @@ const RECENT = 5;
 
 /** An exercise's current records and its last few sessions; nothing until it has been logged. */
 export function ExerciseProgress({ exerciseId }: { exerciseId: string }) {
+  const colors = useColors();
   const today = useToday();
   const records = useQuery((db) => currentRecords(db, exerciseId), [exerciseId], ['sessions']);
   const history = useQuery(

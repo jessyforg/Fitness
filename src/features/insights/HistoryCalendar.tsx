@@ -1,10 +1,10 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { ErrorState } from '@/components';
 import { useQuery } from '@/db';
-import { Card, colors, IconButton, touchTarget, radii, spacing, Text } from '@/design';
+import { Card, IconButton, makeStyles, touchTarget, radii, spacing, Text } from '@/design';
 import { formatDay, MONTH_NAMES, monthGrid, shiftMonth } from '@/domain/dates';
 import { useToday } from '@/features/sessions';
 
@@ -15,6 +15,7 @@ const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 /** A month of finished sessions: days with a session are marked; choosing one lists them. */
 export function HistoryCalendar() {
+  const styles = useStyles();
   const today = useToday();
   const [shown, setShown] = useState(() => ({
     year: Number(today.slice(0, 4)),
@@ -102,6 +103,7 @@ function Day({
   selected: boolean;
   onPress: () => void;
 }) {
+  const styles = useStyles();
   const spoken = `${formatDay(date)}, ${count === 0 ? 'no sessions' : count === 1 ? '1 session' : `${count} sessions`}`;
   return (
     <Pressable
@@ -140,7 +142,7 @@ function DaySessions({ date }: { date: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   card: { gap: spacing.xs },
   header: { flexDirection: 'row', alignItems: 'center' },
   month: { flex: 1, textAlign: 'center' },
@@ -153,9 +155,9 @@ const styles = StyleSheet.create({
     borderRadius: radii.sm,
     gap: 2,
   },
-  today: { borderWidth: 1, borderColor: colors.border },
-  selected: { backgroundColor: colors.accent },
+  today: { borderWidth: 1, borderColor: c.border },
+  selected: { backgroundColor: c.accent },
   dot: { width: 6, height: 6, borderRadius: radii.pill },
-  dotOn: { backgroundColor: colors.accent },
-  dotOnAccent: { backgroundColor: colors.onAccent },
-});
+  dotOn: { backgroundColor: c.accent },
+  dotOnAccent: { backgroundColor: c.onAccent },
+}));

@@ -2,7 +2,7 @@ import { Trophy } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { useQuery } from '@/db';
-import { Card, colors, iconSize, spacing, Text } from '@/design';
+import { Card, iconSize, spacing, useColors, Text } from '@/design';
 import { getPreferences } from '@/features/profile/preferencesRepository';
 
 import { formatRecordValue, RECORD_LABELS } from './format';
@@ -10,6 +10,7 @@ import { recordsForSession } from './recordRepository';
 
 /** Personal records this session set, each a new best at the time. Nothing shown if none. */
 export function SessionRecords({ sessionId }: { sessionId: string }) {
+  const colors = useColors();
   const records = useQuery((db) => recordsForSession(db, sessionId), [sessionId], ['sessions']);
   const prefs = useQuery((d) => getPreferences(d), [], ['user_profile']);
   const units = {

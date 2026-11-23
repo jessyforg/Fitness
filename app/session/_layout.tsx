@@ -1,18 +1,11 @@
 import { Stack } from 'expo-router';
 
-import { colors } from '@/design';
+import { useStackScreenOptions } from '@/design';
 
 export default function SessionLayout() {
+  const screenOptions = useStackScreenOptions();
   return (
-    <Stack
-      screenOptions={{
-        headerShown: true,
-        headerStyle: { backgroundColor: colors.surface },
-        headerTintColor: colors.textPrimary,
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: colors.bg },
-      }}
-    >
+    <Stack screenOptions={screenOptions}>
       <Stack.Screen name="[id]" options={{ title: 'Session' }} />
       <Stack.Screen name="add-exercise" options={{ title: 'Add exercise' }} />
     </Stack>
