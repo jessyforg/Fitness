@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router';
+import type { ReactNode } from 'react';
 import { BottomTabBar } from 'expo-router/tabs';
 import {
   CalendarDays,
@@ -11,13 +12,40 @@ import {
 import { useWindowDimensions, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { TAB_LABEL_MAX_SCALE, tabBarHeight, Text, typography, useColors } from '@/design';
+import { radii, TAB_LABEL_MAX_SCALE, tabBarHeight, Text, typography, useColors } from '@/design';
 import { ActiveSessionBar } from '@/features/sessions';
 
 function tabIcon(Icon: LucideIcon) {
-  return function TabIcon({ color, size }: { color: ColorValue; size: number }) {
-    return <Icon color={color} size={size} />;
+  return function TabIcon({
+    color,
+    size,
+    focused,
+  }: {
+    color: ColorValue;
+    size: number;
+    focused: boolean;
+  }) {
+    return <TabIconPill focused={focused} icon={<Icon color={color} size={size} />} />;
   };
+}
+
+/** The selected tab's icon sits on a soft pill, so the current place reads at a glance. */
+function TabIconPill({ focused, icon }: { focused: boolean; icon: ReactNode }) {
+  const colors = useColors();
+  return (
+    <View
+      style={{
+        width: 56,
+        height: 28,
+        borderRadius: radii.pill,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: focused ? colors.accentSoft : 'transparent',
+      }}
+    >
+      {icon}
+    </View>
+  );
 }
 
 function tabLabel(title: string) {
@@ -66,6 +94,7 @@ export default function TabsLayout() {
         ...tabScreenOptions,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textSecondary,
+        tabBarActiveBackgroundColor: 'transparent',
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,

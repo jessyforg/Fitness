@@ -86,9 +86,10 @@ export function Button({
 const styles = StyleSheet.create({
   base: {
     minHeight: touchTarget,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
-    borderRadius: radii.md,
+    // Buttons are pills and cards are rounded rectangles, so actions never read as content.
+    borderRadius: radii.pill,
     borderWidth: 1,
     justifyContent: 'center',
   },

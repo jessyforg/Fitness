@@ -1,5 +1,6 @@
 import {
   bestDayStreak,
+  trainingWeek,
   categorySplit,
   completionRate,
   dayStreak,
@@ -129,5 +130,41 @@ describe('completionRate', () => {
     );
     expect(rate).toEqual({ completed: 1, total: 3, rate: 1 / 3 });
     expect(completionRate([], '2026-11-20').rate).toBeNull();
+  });
+});
+
+describe('trainingWeek', () => {
+  const fact = (localDate: string) => ({
+    localDate,
+    durationS: 600,
+    activityTypeId: 't',
+    categoryId: 'c',
+    categoryName: 'Strength',
+    distanceM: null,
+  });
+
+  test('lists the week from its first day with session counts', () => {
+    // 2026-11-25 is a Wednesday; the week starts on Monday 23 November.
+    const week = trainingWeek(
+      [fact('2026-11-23'), fact('2026-11-23'), fact('2026-11-25'), fact('2026-11-16')],
+      '2026-11-25',
+      1,
+    );
+    expect(week.map((d) => d.date)).toEqual([
+      '2026-11-23',
+      '2026-11-24',
+      '2026-11-25',
+      '2026-11-26',
+      '2026-11-27',
+      '2026-11-28',
+      '2026-11-29',
+    ]);
+    expect(week.map((d) => d.sessions)).toEqual([2, 0, 1, 0, 0, 0, 0]);
+    expect(week[2]).toMatchObject({ isToday: true, isFuture: false });
+    expect(week[3]).toMatchObject({ isToday: false, isFuture: true });
+  });
+
+  test('follows a Sunday week start', () => {
+    expect(trainingWeek([], '2026-11-25', 0)[0]?.date).toBe('2026-11-22');
   });
 });

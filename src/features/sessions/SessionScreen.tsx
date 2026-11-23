@@ -51,7 +51,7 @@ export default function SessionScreen() {
   return (
     <Screen bottomSafeArea>
       <View style={styles.header}>
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="display" accessibilityRole="header">
           {session.title}
         </Text>
         {session.status === 'in_progress' ? (
@@ -90,7 +90,7 @@ function Elapsed({ startedAt }: { startedAt: number }) {
   const now = useNow();
   const elapsed = formatDuration(elapsedSeconds(startedAt, now));
   return (
-    <Text variant="numeric" accessibilityLabel={`Elapsed time ${elapsed}`}>
+    <Text variant="stat" color="accent" accessibilityLabel={`Elapsed time ${elapsed}`}>
       {elapsed}
     </Text>
   );

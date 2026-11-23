@@ -160,3 +160,21 @@ export function completionRate(
   const completed = past.filter((s) => s.status === 'completed').length;
   return { completed, total: past.length, rate: past.length ? completed / past.length : null };
 }
+
+export type WeekDay = { date: string; sessions: number; isToday: boolean; isFuture: boolean };
+
+/** The seven days of the week containing `today`, each with its finished-session count. */
+export function trainingWeek(facts: SessionFact[], today: string, weekStartsOn: number): WeekDay[] {
+  const start = weekStart(today, weekStartsOn);
+  const counts = new Map<string, number>();
+  for (const f of facts) counts.set(f.localDate, (counts.get(f.localDate) ?? 0) + 1);
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(start, i);
+    return {
+      date,
+      sessions: counts.get(date) ?? 0,
+      isToday: date === today,
+      isFuture: date > today,
+    };
+  });
+}

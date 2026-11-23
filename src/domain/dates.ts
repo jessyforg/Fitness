@@ -113,3 +113,19 @@ export function monthGrid(year: number, month: number): (string | null)[][] {
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
   return weeks;
 }
+
+const LONG_DAY_NAMES = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
+
+/** "Monday, 23 November": the date line under the Home title. */
+export function formatLongDay(localDate: string): string {
+  const [, month, day] = localDate.split('-').map(Number) as [number, number, number];
+  return `${LONG_DAY_NAMES[weekday(localDate)]}, ${day} ${MONTH_NAMES[month - 1]}`;
+}

@@ -1,4 +1,5 @@
 import {
+  formatLongDay,
   addDays,
   isLocalDate,
   formatDay,
@@ -114,4 +115,9 @@ describe('monthGrid', () => {
     expect(weeks[0]![0]).toBe('2027-02-01');
     expect(monthGrid(2028, 2).flat().filter(Boolean)).toHaveLength(29);
   });
+});
+
+test('formatLongDay names the weekday and month in full', () => {
+  expect(formatLongDay('2026-11-23')).toBe('Monday, 23 November');
+  expect(formatLongDay('2027-01-03')).toBe('Sunday, 3 January');
 });

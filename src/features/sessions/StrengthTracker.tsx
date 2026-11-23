@@ -22,6 +22,7 @@ import {
 import { LOAD_LABELS } from '@/domain/loadMode';
 import { formatWeight, fromGrams, toGrams, type WeightUnit } from '@/domain/units';
 import { formatDuration, restRemaining } from '@/domain/workout';
+import { ExerciseThumbnail } from '@/features/catalog';
 import { getPreferences } from '@/features/profile/preferencesRepository';
 
 import { formatSet, liftedGrams } from './format';
@@ -88,16 +89,16 @@ function LiftedTotal({ session, unit }: { session: SessionDetail; unit: WeightUn
       accessibilityLabel={`Total lifted ${lifted}, ${setsText}`}
     >
       <View style={styles.stat}>
-        <Text variant="label" color="textMuted">
+        <Text variant="numeric">{lifted}</Text>
+        <Text variant="caption" color="textSecondary">
           Volume
         </Text>
-        <Text variant="heading">{lifted}</Text>
       </View>
       <View style={styles.stat}>
-        <Text variant="label" color="textMuted">
-          Sets
+        <Text variant="numeric">{String(done)}</Text>
+        <Text variant="caption" color="textSecondary">
+          Sets done
         </Text>
-        <Text variant="heading">{String(done)}</Text>
       </View>
     </View>
   );
@@ -143,6 +144,7 @@ export function ExerciseCard({
   return (
     <Card style={styles.card}>
       <View style={styles.cardHeader}>
+        <ExerciseThumbnail mediaUri={exercise.mediaUri} />
         <View style={styles.flex}>
           <Text variant="heading" accessibilityRole="header">
             {exercise.name}
@@ -459,14 +461,19 @@ function RestBanner({ session, save }: { session: SessionDetail; save: Save }) {
 const useStyles = makeStyles((c) => ({
   stats: {
     flexDirection: 'row',
-    gap: spacing.xl,
+    gap: spacing.xxl,
     paddingVertical: spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: c.border,
   },
-  stat: { gap: spacing.xs / 2 },
+  stat: { gap: 0 },
   card: { gap: spacing.xs },
-  cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginBottom: spacing.xs,
+  },
   flex: { flex: 1 },
   // Set table: SET · PREVIOUS · values · ✓
   tableRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },

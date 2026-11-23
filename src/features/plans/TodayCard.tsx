@@ -46,8 +46,8 @@ export function TodayCard() {
   };
 
   return (
-    <Card style={styles.card}>
-      <Text variant="heading" accessibilityRole="header">
+    <Card tone="accent" style={styles.card}>
+      <Text variant="title" accessibilityRole="header">
         Today
       </Text>
       {items.map((item) =>
@@ -59,7 +59,7 @@ export function TodayCard() {
             label={item.routineName}
             accessibilityLabel={`Start ${item.routineName}`}
             icon={Play}
-            variant="secondary"
+            variant="primary"
             onPress={() => void start(item.id)}
           />
         ),

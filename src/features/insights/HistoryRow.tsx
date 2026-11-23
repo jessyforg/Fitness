@@ -2,7 +2,9 @@ import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 
 import { useQuery } from '@/db';
-import { iconSize, ListRow, useColors } from '@/design';
+import { View } from 'react-native';
+
+import { iconSize, ListRow, makeStyles, radii, TRACKING_TONE, useColors } from '@/design';
 import { formatDay } from '@/domain/dates';
 import {
   formatNumber,
@@ -33,6 +35,7 @@ export function useRowContext(): RowContext {
 /** One finished session: date and what it contained; opens the session. */
 export function HistoryRow({ entry, context }: { entry: HistoryEntry; context: RowContext }) {
   const colors = useColors();
+  const styles = useStyles();
   const { today, weightUnit, distanceUnit } = context;
 
   const parts = [formatDay(entry.localDate, today)];
@@ -57,3 +60,8 @@ export function HistoryRow({ entry, context }: { entry: HistoryEntry; context: R
     />
   );
 }
+
+const useStyles = makeStyles(() => ({
+  /** A short plate-coloured bar: what kind of session this was. */
+  tone: { width: 4, alignSelf: 'stretch', marginVertical: 6, borderRadius: radii.pill },
+}));

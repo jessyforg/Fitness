@@ -5,7 +5,7 @@
  *   npm install --no-save sharp
  *   node scripts/make-app-icons.mjs
  *
- * Colours come from src/design/tokens.ts (bg #0B0D10, accent #B8F34A).
+ * Colours come from src/design/tokens.ts (dark bg #16181C, accent #7AA7FF).
  */
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -15,8 +15,8 @@ const sharp = (await import('sharp')).default;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = (name) => path.join(ROOT, 'assets', name);
 
-const BG = '#0B0D10';
-const ACCENT = '#B8F34A';
+const BG = '#16181C';
+const ACCENT = '#7AA7FF';
 
 /**
  * The mark on a 100×100 grid, centred on (50, 50); its farthest point is 38 from the centre, so

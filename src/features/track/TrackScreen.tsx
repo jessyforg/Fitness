@@ -1,11 +1,23 @@
 import { router } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ErrorState, LoadingState } from '@/components';
 import { useDb, useQuery } from '@/db';
-import { Button, Card, Chip, ConfirmDialog, Screen, spacing, Text } from '@/design';
+import {
+  Button,
+  Card,
+  Chip,
+  ConfirmDialog,
+  makeStyles,
+  radii,
+  Screen,
+  spacing,
+  Text,
+  TRACKING_TONE,
+  useColors,
+} from '@/design';
 import { LibraryEntryCard, listActivityTypes, listCategories } from '@/features/catalog';
 import { ActiveSessionError, startSession } from '@/features/sessions';
 
@@ -14,6 +26,8 @@ const currentTime = () => Date.now();
 
 /** Track: one tap on an activity starts a session for it. */
 export default function TrackScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const db = useDb();
   const data = useQuery(
     async (d) => ({ categories: await listCategories(d), types: await listActivityTypes(d) }),
@@ -53,9 +67,17 @@ export default function TrackScreen() {
         if (own.length === 0) return null;
         return (
           <Card key={category.id} style={styles.card}>
-            <Text variant="heading" accessibilityRole="header">
-              {category.name}
-            </Text>
+            <View style={styles.heading}>
+              <View
+                style={[
+                  styles.tone,
+                  { backgroundColor: colors[TRACKING_TONE[category.trackingMode]] },
+                ]}
+              />
+              <Text variant="title" accessibilityRole="header">
+                {category.name}
+              </Text>
+            </View>
             <View style={styles.chips}>
               {own.map((type) => (
                 <Chip
@@ -92,7 +114,10 @@ export default function TrackScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => ({
   card: { gap: spacing.sm },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  /** The category's plate colour, as on its history rows. */
+  tone: { width: 12, height: 12, borderRadius: radii.pill },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingVertical: spacing.xs },
-});
+}));
