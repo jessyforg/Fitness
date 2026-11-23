@@ -55,6 +55,11 @@ export function HistoryRow({ entry, context }: { entry: HistoryEntry; context: R
     <ListRow
       title={entry.title}
       subtitle={parts.join(' · ')}
+      left={
+        <View
+          style={[styles.tone, { backgroundColor: colors[TRACKING_TONE[entry.trackingMode]] }]}
+        />
+      }
       right={<ChevronRight size={iconSize.md} color={colors.textMuted} />}
       onPress={() => router.push({ pathname: '/session/[id]', params: { id: entry.id } })}
     />
