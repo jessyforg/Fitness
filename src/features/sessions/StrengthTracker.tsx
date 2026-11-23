@@ -26,6 +26,7 @@ import { restsAfter, supersetPlaces, type SupersetPlace } from '@/domain/superse
 import { formatDuration, restRemaining } from '@/domain/workout';
 import { ExerciseThumbnail } from '@/features/catalog';
 import { getPreferences } from '@/features/profile/preferencesRepository';
+import { useSettings } from '@/features/profile/settingsRepository';
 
 import { formatSet, liftedGrams } from './format';
 import {
@@ -40,6 +41,7 @@ import {
 } from './sessionDetailRepository';
 import type { PreviousSet, SessionDetail, SessionExercise, SessionSet } from './types';
 import { NotesField, SaveError, type Save, useSave } from './trackerParts';
+import { syncRestAlert } from './restAlert';
 import { useNow } from './useNow';
 import { WeightToolsSheet } from './WeightToolsSheet';
 
@@ -490,6 +492,17 @@ function RestBanner({ session, save }: { session: SessionDetail; save: Save }) {
   const targetS = rests ? (latest?.exercise.targetRestS ?? 0) : 0;
   const remaining = latest ? restRemaining(latest.completedAt, targetS, now) : 0;
   const running = latest !== null && skipped !== completedAt && remaining > 0;
+  const endsAt =
+    completedAt !== null && skipped !== completedAt && targetS > 0
+      ? completedAt + targetS * 1000
+      : null;
+  const { restAlert } = useSettings();
+
+  // The phone buzzes when the rest ends, even when locked. Not cancelled when this screen
+  // closes: the rest goes on while you look at another tab. Finishing the session cancels it.
+  useEffect(() => {
+    void syncRestAlert(restAlert ? endsAt : null, currentTime()).catch(() => {});
+  }, [endsAt, restAlert]);
 
   // Announce the start once. The countdown itself is not a live region: screen readers
   // would otherwise read it out every second.

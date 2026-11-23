@@ -1,4 +1,4 @@
-import { DatabaseBackup, FileSpreadsheet, RotateCcw, Upload } from 'lucide-react-native';
+import { DatabaseBackup, FileSpreadsheet, Images, RotateCcw, Upload } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -6,6 +6,8 @@ import { useDb } from '@/db';
 import { Button, Card, ConfirmDialog, Screen, spacing, Text, TextField } from '@/design';
 import { backupCounts, type Backup } from '@/domain/backup';
 import { formatDay, toLocalDate } from '@/domain/dates';
+import { checkPhotoBackup } from '@/domain/photoBackup';
+import { devicePhotoStore, exportPhotos, restorePhotos } from '@/features/body';
 import { getPreferences } from '@/features/profile/preferencesRepository';
 
 import {
@@ -79,6 +81,34 @@ export default function DataScreen() {
     });
   };
 
+  const backupPhotos = () =>
+    run(async () => {
+      const now = currentTime();
+      const { backup: photos, missing } = await exportPhotos(db, devicePhotoStore, now);
+      if (photos.photos.length === 0)
+        return 'There are no progress photos on this phone to back up.';
+      await shareTextFile(
+        exportFileName('photos', 'json', now),
+        JSON.stringify(photos),
+        'application/json',
+      );
+      return missing > 0
+        ? `${missing} ${missing === 1 ? 'photo is' : 'photos are'} not on this phone and were left out.`
+        : null;
+    });
+
+  const restorePhotoBackup = () =>
+    run(async () => {
+      const file = await pickTextFile();
+      if (!file) return null;
+      const check = checkPhotoBackup(file.text);
+      if (!check.ok) throw new Error(check.reason);
+      const added = await restorePhotos(db, devicePhotoStore, check.backup, currentTime());
+      return added === 0
+        ? 'Every photo in that backup is already on this phone.'
+        : `Restored ${added} ${added === 1 ? 'photo' : 'photos'}.`;
+    });
+
   const csv = (kind: 'sessions' | 'sets' | 'body') =>
     run(async () => {
       const prefs = await getPreferences(db);
@@ -96,6 +126,7 @@ export default function DataScreen() {
     setConfirmReset(false);
     void run(async () => {
       await resetAllData(db);
+      devicePhotoStore.removeAll();
       setResetText('');
       return 'All data was deleted. FitTrack is as on a fresh install.';
     });
@@ -119,8 +150,8 @@ export default function DataScreen() {
           Backup
         </Text>
         <Text color="textSecondary">
-          Saves everything (sessions, plans, goals, measurements, settings) in one file. Keep it
-          somewhere safe, such as Google Drive, to restore later or on a new phone.
+          Saves everything except photos (sessions, plans, goals, measurements, settings) in one
+          file. Keep it somewhere safe, such as Google Drive, to restore later or on a new phone.
         </Text>
         <Button
           label="Save a backup"
@@ -134,6 +165,30 @@ export default function DataScreen() {
           variant="secondary"
           disabled={busy}
           onPress={() => void chooseRestore()}
+        />
+      </Card>
+
+      <Card style={styles.card}>
+        <Text variant="heading" accessibilityRole="header">
+          Progress photos
+        </Text>
+        <Text color="textSecondary">
+          Photos are not in the backup above, so it stays small. Save them to a separate file, and
+          restore it after restoring your data on a new phone.
+        </Text>
+        <Button
+          label="Back up photos"
+          icon={Images}
+          variant="secondary"
+          disabled={busy}
+          onPress={() => void backupPhotos()}
+        />
+        <Button
+          label="Restore photos"
+          icon={Upload}
+          variant="secondary"
+          disabled={busy}
+          onPress={() => void restorePhotoBackup()}
         />
       </Card>
 

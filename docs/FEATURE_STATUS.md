@@ -52,6 +52,8 @@ Phase 2 to 8 items are covered by automated tests and the Android bundle builds,
 | Insights   | Sets per muscle group                                | Tested (device check pending)                                    | 10a          |
 | Insights   | Monthly report                                       | Tested (device check pending)                                    | 10a          |
 | Tracking   | Supersets (workouts and routines)                    | Tested (device check pending)                                    | 10b          |
+| Tracking   | Rest-ends alert when locked                          | Tested with a mock (device check pending: needs a real phone)    | 10d          |
+| Body       | Progress photos, compare, separate photo backup      | Tested with mocks (device check pending: camera and files)       | 10d          |
 
 ## Phase 8 changes
 
@@ -93,3 +95,5 @@ Phase 2 to 8 items are covered by automated tests and the Android bundle builds,
 - **Sets per muscle group (10a):** Insights → Progress, for this week, month or year: completed working sets per primary muscle.
 - **Monthly report (10a):** Insights → Progress → Monthly report: sessions, active time, active days, lifted and distance with the change from the previous month, the month's records, most trained exercises and sets per muscle; previous and next month.
 - **Supersets (10b):** "Superset" under an exercise joins it to the next one (in a workout or in the routine editor); "Unlink" separates them. A superset's exercises share a coloured edge and a "Superset A" label, and the rest timer starts only after a set of the last exercise in it. Routines carry their supersets into the workouts started from them, and duplicated or adopted routines keep them.
+- **Rest alert (10d):** Profile → Alert when rest ends (off by default; asks for notification permission when turned on, and explains if Android refuses). Each rest schedules one local notification for when it ends, with a vibration on the "Rest timer" channel; Skip, ticking another set or finishing the session cancels or replaces it. While FitTrack is open the banner is enough, so no notification is shown. Nothing leaves the phone.
+- **Progress photos (10d):** Body → Progress photos: Take photo (asks for the camera) or Choose photo (Android's photo picker, no permission), cropped 3:4. Photos stay in FitTrack's private folder. Tap two to compare side by side with the days between; delete one or two. Data → Back up photos saves them all in one file, separate from the data backup; Restore photos adds the photos that are missing. "Delete all data" also deletes the photos.

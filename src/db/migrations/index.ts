@@ -9,6 +9,7 @@ import { cardioTargetsAndProgramContent } from './007_cardio_targets_and_program
 import { historyOrderIndex } from './008_history_order_index';
 import { appSettings } from './009_app_settings';
 import { supersets } from './010_supersets';
+import { progressPhotos } from './011_progress_photos';
 
 /** All migrations, in order. Never edit one that has shipped; add a new one. */
 export const migrations: Migration[] = [
@@ -22,4 +23,5 @@ export const migrations: Migration[] = [
   historyOrderIndex,
   appSettings,
   supersets,
+  progressPhotos,
 ];

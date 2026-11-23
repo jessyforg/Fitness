@@ -34,6 +34,7 @@ import {
   listMeasurements,
   type Measurement,
 } from './bodyRepository';
+import { ProgressPhotos } from './ProgressPhotos';
 
 /** Read the clock only in event handlers (React Compiler treats Date.now as impure). */
 const currentTime = () => Date.now();
@@ -192,6 +193,7 @@ export default function BodyScreen() {
         }}
         onCancel={() => setDeleting(null)}
       />
+      <ProgressPhotos today={today} />
     </Screen>
   );
 }

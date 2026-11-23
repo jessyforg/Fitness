@@ -6,6 +6,7 @@ import { Card, iconSize, ListRow, Screen, useColors } from '@/design';
 import { AppearanceCard } from './AppearanceCard';
 import { ProfileCard } from './ProfileCard';
 import { UnitsCard } from './UnitsCard';
+import { WorkoutCard } from './WorkoutCard';
 
 export default function ProfileScreen() {
   const colors = useColors();
@@ -36,6 +37,7 @@ export default function ProfileScreen() {
       </Card>
       <ProfileCard />
       <UnitsCard />
+      <WorkoutCard />
       <AppearanceCard />
       {__DEV__ ? (
         <Card>

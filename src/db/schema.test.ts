@@ -15,6 +15,7 @@ const EXPECTED_TABLES = [
   'profile_preferences',
   'program_days',
   'programs',
+  'progress_photos',
   'routine_items',
   'routines',
   'scheduled_activities',

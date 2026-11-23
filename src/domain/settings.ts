@@ -16,6 +16,8 @@ export type AppSettings = {
   platesKg: PlateSetup;
   platesLb: PlateSetup;
   warmup: WarmupPreset;
+  /** Vibrate and notify when a rest ends while the phone is locked or FitTrack is closed. */
+  restAlert: boolean;
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -23,6 +25,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   platesKg: { bar: DEFAULT_BAR.kg, plates: DEFAULT_PLATES.kg },
   platesLb: { bar: DEFAULT_BAR.lb, plates: DEFAULT_PLATES.lb },
   warmup: 'standard',
+  restAlert: false,
 };
 
 export type SettingKey = keyof AppSettings;
@@ -58,6 +61,7 @@ export function parseSettings(rows: { key: string; value: string }[]): AppSettin
       Object.keys(WARMUP_PRESETS) as WarmupPreset[],
       DEFAULT_SETTINGS.warmup,
     ),
+    restAlert: raw.has('restAlert') ? raw.get('restAlert') === 'true' : DEFAULT_SETTINGS.restAlert,
   };
 }
 

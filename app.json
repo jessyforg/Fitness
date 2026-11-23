@@ -43,7 +43,21 @@
       ],
       "./plugins/withReleaseSigning",
       "./plugins/withAndroidNativeBuild",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "color": "#7AA7FF"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "FitTrack uses the camera only when you take a progress photo.",
+          "photosPermission": "FitTrack opens your photos only when you choose a progress photo.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "scheme": "fittrack",
     "backgroundColor": "#16181C",

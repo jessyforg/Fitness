@@ -195,7 +195,9 @@ Mobility sessions need no detail table: they use the shared session plus `sessio
 
 **body_measurements** — `id, metric, value, measured_at, local_date, note`. No session references a measurement, so deleting one is a real delete. `metric` is one of `weight`, `body_fat`, `waist`, `chest`, `hips`, `arm`, `thigh`, `calf`, `neck`. Values are grams, millimetres, or hundredths of a percent for body fat.
 
-**app_settings** (migration 009) — `key, value`, both text. Parsed by `src/domain/settings.ts`, which falls back to a default for any missing or unreadable value. Keys: `theme` (`system`, `light`, `dark`); `platesKg` and `platesLb` (`bar|plate,plate,…` in hundredths of the unit, e.g. `2000|2500,2000,1500`); `warmup` (`light`, `standard`, `thorough`). Included in backups like every table; reset clears it.
+**app_settings** (migration 009) — `key, value`, both text. Parsed by `src/domain/settings.ts`, which falls back to a default for any missing or unreadable value. Keys: `theme` (`system`, `light`, `dark`); `platesKg` and `platesLb` (`bar|plate,plate,…` in hundredths of the unit, e.g. `2000|2500,2000,1500`); `warmup` (`light`, `standard`, `thorough`); `restAlert` (`true`/`false`, off by default). Included in backups like every table; reset clears it.
+
+**progress_photos** (migration 011) — `id, local_date, taken_at, file_name, width, height, note, created_at`. The image is `file_name` in the app's private `progress-photos/` folder. Nothing references a photo, so deleting is a real delete (row and file). The data backup carries these rows but not the images; the separate photo backup (`src/domain/photoBackup.ts`) carries the images. Reset deletes the folder.
 
 **user_profile** — a single row: `display_name, fitness_level, weight_unit (kg|lb), distance_unit (km|mi), height_mm, week_starts_on, created_at, updated_at`.
 

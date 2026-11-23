@@ -137,6 +137,7 @@ describe('backups from an older version', () => {
     const db = await populated();
     await db.exec(`
       DROP TABLE app_settings;
+      DROP TABLE progress_photos;
       ALTER TABLE session_exercises DROP COLUMN superset_next;
       ALTER TABLE routine_items DROP COLUMN superset_next;
       DROP INDEX IF EXISTS sessions_status_started;

@@ -17,3 +17,4 @@ export {
   recordsBetween,
   type StoredRecord,
 } from './recordRepository';
+export { enableRestAlerts } from './restAlert';

@@ -36,6 +36,7 @@ test('pressed and disabled looks use stateOpacity', () => {
  * text pills, which are not icon buttons.
  */
 const ROW_PRESSABLES = new Set([
+  'features/body/ProgressPhotos.tsx', // selectable photo tiles
   'features/catalog/ExerciseFrames.tsx', // the licence credit line
   'features/goals/GoalsScreen.tsx', // goal rows
   'features/insights/HistoryCalendar.tsx', // day cells

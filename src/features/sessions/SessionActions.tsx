@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useDb } from '@/db';
 import { Button, ConfirmDialog, spacing, Text } from '@/design';
 
+import { cancelRestAlert } from './restAlert';
 import { discardSession, finishSession } from './sessionRepository';
 
 /** Read the clock only in event handlers (React Compiler treats Date.now as impure). */
@@ -20,6 +21,7 @@ export function SessionActions({ sessionId }: { sessionId: string }) {
     setConfirm(null);
     try {
       await finishSession(db, sessionId, currentTime());
+      void cancelRestAlert().catch(() => {});
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -29,6 +31,7 @@ export function SessionActions({ sessionId }: { sessionId: string }) {
     setConfirm(null);
     try {
       await discardSession(db, sessionId, currentTime());
+      void cancelRestAlert().catch(() => {});
       router.replace('/track');
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));

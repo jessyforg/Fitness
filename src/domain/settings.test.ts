@@ -61,3 +61,11 @@ test('warm-up preset is read, and an unknown one falls back to standard', () => 
   expect(parseSettings([{ key: 'warmup', value: 'thorough' }]).warmup).toBe('thorough');
   expect(parseSettings([{ key: 'warmup', value: 'x' }]).warmup).toBe('standard');
 });
+
+test('the rest alert is off until turned on', () => {
+  expect(DEFAULT_SETTINGS.restAlert).toBe(false);
+  expect(
+    parseSettings([{ key: 'restAlert', value: serializeSetting('restAlert', true) }]).restAlert,
+  ).toBe(true);
+  expect(parseSettings([{ key: 'restAlert', value: 'false' }]).restAlert).toBe(false);
+});
