@@ -3,13 +3,13 @@ import { Platform } from 'react-native';
 
 /**
  * The rest-ends alert: a local notification scheduled for the moment a rest timer runs out, so
- * the phone buzzes even when it is locked or FitTrack is in the background. Local only; nothing
+ * the phone buzzes even when it is locked or Galaw is in the background. Local only; nothing
  * leaves the phone. At most one alert is ever scheduled.
  */
 
 const CHANNEL = 'rest-timer';
 
-// While FitTrack is open the on-screen banner already shows the rest; stay quiet there.
+// While Galaw is open the on-screen banner already shows the rest; stay quiet there.
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldPlaySound: false,

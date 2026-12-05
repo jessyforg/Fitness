@@ -1,4 +1,4 @@
-# Builds a signed release APK of FitTrack on Windows: dist/fittrack-<version>-<versionCode>.apk
+# Builds a signed release APK of Galaw on Windows: dist/galaw-<version>-<versionCode>.apk
 #
 #   powershell -ExecutionPolicy Bypass -File scripts/build-apk.ps1
 #
@@ -26,7 +26,7 @@ if (-not ((Test-Path $props) -and (Select-String -Path $props -Pattern '^FITTRAC
 $config = Get-Content app.json -Raw | ConvertFrom-Json
 $version = $config.expo.version
 $code = $config.expo.android.versionCode
-Write-Host "Building FitTrack $version (versionCode $code)"
+Write-Host "Building Galaw $version (versionCode $code)"
 
 npx expo prebuild --platform android --clean --no-install
 if ($LASTEXITCODE -ne 0) { throw 'expo prebuild failed' }
@@ -40,6 +40,6 @@ try {
 }
 
 New-Item -ItemType Directory -Force dist | Out-Null
-$apk = "dist\fittrack-$version-$code.apk"
+$apk = "dist\galaw-$version-$code.apk"
 Copy-Item android\app\build\outputs\apk\release\app-release.apk $apk -Force
 Write-Host "Built $apk"

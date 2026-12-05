@@ -15,15 +15,15 @@ const WEIGHTS = 'builtin:activity:weight-training';
 const SQUAT = 'builtin:exercise:barbell-back-squat';
 const CURL = 'builtin:exercise:dumbbell-biceps-curl';
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
 });
 
 async function sessionWith(exerciseId: string, weightG: number) {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   const session = await startSession(db, { activityTypeId: WEIGHTS, now: Date.now() });
   await addSessionExercise(db, session.id, exerciseId);
   const [set] = (await getSessionDetail(db, session.id))!.exercises[0]!.sets;

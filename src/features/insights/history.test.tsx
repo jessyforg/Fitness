@@ -19,10 +19,10 @@ const APP_DIR = path.resolve(__dirname, '../../../app');
 const BENCH = 'builtin:exercise:barbell-bench-press';
 const DAY = 86_400_000;
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
 });
 
 /** Insights opens on Progress; these tests are about the History list. */
@@ -32,7 +32,7 @@ async function openHistory() {
 
 async function setup() {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   return db;
 }
 

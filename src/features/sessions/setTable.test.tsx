@@ -19,16 +19,16 @@ const APP_DIR = path.resolve(__dirname, '../../../app');
 const WEIGHTS = 'builtin:activity:weight-training';
 const BENCH = 'builtin:exercise:barbell-bench-press';
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
   jest.restoreAllMocks();
 });
 
 test('set table: last time copies into the set; ticking buzzes once; warm-ups show W', async () => {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   const first = await startSession(db, { activityTypeId: WEIGHTS, now: Date.now() - 86_400_000 });
   await addSessionExercise(db, first.id, BENCH);
   const [old] = (await getSessionDetail(db, first.id))!.exercises[0]!.sets;

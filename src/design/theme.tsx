@@ -6,7 +6,7 @@ import { palettes, type ColorScheme, type Palette } from './tokens';
 /** What the user chose in Profile. "system" follows the phone's dark mode setting. */
 export type ThemePreference = 'system' | 'light' | 'dark';
 
-/** The scheme to draw. FitTrack is dark-first, so an unknown system setting means dark. */
+/** The scheme to draw. Galaw is dark-first, so an unknown system setting means dark. */
 export function resolveScheme(
   preference: ThemePreference,
   system: string | null | undefined,

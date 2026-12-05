@@ -128,7 +128,7 @@ export default function DataScreen() {
       await resetAllData(db);
       devicePhotoStore.removeAll();
       setResetText('');
-      return 'All data was deleted. FitTrack is as on a fresh install.';
+      return 'All data was deleted. Galaw is as on a fresh install.';
     });
   };
 

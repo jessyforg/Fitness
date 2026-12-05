@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "FitTrack",
-    "slug": "fittrack",
+    "name": "Galaw",
+    "slug": "galaw",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.fittrack.app"
+      "bundleIdentifier": "io.github.jessyforg.galaw"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,8 +18,8 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.fittrack.app",
-      "versionCode": 6,
+      "package": "io.github.jessyforg.galaw",
+      "versionCode": 7,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -53,13 +53,13 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "FitTrack uses the camera only when you take a progress photo.",
-          "photosPermission": "FitTrack opens your photos only when you choose a progress photo.",
+          "cameraPermission": "Galaw uses the camera only when you take a progress photo.",
+          "photosPermission": "Galaw opens your photos only when you choose a progress photo.",
           "microphonePermission": false
         }
       ]
     ],
-    "scheme": "fittrack",
+    "scheme": "galaw",
     "backgroundColor": "#16181C",
     "experiments": {
       "typedRoutes": true

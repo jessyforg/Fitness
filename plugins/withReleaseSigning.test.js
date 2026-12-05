@@ -22,7 +22,7 @@ android {
 
 test('release builds use the owner key; debug builds keep the debug key', () => {
   const out = applySigning(TEMPLATE);
-  expect(out).toMatch(/release \{ \/\/ fittrack-release-signing/);
+  expect(out).toMatch(/release \{ \/\/ galaw-release-signing/);
   expect(out).toContain('storeFile file(FITTRACK_UPLOAD_STORE_FILE)');
   const [debugType, releaseType] = out.split('buildTypes')[1].split('release {');
   expect(debugType).toContain('signingConfig signingConfigs.debug');

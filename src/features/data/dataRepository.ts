@@ -285,7 +285,7 @@ export async function bodyCsv(db: Db, units: Units): Promise<string> {
   );
 }
 
-/** "fittrack-backup-2026-11-20.json" and similar. */
+/** "galaw-backup-2026-11-20.json" and similar. */
 export function exportFileName(kind: string, extension: string, now: number): string {
-  return `fittrack-${kind}-${toLocalDate(now)}.${extension}`;
+  return `galaw-${kind}-${toLocalDate(now)}.${extension}`;
 }

@@ -17,16 +17,16 @@ const BENCH = 'builtin:exercise:barbell-bench-press';
 const schedule = Notifications.scheduleNotificationAsync as jest.Mock;
 const cancel = Notifications.cancelScheduledNotificationAsync as jest.Mock;
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
   jest.clearAllMocks();
 });
 
 async function benchSession(alert: boolean) {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   if (alert) await setSetting(db, 'restAlert', true);
   const session = await startSession(db, { activityTypeId: WEIGHTS, now: Date.now() });
   await addSessionExercise(db, session.id, BENCH);
@@ -61,7 +61,7 @@ test('with the alert off, nothing is scheduled', async () => {
 
 test('Profile turns the alert on after asking for permission, and says when it is refused', async () => {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   await renderRouter(APP_DIR, { initialUrl: '/profile' });
   await fireEvent.press(await screen.findByRole('button', { name: 'Rest alert: On' }));
   await waitFor(async () => expect((await getSettings(db)).restAlert).toBe(true));
@@ -73,6 +73,6 @@ test('Profile turns the alert on after asking for permission, and says when it i
     canAskAgain: false,
   });
   await fireEvent.press(screen.getByRole('button', { name: 'Rest alert: On' }));
-  expect(await screen.findByText(/Notifications are turned off for FitTrack/)).toBeOnTheScreen();
+  expect(await screen.findByText(/Notifications are turned off for Galaw/)).toBeOnTheScreen();
   expect((await getSettings(db)).restAlert).toBe(false);
 });

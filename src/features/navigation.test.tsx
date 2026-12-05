@@ -15,13 +15,13 @@ const tabs = [
   { tab: 'Track', title: 'Choose an activity to start.' },
   { tab: 'Insights', title: 'No history yet' },
   { tab: 'Profile', title: 'Body measurements' },
-  { tab: 'Home', title: 'Welcome to FitTrack' },
+  { tab: 'Home', title: 'Welcome to Galaw' },
 ] as const;
 
 describe('tab navigation', () => {
   test('opens on Home with its empty state', async () => {
     await renderRouter(APP_DIR, { initialUrl: '/' });
-    expect(screen.getByText('Welcome to FitTrack')).toBeOnTheScreen();
+    expect(screen.getByText('Welcome to Galaw')).toBeOnTheScreen();
   });
 
   test.each(tabs)('the $tab tab shows "$title" and no invented numbers', async ({ tab, title }) => {
@@ -46,7 +46,7 @@ describe('tab navigation', () => {
     g.__DEV__ = false;
     try {
       await renderRouter(APP_DIR, { initialUrl: '/dev/gallery' });
-      expect(screen.getByText('Welcome to FitTrack')).toBeOnTheScreen();
+      expect(screen.getByText('Welcome to Galaw')).toBeOnTheScreen();
       expect(screen.queryByText('Component gallery')).not.toBeOnTheScreen();
     } finally {
       g.__DEV__ = dev;

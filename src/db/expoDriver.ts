@@ -13,7 +13,7 @@ let opening: Promise<Db> | null = null;
  * One connection is used for everything (see createSerialDb); expo-sqlite's exclusive
  * transactions would open a second connection on which foreign keys are not enforced.
  */
-export function openExpoDb(name = 'fittrack.db'): Promise<Db> {
+export function openExpoDb(name = 'galaw.db'): Promise<Db> {
   if (!opening) {
     opening = openConnection(name).catch((error: unknown) => {
       opening = null;

@@ -8,7 +8,7 @@ import { heatLevels, type HeatLevel } from '@/domain/heatmap';
 import type { MuscleSets } from './analyticsRepository';
 
 /**
- * Front and back figures drawn for FitTrack from simple shapes (no outside artwork). Each
+ * Front and back figures drawn for Galaw from simple shapes (no outside artwork). Each
  * region is shaded by how many sets its muscle got; the bars below the map carry the numbers.
  */
 

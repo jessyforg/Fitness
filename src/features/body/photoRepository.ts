@@ -43,7 +43,7 @@ export async function listPhotos(db: Db): Promise<ProgressPhoto[]> {
   return rows.map(toPhoto);
 }
 
-/** Copies the image into FitTrack's photo folder, then records it. */
+/** Copies the image into Galaw's photo folder, then records it. */
 export async function addPhoto(
   db: Db,
   store: PhotoStore,

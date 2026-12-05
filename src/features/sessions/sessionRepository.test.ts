@@ -148,7 +148,7 @@ describe('discardSession', () => {
 
 describe('persistence', () => {
   test('an in-progress session survives closing and reopening the database file', async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'fittrack-'));
+    const dir = mkdtempSync(path.join(tmpdir(), 'galaw-'));
     const file = path.join(dir, 'test.db');
     try {
       const db = await createTestDb(file);

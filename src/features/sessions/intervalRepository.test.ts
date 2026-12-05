@@ -59,7 +59,7 @@ describe('interval timer', () => {
   });
 
   test('a pause survives closing and reopening the database', async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'fittrack-'));
+    const dir = mkdtempSync(path.join(tmpdir(), 'galaw-'));
     try {
       const file = path.join(dir, 'db.sqlite');
       const { db, session } = await hiit(file);

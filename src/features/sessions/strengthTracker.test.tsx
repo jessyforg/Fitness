@@ -26,15 +26,15 @@ const BENCH = 'builtin:exercise:barbell-bench-press';
 const ASSISTED = 'builtin:exercise:assisted-pull-up';
 const PLANK = 'builtin:exercise:plank';
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
 });
 
 async function sessionWith(...exerciseIds: string[]) {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   const session = await startSession(db, { activityTypeId: WEIGHTS, now: Date.now() });
   for (const id of exerciseIds) await addSessionExercise(db, session.id, id);
   return { db, session };
@@ -93,7 +93,7 @@ describe('strength tracker', () => {
 
   test('shows what was done last time', async () => {
     const db = await createTestDb();
-    testGlobal.__fittrackTestDb = db;
+    testGlobal.__galawTestDb = db;
     const first = await startSession(db, { activityTypeId: WEIGHTS, now: Date.now() - 86_400_000 });
     await addSessionExercise(db, first.id, BENCH);
     const [set] = (await getSessionDetail(db, first.id))!.exercises[0]!.sets;

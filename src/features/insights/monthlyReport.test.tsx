@@ -18,10 +18,10 @@ const WEIGHTS = 'builtin:activity:weight-training';
 const BENCH = 'builtin:exercise:barbell-bench-press';
 const at = (date: string) => Date.parse(`${date}T08:00:00Z`);
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
 });
 
 async function bench(db: NodeDb, date: string, kg: number[], reps = 5) {
@@ -38,7 +38,7 @@ async function bench(db: NodeDb, date: string, kg: number[], reps = 5) {
 
 test('a month in review: totals with the change from last month, records, muscles', async () => {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   await bench(db, '2026-10-05', [50]);
   await bench(db, '2026-11-03', [60, 60]);
   await bench(db, '2026-11-10', [70]);
@@ -62,14 +62,14 @@ test('a month in review: totals with the change from last month, records, muscle
 });
 
 test('a month with nothing in it says so', async () => {
-  testGlobal.__fittrackTestDb = await createTestDb();
+  testGlobal.__galawTestDb = await createTestDb();
   await renderRouter(APP_DIR, { initialUrl: '/report/2026-02' });
   expect(await screen.findByText('No finished sessions this month.')).toBeOnTheScreen();
 });
 
 test('Insights links to this month, and shows sets per muscle group', async () => {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   await bench(db, new Date().toISOString().slice(0, 10), [60, 60]);
   await renderRouter(APP_DIR, { initialUrl: '/insights' });
   expect(await screen.findByText('Sets per muscle group')).toBeOnTheScreen();

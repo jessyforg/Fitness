@@ -4,7 +4,7 @@ Agreed with the owner on 2026-11-23 (Phase 10c). Code lives in `src/design`; thi
 
 ## Idea
 
-FitTrack is a training log for people who lift, run and stretch. The look is borrowed from the gym floor: graphite and chalk for surfaces and text, and the colours of competition weight plates for anything that needs a colour. Nothing else gets a colour, so colour always means something.
+Galaw is a training log for people who lift, run and stretch. The look is borrowed from the gym floor: graphite and chalk for surfaces and text, and the colours of competition weight plates for anything that needs a colour. Nothing else gets a colour, so colour always means something.
 
 ## Colour
 

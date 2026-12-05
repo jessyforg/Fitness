@@ -21,7 +21,7 @@ export default function HomeScreen() {
       {any.data?.length === 0 ? (
         <EmptyState
           icon={House}
-          title="Welcome to FitTrack"
+          title="Welcome to Galaw"
           message="Your activity summary will appear here after you log your first session."
         />
       ) : null}

@@ -16,17 +16,17 @@ const pick = jest.mocked(pickTextFile);
 
 const APP_DIR = path.resolve(__dirname, '../../../app');
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
   share.mockReset();
   pick.mockReset();
 });
 
 async function setup() {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   const s = await startSession(db, { activityTypeId: 'builtin:activity:yoga', now: Date.now() });
   await finishSession(db, s.id, Date.now());
   await addMeasurement(db, { metric: 'weight', value: 80_000, localDate: '2026-11-01' }, 1);
@@ -39,7 +39,7 @@ test('save a backup shares a JSON file of every table', async () => {
   await fireEvent.press(await screen.findByRole('button', { name: 'Save a backup' }));
   await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
   const [name, text, mime] = share.mock.calls[0]!;
-  expect(name).toMatch(/^fittrack-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(name).toMatch(/^galaw-backup-\d{4}-\d{2}-\d{2}\.json$/);
   expect(mime).toBe('application/json');
   expect(JSON.parse(text).tables.body_measurements).toHaveLength(1);
 });
@@ -48,7 +48,7 @@ test('restoring a valid backup asks first, then replaces the data', async () => 
   const source = await setup();
   const backup = JSON.stringify(await exportBackup(source, Date.UTC(2026, 10, 15, 12)));
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   pick.mockResolvedValue({ name: 'b.json', text: backup });
 
   await renderRouter(APP_DIR, { initialUrl: '/data' });
@@ -68,7 +68,7 @@ test('a file that is not a backup is refused with the reason, and nothing change
   pick.mockResolvedValue({ name: 'notes.txt', text: 'shopping list' });
   await renderRouter(APP_DIR, { initialUrl: '/data' });
   await fireEvent.press(await screen.findByRole('button', { name: 'Restore from a backup' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent(/not a FitTrack backup/);
+  expect(await screen.findByRole('alert')).toHaveTextContent(/not a Galaw backup/);
   expect(await listMeasurements(db)).toHaveLength(1);
 });
 
@@ -88,7 +88,7 @@ test('CSV export shares a spreadsheet file', async () => {
   await fireEvent.press(await screen.findByRole('button', { name: 'Body measurements (CSV)' }));
   await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
   const [name, text, mime] = share.mock.calls[0]!;
-  expect(name).toMatch(/^fittrack-body-.*\.csv$/);
+  expect(name).toMatch(/^galaw-body-.*\.csv$/);
   expect(mime).toBe('text/csv');
   expect(text).toContain('Body weight,80,kg');
 });

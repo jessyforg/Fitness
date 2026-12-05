@@ -9,15 +9,15 @@ import { getSessionDetail } from './sessionDetailRepository';
 import { getActiveSession, startSession } from './sessionRepository';
 
 const APP_DIR = path.resolve(__dirname, '../../../app');
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
 });
 
 async function sharedDb() {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   return db;
 }
 

@@ -1,4 +1,4 @@
-# FitTrack
+# Galaw
 
 A personal fitness tracking app for Android and iOS: plan activities, log workouts, and analyse progress across strength, bodyweight, cardio, HIIT, mobility and sports. Local-first and fully usable offline.
 

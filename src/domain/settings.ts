@@ -16,7 +16,7 @@ export type AppSettings = {
   platesKg: PlateSetup;
   platesLb: PlateSetup;
   warmup: WarmupPreset;
-  /** Vibrate and notify when a rest ends while the phone is locked or FitTrack is closed. */
+  /** Vibrate and notify when a rest ends while the phone is locked or Galaw is closed. */
   restAlert: boolean;
 };
 

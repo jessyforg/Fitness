@@ -26,5 +26,5 @@ export const MEDIA_CREDIT = {
   licence: 'CC BY-SA 4.0',
   licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
   changes: 'Resized to 256 × 256 px and converted to WebP for the app.',
-  adaptationNotice: 'The resized drawings in FitTrack are also licensed under CC BY-SA 4.0.',
+  adaptationNotice: 'The resized drawings in Galaw are also licensed under CC BY-SA 4.0.',
 } as const;

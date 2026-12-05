@@ -10,15 +10,15 @@ import { listMeasurements } from './bodyRepository';
 
 const APP_DIR = path.resolve(__dirname, '../../../app');
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
 });
 
 test('log body weight in pounds; it is stored in grams and can be deleted', async () => {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   await setPreferences(db, { weightUnit: 'lb' }, 1);
   await renderRouter(APP_DIR, { initialUrl: '/body' });
 
@@ -35,7 +35,7 @@ test('log body weight in pounds; it is stored in grams and can be deleted', asyn
 
 test('a typo is refused with a reason; waist is entered in cm', async () => {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   await renderRouter(APP_DIR, { initialUrl: '/body' });
   await fireEvent.changeText(await screen.findByLabelText('Body weight in kg'), '8');
   await fireEvent.press(screen.getByRole('button', { name: 'Save measurement' }));
@@ -50,7 +50,7 @@ test('a typo is refused with a reason; waist is entered in cm', async () => {
 
 test('years of weigh-ins are listed 30 at a time, newest first', async () => {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   await db.transaction(async (tx) => {
     for (let i = 0; i < 45; i++) {
       const day = new Date(Date.UTC(2026, 0, 1 + i));

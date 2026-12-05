@@ -10,15 +10,15 @@ import { finishSession } from '@/features/sessions';
 import { scheduleRoutine, startScheduled } from './scheduleRepository';
 
 const APP_DIR = path.resolve(__dirname, '../../../app');
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
 });
 
 async function shared() {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   return db;
 }
 
@@ -45,7 +45,7 @@ describe('today on Home', () => {
   test('nothing planned shows no Today card', async () => {
     await shared();
     await renderRouter(APP_DIR, { initialUrl: '/' });
-    expect(await screen.findByText('Welcome to FitTrack')).toBeOnTheScreen();
+    expect(await screen.findByText('Welcome to Galaw')).toBeOnTheScreen();
     expect(screen.queryByText('Today')).not.toBeOnTheScreen();
   });
 });

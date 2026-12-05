@@ -10,7 +10,7 @@ const { withAppBuildGradle, withGradleProperties } = require('expo/config-plugin
 
 const CMAKE_VERSION = '4.1.2';
 const ARCHITECTURES = 'arm64-v8a';
-const MARKER = '// fittrack-cmake-version';
+const MARKER = '// galaw-cmake-version';
 
 function applyCmakeVersion(gradle) {
   if (gradle.includes(MARKER)) return gradle;

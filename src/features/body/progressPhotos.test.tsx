@@ -25,16 +25,16 @@ const camera = ImagePicker.launchCameraAsync as jest.Mock;
 const cameraPermission = ImagePicker.requestCameraPermissionsAsync as jest.Mock;
 const picked = (uri: string) => ({ canceled: false, assets: [{ uri, width: 900, height: 1200 }] });
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
   jest.clearAllMocks();
 });
 
 test('add two photos, compare them side by side, then delete one', async () => {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   await renderRouter(APP_DIR, { initialUrl: '/body' });
   expect(await screen.findByText(/Photos stay on this phone/)).toBeOnTheScreen();
 
@@ -66,7 +66,7 @@ test('add two photos, compare them side by side, then delete one', async () => {
 
 test('cancelling the picker adds nothing; a refused camera says why', async () => {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   await renderRouter(APP_DIR, { initialUrl: '/body' });
   library.mockResolvedValueOnce({ canceled: true, assets: null });
   await fireEvent.press(await screen.findByRole('button', { name: 'Choose photo' }));

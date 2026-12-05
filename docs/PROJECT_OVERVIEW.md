@@ -1,6 +1,6 @@
 # Project overview
 
-## What FitTrack is
+## What Galaw is
 
 A comprehensive personal fitness app for Android and iOS. It lets people of any fitness level plan activities, log workouts, and see how they are progressing. It covers many disciplines rather than gym training alone.
 

@@ -16,18 +16,18 @@ async function restart(url: string) {
 }
 const RUNNING = 'builtin:activity:running';
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 
 /** Shares one database across renders, so a second render behaves like an app restart. */
 async function useSharedDb() {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   return db;
 }
 
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
 });
 
 describe('starting a session from Track', () => {
@@ -87,7 +87,7 @@ describe('an unfinished session after a restart', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Discard' }));
     expect(screen.getByText('Discard this session?')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Discard session' }));
-    expect(await screen.findByText('Welcome to FitTrack')).toBeOnTheScreen();
+    expect(await screen.findByText('Welcome to Galaw')).toBeOnTheScreen();
     expect(screen.queryByText('Unfinished session')).not.toBeOnTheScreen();
     expect(
       screen.queryByRole('button', { name: /Open session in progress/ }),

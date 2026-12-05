@@ -7,7 +7,7 @@ const schema: SchemaShape = {
 };
 
 const valid = {
-  app: 'fittrack',
+  app: 'galaw',
   format: 1,
   schemaVersion: 7,
   exportedAt: 1,
@@ -17,6 +17,10 @@ const valid = {
 const check = (o: unknown) => checkBackup(JSON.stringify(o), schema);
 
 describe('checkBackup', () => {
+  test('a backup made before the rename (app "fittrack") still passes', () => {
+    expect(check({ ...valid, app: 'fittrack' }).ok).toBe(true);
+  });
+
   test('a well-formed backup passes and reports counts', () => {
     const result = check(valid);
     expect(result.ok).toBe(true);
@@ -25,7 +29,7 @@ describe('checkBackup', () => {
 
   test.each([
     ['not JSON', '{oops', /not valid JSON/],
-    ['another app', JSON.stringify({ ...valid, app: 'other' }), /not a FitTrack backup/],
+    ['another app', JSON.stringify({ ...valid, app: 'other' }), /not a Galaw backup/],
     ['another format', JSON.stringify({ ...valid, format: 2 }), /different version/],
     ['a newer schema', JSON.stringify({ ...valid, schemaVersion: 8 }), /newer version/],
     [
@@ -53,7 +57,7 @@ describe('checkBackup', () => {
       JSON.stringify({ ...valid, tables: { ...valid.tables, goals: [{ id: { a: 1 } }] } }),
       /damaged \(goals.id\)/,
     ],
-    ['an array', '[]', /not a FitTrack backup/],
+    ['an array', '[]', /not a Galaw backup/],
   ])('rejects %s', (_label, text, reason) => {
     const result = checkBackup(text, schema);
     expect(result.ok).toBe(false);

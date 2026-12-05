@@ -11,15 +11,15 @@ import { getProfile } from './profileRepository';
 
 const APP_DIR = path.resolve(__dirname, '../../../app');
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
 });
 
 test('profile fields save as you go; height follows the distance unit', async () => {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   await renderRouter(APP_DIR, { initialUrl: '/profile' });
 
   const name = await screen.findByLabelText('Name');
@@ -46,7 +46,7 @@ test('profile fields save as you go; height follows the distance unit', async ()
 
 test('week start is a setting', async () => {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   await renderRouter(APP_DIR, { initialUrl: '/profile' });
   await fireEvent.press(await screen.findByRole('button', { name: 'Week starts on Sunday' }));
   await waitFor(async () => expect((await getPreferences(db)).weekStartsOn).toBe(0));
@@ -54,7 +54,7 @@ test('week start is a setting', async () => {
 
 test('a name typed and left without leaving the field is still saved', async () => {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   await renderRouter(APP_DIR, { initialUrl: '/profile' });
   await fireEvent.changeText(await screen.findByLabelText('Name'), 'Alex');
   // No blur: the user switches straight to another tab, then the save delay passes.

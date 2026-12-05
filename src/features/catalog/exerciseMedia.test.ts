@@ -41,8 +41,8 @@ test('the asset folder records the exact upstream source and the per-frame chang
   expect(manifest.every((e: { frames: unknown[] }) => e.frames.length === 3)).toBe(true);
 });
 
-test('the credit states that FitTrack’s resized drawings are also CC BY-SA 4.0', () => {
+test('the credit states that Galaw’s resized drawings are also CC BY-SA 4.0', () => {
   expect(MEDIA_CREDIT.adaptationNotice).toMatch(
-    /resized drawings in FitTrack are also licensed under CC BY-SA 4\.0/,
+    /resized drawings in Galaw are also licensed under CC BY-SA 4\.0/,
   );
 });

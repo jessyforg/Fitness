@@ -1,5 +1,5 @@
 /**
- * Draws FitTrack's app icon, Android adaptive-icon layers, splash image and favicon from one
+ * Draws Galaw's app icon, Android adaptive-icon layers, splash image and favicon from one
  * vector mark: a rising line (progress) in the accent colour on the app background.
  *
  *   npm install --no-save sharp

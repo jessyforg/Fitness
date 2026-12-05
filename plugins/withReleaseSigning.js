@@ -14,7 +14,7 @@
 // an APK signed with a different key cannot be installed over the app, so updates would lose data.
 const { withAppBuildGradle } = require('expo/config-plugins');
 
-const MARKER = '// fittrack-release-signing';
+const MARKER = '// galaw-release-signing';
 
 const SIGNING_CONFIG = `
         release { ${MARKER}
@@ -31,9 +31,12 @@ function applySigning(gradle) {
   // Add a release signing config next to the template's debug one.
   const withConfig = gradle.replace(/signingConfigs\s*\{/, (m) => `${m}${SIGNING_CONFIG}`);
   // Point the release build type at it (the template signs release with the debug key).
-  const releaseBlock = /(buildTypes\s*\{[\s\S]*?release\s*\{[\s\S]*?)signingConfig\s+signingConfigs\.debug/;
+  const releaseBlock =
+    /(buildTypes\s*\{[\s\S]*?release\s*\{[\s\S]*?)signingConfig\s+signingConfigs\.debug/;
   if (withConfig === gradle || !releaseBlock.test(withConfig)) {
-    throw new Error('withReleaseSigning: android/app/build.gradle no longer matches; update the plugin');
+    throw new Error(
+      'withReleaseSigning: android/app/build.gradle no longer matches; update the plugin',
+    );
   }
   return withConfig.replace(releaseBlock, '$1signingConfig signingConfigs.release');
 }

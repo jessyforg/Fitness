@@ -94,7 +94,7 @@ describe('backup and restore', () => {
   test('a file that is not a backup is refused and nothing changes', async () => {
     const db = await populated();
     const before = await dump(db);
-    for (const text of ['hello', '{"app":"fittrack","format":1,"schemaVersion":1}']) {
+    for (const text of ['hello', '{"app":"galaw","format":1,"schemaVersion":1}']) {
       const check = await checkBackupText(db, text);
       expect(check.ok).toBe(false);
     }

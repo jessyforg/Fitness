@@ -20,7 +20,7 @@ import { startSession } from './sessions/sessionRepository';
 const APP_DIR = path.resolve(__dirname, '../../app');
 const NOW = new Date(2026, 10, 20, 18).getTime();
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 
 type Node = { type: unknown; props: Record<string, unknown>; children: (Node | string)[] };
@@ -108,10 +108,10 @@ beforeAll(async () => {
 }, 60_000);
 
 beforeEach(() => {
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
 });
 afterAll(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
   db.close();
 });
 

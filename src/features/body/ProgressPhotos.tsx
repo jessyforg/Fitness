@@ -59,7 +59,7 @@ export function ProgressPhotos({ today }: { today: string }) {
       if (source === 'camera') {
         const permission = await ImagePicker.requestCameraPermissionsAsync();
         if (!permission.granted) {
-          setError('FitTrack needs the camera to take a photo. Allow it in Android settings.');
+          setError('Galaw needs the camera to take a photo. Allow it in Android settings.');
           return;
         }
       }

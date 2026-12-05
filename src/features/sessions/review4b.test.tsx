@@ -30,17 +30,17 @@ const mockUseKeepAwake = jest.fn();
 jest.mock('expo-keep-awake', () => ({
   useKeepAwake: (...args: unknown[]) => mockUseKeepAwake(...args),
 }));
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
 });
 const BURPEE = 'builtin:exercise:burpee';
 const T0 = Date.UTC(2026, 10, 18, 9, 0);
 
 async function shared() {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   return db;
 }
 

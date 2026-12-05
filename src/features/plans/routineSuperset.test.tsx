@@ -10,15 +10,15 @@ import { addRoutineItem, createRoutine, getRoutine } from './routineRepository';
 const APP_DIR = path.resolve(__dirname, '../../../app');
 const WEIGHTS = 'builtin:activity:weight-training';
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
 });
 
 test('the routine editor joins an exercise to the next in a superset', async () => {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   const created = await createRoutine(db, { name: 'Upper', activityTypeId: WEIGHTS }, 1);
   if (!created.ok) throw new Error('setup');
   await addRoutineItem(db, created.id, { exerciseId: 'builtin:exercise:barbell-bench-press' });

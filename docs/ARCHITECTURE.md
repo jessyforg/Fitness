@@ -168,7 +168,7 @@ Session lifecycle, shared by all modes: start → incremental saves → finish (
 
 ## Backup format
 
-A single JSON file: `{ app: 'fittrack', format: 1, schemaVersion, exportedAt, tables }`, where `tables` holds every row of every table (built-ins included, so references always resolve).
+A single JSON file: `{ app: 'galaw', format: 1, schemaVersion, exportedAt, tables }`, where `tables` holds every row of every table (built-ins included, so references always resolve). Backups made before the rename carry `app: 'fittrack'` and are accepted too.
 
 - `src/domain/backup.ts` (`checkBackup`) validates the whole file before anything is written: JSON, app marker, format, schema version (newer versions are refused; older ones down to version 7, the first with backups, are accepted), and for a current-version file every table present and only known tables and columns; values must be scalars.
 - `src/features/data/dataRepository.ts` restores inside one transaction with foreign keys deferred: it drops every table, runs the migrations up to the backup's version, empties the tables (children first), inserts the backup (parents first) and then runs the remaining migrations, so an older backup is upgraded exactly as the phone that made it would have been. A table the backup's version never had, or any constraint failure, rolls everything back and the existing data stays untouched. Reset drops every table and re-runs the migrations in one transaction.

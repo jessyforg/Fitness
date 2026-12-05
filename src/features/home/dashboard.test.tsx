@@ -17,22 +17,22 @@ import { toLocalDate } from '@/domain/dates';
 
 const APP_DIR = path.resolve(__dirname, '../../../app');
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
 });
 
 test('a new install shows the welcome state and no numbers', async () => {
-  testGlobal.__fittrackTestDb = await createTestDb();
+  testGlobal.__galawTestDb = await createTestDb();
   await renderRouter(APP_DIR, { initialUrl: '/' });
-  expect(await screen.findByText('Welcome to FitTrack')).toBeOnTheScreen();
+  expect(await screen.findByText('Welcome to Galaw')).toBeOnTheScreen();
   expect(screen.queryByText('Sessions this week')).not.toBeOnTheScreen();
 });
 
 test('with history: this week, goal progress, recent activity and new records', async () => {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   const now = Date.now();
   const s = await startSession(db, {
     activityTypeId: 'builtin:activity:weight-training',
@@ -59,5 +59,5 @@ test('with history: this week, goal progress, recent activity and new records', 
   expect(await screen.findByText('Recent activity')).toBeOnTheScreen();
   expect(screen.getByText('Weight training')).toBeOnTheScreen();
   expect(await screen.findByText('Barbell bench press · Heaviest weight')).toBeOnTheScreen();
-  expect(screen.queryByText('Welcome to FitTrack')).not.toBeOnTheScreen();
+  expect(screen.queryByText('Welcome to Galaw')).not.toBeOnTheScreen();
 });

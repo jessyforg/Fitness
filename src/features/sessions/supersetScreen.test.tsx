@@ -14,15 +14,15 @@ const WEIGHTS = 'builtin:activity:weight-training';
 const BENCH = 'builtin:exercise:barbell-bench-press';
 const ROW = 'builtin:exercise:barbell-row';
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
 });
 
 test('a superset: grouped, no rest between its exercises, rest after the last', async () => {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   const session = await startSession(db, { activityTypeId: WEIGHTS, now: Date.now() });
   await addSessionExercise(db, session.id, BENCH);
   await addSessionExercise(db, session.id, ROW);

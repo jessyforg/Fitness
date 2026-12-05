@@ -15,15 +15,15 @@ import { getSession, startSession } from './sessionRepository';
 
 const APP_DIR = path.resolve(__dirname, '../../../app');
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
 });
 
 async function start(activityTypeId: string) {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   const session = await startSession(db, { activityTypeId, now: Date.now() });
   return { db, session };
 }

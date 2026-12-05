@@ -3,6 +3,7 @@
  * Kept apart from the data backup so that one stays small; restoring it adds the photos that
  * are missing and never removes any.
  */
+import { BACKUP_APP, isBackupApp, type LEGACY_BACKUP_APP } from './backup';
 import { isLocalDate } from './dates';
 
 export type BackedUpPhoto = {
@@ -17,7 +18,8 @@ export type BackedUpPhoto = {
 };
 
 export type PhotoBackup = {
-  app: 'fittrack';
+  /** "fittrack" in backups made before the app was renamed to Galaw. */
+  app: typeof BACKUP_APP | typeof LEGACY_BACKUP_APP;
   kind: 'photos';
   format: 1;
   exportedAt: number;
@@ -34,7 +36,7 @@ const optionalSize = (v: unknown) =>
   v === null || (typeof v === 'number' && Number.isInteger(v) && v > 0 && v < 100_000);
 
 export function makePhotoBackup(photos: BackedUpPhoto[], exportedAt: number): PhotoBackup {
-  return { app: 'fittrack', kind: 'photos', format: 1, exportedAt, photos };
+  return { app: BACKUP_APP, kind: 'photos', format: 1, exportedAt, photos };
 }
 
 /** Checks a photo backup file's text before anything is written. */
@@ -45,20 +47,20 @@ export function checkPhotoBackup(text: string): PhotoBackupCheck {
   } catch {
     return {
       ok: false,
-      reason: 'This file is not a FitTrack photo backup (it is not valid JSON).',
+      reason: 'This file is not a Galaw photo backup (it is not valid JSON).',
     };
   }
-  if (!isObject(data) || data.app !== 'fittrack') {
-    return { ok: false, reason: 'This file is not a FitTrack photo backup.' };
+  if (!isObject(data) || !isBackupApp(data.app)) {
+    return { ok: false, reason: 'This file is not a Galaw photo backup.' };
   }
   if (data.kind !== 'photos') {
     return {
       ok: false,
-      reason: 'This is a FitTrack data backup. Restore it from "Restore from a backup" instead.',
+      reason: 'This is a Galaw data backup. Restore it from "Restore from a backup" instead.',
     };
   }
   if (data.format !== 1) {
-    return { ok: false, reason: 'This photo backup was made by a different version of FitTrack.' };
+    return { ok: false, reason: 'This photo backup was made by a different version of Galaw.' };
   }
   if (typeof data.exportedAt !== 'number' || !Array.isArray(data.photos)) {
     return { ok: false, reason: 'This photo backup is damaged (missing parts).' };

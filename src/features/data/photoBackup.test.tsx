@@ -23,10 +23,10 @@ const store = devicePhotoStore as typeof devicePhotoStore & { files: Map<string,
 
 const APP_DIR = path.resolve(__dirname, '../../../app');
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
   share.mockReset();
   pick.mockReset();
   store.files.clear();
@@ -36,19 +36,19 @@ const photo = { sourceUri: 'file:///a.jpg', width: 3, height: 4, localDate: '202
 
 test('photos back up to their own file, which restores them on another phone', async () => {
   const source = await createTestDb();
-  testGlobal.__fittrackTestDb = source;
+  testGlobal.__galawTestDb = source;
   await addPhoto(source, store, photo, 1);
   await renderRouter(APP_DIR, { initialUrl: '/data' });
   await fireEvent.press(await screen.findByRole('button', { name: 'Back up photos' }));
   await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
   const [name, text] = share.mock.calls[0]!;
-  expect(name).toMatch(/^fittrack-photos-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(name).toMatch(/^galaw-photos-\d{4}-\d{2}-\d{2}\.json$/);
   expect(JSON.parse(text)).toMatchObject({ kind: 'photos', photos: [{ localDate: '2026-11-20' }] });
   screen.unmount();
 
   // The data backup does not carry the image itself.
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   store.files.clear();
   pick.mockResolvedValueOnce({ name, text });
   await renderRouter(APP_DIR, { initialUrl: '/data' });
@@ -59,15 +59,15 @@ test('photos back up to their own file, which restores them on another phone', a
 });
 
 test('a data backup offered as a photo backup is refused with a clear reason', async () => {
-  testGlobal.__fittrackTestDb = await createTestDb();
-  pick.mockResolvedValueOnce({ name: 'x.json', text: '{"app":"fittrack","format":1}' });
+  testGlobal.__galawTestDb = await createTestDb();
+  pick.mockResolvedValueOnce({ name: 'x.json', text: '{"app":"galaw","format":1}' });
   await renderRouter(APP_DIR, { initialUrl: '/data' });
   await fireEvent.press(await screen.findByRole('button', { name: 'Restore photos' }));
-  expect(await screen.findByText(/This is a FitTrack data backup/)).toBeOnTheScreen();
+  expect(await screen.findByText(/This is a Galaw data backup/)).toBeOnTheScreen();
 });
 
 test('with no photos, backing up says there is nothing to save', async () => {
-  testGlobal.__fittrackTestDb = await createTestDb();
+  testGlobal.__galawTestDb = await createTestDb();
   await renderRouter(APP_DIR, { initialUrl: '/data' });
   await fireEvent.press(await screen.findByRole('button', { name: 'Back up photos' }));
   expect(await screen.findByText(/no progress photos/)).toBeOnTheScreen();

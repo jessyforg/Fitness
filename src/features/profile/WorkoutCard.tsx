@@ -43,7 +43,7 @@ export function WorkoutCard() {
       </Text>
       {blocked ? (
         <Text color="warning" accessibilityRole="alert">
-          Notifications are turned off for FitTrack. Allow them in Android settings, then try again.
+          Notifications are turned off for Galaw. Allow them in Android settings, then try again.
         </Text>
       ) : null}
     </Card>

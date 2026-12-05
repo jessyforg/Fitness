@@ -24,15 +24,15 @@ import { startFromRoutine } from './scheduleRepository';
 const APP_DIR = path.resolve(__dirname, '../../../app');
 const BENCH = 'builtin:exercise:barbell-bench-press';
 
-type TestGlobal = { __fittrackTestDb?: NodeDb };
+type TestGlobal = { __galawTestDb?: NodeDb };
 const testGlobal = globalThis as TestGlobal;
 afterEach(() => {
-  delete testGlobal.__fittrackTestDb;
+  delete testGlobal.__galawTestDb;
 });
 
 async function routineWith(exerciseIds: string[]) {
   const db = await createTestDb();
-  testGlobal.__fittrackTestDb = db;
+  testGlobal.__galawTestDb = db;
   const result = await createRoutine(
     db,
     { name: 'Push', activityTypeId: 'builtin:activity:weight-training' },

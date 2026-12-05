@@ -5,7 +5,7 @@ import { seedCategoryId, type SeedExercise } from './catalog';
 /**
  * Exercises added in migration 003, each with a drawing from bryllim/workout-guide
  * (CC BY-SA 4.0; see assets/exercises/workout-guide). Names, categories, muscles and
- * measures were curated for FitTrack; descriptions and instructions are our own.
+ * measures were curated for Galaw; descriptions and instructions are our own.
  * Never change an id once shipped.
  */
 

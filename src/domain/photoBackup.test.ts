@@ -15,16 +15,25 @@ test('a backup it made passes its own check', () => {
   expect(checkPhotoBackup(JSON.stringify(backup))).toEqual({ ok: true, backup });
 });
 
+test('new photo backups are marked as Galaw', () => {
+  expect(makePhotoBackup([], 5).app).toBe('galaw');
+});
+
+test('a photo backup made before the rename (app "fittrack") still passes', () => {
+  const old = { ...makePhotoBackup([photo], 5), app: 'fittrack' };
+  expect(checkPhotoBackup(JSON.stringify(old)).ok).toBe(true);
+});
+
 test('an empty backup is fine', () => {
   expect(checkPhotoBackup(JSON.stringify(makePhotoBackup([], 5))).ok).toBe(true);
 });
 
 test.each([
   ['not json', 'not valid JSON'],
-  ['{"app":"other"}', 'not a FitTrack photo backup'],
-  ['{"app":"fittrack","format":1,"tables":{}}', 'This is a FitTrack data backup'],
-  ['{"app":"fittrack","kind":"photos","format":2,"exportedAt":1,"photos":[]}', 'different version'],
-  ['{"app":"fittrack","kind":"photos","format":1,"photos":[]}', 'missing parts'],
+  ['{"app":"other"}', 'not a Galaw photo backup'],
+  ['{"app":"galaw","format":1,"tables":{}}', 'This is a Galaw data backup'],
+  ['{"app":"galaw","kind":"photos","format":2,"exportedAt":1,"photos":[]}', 'different version'],
+  ['{"app":"galaw","kind":"photos","format":1,"photos":[]}', 'missing parts'],
 ])('rejects %p', (text, reason) => {
   const check = checkPhotoBackup(text);
   expect(check.ok).toBe(false);

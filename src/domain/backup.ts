@@ -1,6 +1,7 @@
-/** What a FitTrack backup file contains. Every table, every row. */
+/** What a Galaw backup file contains. Every table, every row. */
 export type Backup = {
-  app: 'fittrack';
+  /** "fittrack" in backups made before the app was renamed to Galaw. */
+  app: typeof BACKUP_APP | typeof LEGACY_BACKUP_APP;
   format: 1;
   /** `PRAGMA user_version` of the database it came from. */
   schemaVersion: number;
@@ -9,7 +10,10 @@ export type Backup = {
   tables: Record<string, Record<string, string | number | null>[]>;
 };
 
-export const BACKUP_APP = 'fittrack';
+export const BACKUP_APP = 'galaw';
+/** The app's name before it became Galaw. Its backups restore unchanged. */
+export const LEGACY_BACKUP_APP = 'fittrack';
+export const isBackupApp = (app: unknown) => app === BACKUP_APP || app === LEGACY_BACKUP_APP;
 export const BACKUP_FORMAT = 1;
 /**
  * The first database version that could make a backup (Phase 7). Older backups are restored by
@@ -37,13 +41,13 @@ export function checkBackup(text: string, schema: SchemaShape): BackupCheck {
   try {
     data = JSON.parse(text);
   } catch {
-    return { ok: false, reason: 'This file is not a FitTrack backup (it is not valid JSON).' };
+    return { ok: false, reason: 'This file is not a Galaw backup (it is not valid JSON).' };
   }
-  if (!isObject(data) || data.app !== BACKUP_APP) {
-    return { ok: false, reason: 'This file is not a FitTrack backup.' };
+  if (!isObject(data) || !isBackupApp(data.app)) {
+    return { ok: false, reason: 'This file is not a Galaw backup.' };
   }
   if (data.format !== BACKUP_FORMAT) {
-    return { ok: false, reason: 'This backup was made by a different version of FitTrack.' };
+    return { ok: false, reason: 'This backup was made by a different version of Galaw.' };
   }
   if (typeof data.schemaVersion !== 'number' || !Number.isInteger(data.schemaVersion)) {
     return { ok: false, reason: 'This backup is damaged (no schema version).' };
@@ -51,7 +55,7 @@ export function checkBackup(text: string, schema: SchemaShape): BackupCheck {
   if (data.schemaVersion > schema.version) {
     return {
       ok: false,
-      reason: 'This backup was made by a newer version of FitTrack. Update the app, then restore.',
+      reason: 'This backup was made by a newer version of Galaw. Update the app, then restore.',
     };
   }
   if (data.schemaVersion < OLDEST_BACKUP_SCHEMA) {
