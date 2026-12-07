@@ -13,6 +13,12 @@ import {
   type Palette,
 } from './tokens';
 
+/**
+ * Smallest a label shrinks to on iOS (70%), so it stays on one line and buttons keep one height.
+ * Android ignores this and shrinks as far as the label needs.
+ */
+export const BUTTON_LABEL_MIN_SCALE = 0.7;
+
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 export type ButtonProps = {
@@ -75,7 +81,14 @@ export function Button({
         ) : (
           Icon && <Icon size={iconSize.md} color={colors[v.text]} />
         )}
-        <Text variant="heading" color={v.text} style={styles.label}>
+        <Text
+          variant="heading"
+          color={v.text}
+          style={styles.label}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={BUTTON_LABEL_MIN_SCALE}
+        >
           {label}
         </Text>
       </View>
@@ -99,7 +112,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.sm,
   },
-  // Lets long labels wrap within the button instead of overflowing beside an icon.
+  // flexShrink gives the label only the width left beside an icon, so a long label shrinks to fit.
   label: { flexShrink: 1, textAlign: 'center' },
   disabled: { opacity: stateOpacity.disabled },
   pressed: { opacity: stateOpacity.pressed },

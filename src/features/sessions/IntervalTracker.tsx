@@ -7,6 +7,7 @@ import { AccessibilityInfo, Vibration, View } from 'react-native';
 import { useDb } from '@/db';
 import {
   Button,
+  ButtonRow,
   Card,
   CheckButton,
   makeStyles,
@@ -203,35 +204,29 @@ function IntervalClock({
       <Text color="textSecondary">{`Round ${clock.round} of ${intervals.rounds}`}</Text>
       {!done ? (
         <>
-          <View style={styles.controls}>
-            <View style={styles.flex}>
-              {clock.paused ? (
-                <Button
-                  label="Resume"
-                  icon={Play}
-                  onPress={() => save(() => resumeIntervalTimer(db, session.id, currentTime()))}
-                />
-              ) : (
-                <Button
-                  label="Pause"
-                  icon={Pause}
-                  variant="secondary"
-                  onPress={() => save(() => pauseIntervalTimer(db, session.id, currentTime()))}
-                />
-              )}
-            </View>
-            <View style={styles.flex}>
+          <ButtonRow>
+            {clock.paused ? (
               <Button
-                label="Skip"
-                accessibilityLabel="Skip to next phase"
-                icon={SkipForward}
-                variant="ghost"
-                onPress={() =>
-                  save(() => skipIntervalPhase(db, session.id, currentTime(), phaseKey))
-                }
+                label="Resume"
+                icon={Play}
+                onPress={() => save(() => resumeIntervalTimer(db, session.id, currentTime()))}
               />
-            </View>
-          </View>
+            ) : (
+              <Button
+                label="Pause"
+                icon={Pause}
+                variant="secondary"
+                onPress={() => save(() => pauseIntervalTimer(db, session.id, currentTime()))}
+              />
+            )}
+            <Button
+              label="Skip"
+              accessibilityLabel="Skip to next phase"
+              icon={SkipForward}
+              variant="ghost"
+              onPress={() => save(() => skipIntervalPhase(db, session.id, currentTime(), phaseKey))}
+            />
+          </ButtonRow>
           {clock.paused ? null : <KeepScreenOn />}
         </>
       ) : null}
@@ -312,7 +307,6 @@ const useStyles = makeStyles((c) => ({
   clockWork: { borderColor: c.accent },
   // Full width so adjustsFontSizeToFit shrinks the countdown instead of clipping it.
   timer: { alignSelf: 'stretch', textAlign: 'center' },
-  controls: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'stretch' },
   flex: { flex: 1 },
   exerciseRow: {
     flexDirection: 'row',

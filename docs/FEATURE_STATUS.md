@@ -63,6 +63,10 @@ Phase 2 to 8 items are covered by automated tests and the Android bundle builds,
 - Backups now carry `app: "galaw"`; backups and photo backups made by FitTrack (`app: "fittrack"`) still restore (`LEGACY_BACKUP_APP` in `src/domain/backup.ts`, unit-tested).
 - Unchanged on purpose: the release key, its folder and `FITTRACK_UPLOAD_*` property names (see [RELEASE.md](RELEASE.md)), and dated plans in `docs/superpowers/plans/`.
 
+## Fixes (2026-12-08, versionCode 9)
+
+- Buttons side by side were different sizes: a long label wrapped to two lines, and two rows let the second button drop to its own line. Shared `ButtonRow` (`src/design`) now gives each button an equal width, and `Button` keeps its label on one line, shrinking the font to fit. Used in confirm dialogs, the unfinished-session card, progress photos, the interval timer and strength exercise cards. Checked on an Android emulator at font size 1.0, 1.5 and 2.0: equal sizes, no clipped labels. Device check pending.
+
 ## Fixes (2026-12-05)
 
 - Tab bar (ships as versionCode 8): the "Track" label was clipped to "Trac" on Android (seen on a 1080×2400 emulator). `adjustsFontSizeToFit` measured the label narrower than it drew; it is removed. The 1.3× font-scale cap already keeps the longest label ("Insights") inside its tab, checked at Android's largest font size (2.0×). `navigation.test.tsx` covers it.

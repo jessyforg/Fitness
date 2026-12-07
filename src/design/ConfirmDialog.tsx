@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from './Button';
+import { ButtonRow } from './ButtonRow';
 import { Text } from './Text';
 import { makeStyles } from './theme';
 import { radii, spacing } from './tokens';
@@ -66,16 +67,14 @@ export function ConfirmDialog({
           </Text>
           <Text color="textSecondary">{message}</Text>
           <View style={styles.actions}>
-            <View style={styles.action}>
+            <ButtonRow>
               <Button label="Cancel" variant="secondary" onPress={cancel} />
-            </View>
-            <View style={styles.action}>
               <Button
                 label={confirmLabel}
                 variant={destructive ? 'danger' : 'primary'}
                 onPress={confirm}
               />
-            </View>
+            </ButtonRow>
           </View>
         </View>
       </View>
@@ -98,6 +97,5 @@ const useStyles = makeStyles((c) => ({
     padding: spacing.xl,
     gap: spacing.md,
   },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
-  action: { flexGrow: 1, flexBasis: 120 },
+  actions: { marginTop: spacing.sm },
 }));

@@ -19,7 +19,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "io.github.jessyforg.galaw",
-      "versionCode": 8,
+      "versionCode": 9,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",

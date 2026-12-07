@@ -6,6 +6,7 @@ import { AccessibilityInfo, Pressable, Vibration, View } from 'react-native';
 import { useDb, useQuery } from '@/db';
 import {
   Button,
+  ButtonRow,
   Card,
   CheckButton,
   ConfirmDialog,
@@ -216,32 +217,28 @@ export function ExerciseCard({
         />
       ))}
 
-      <View style={styles.cardActions}>
-        <View style={styles.flex}>
-          <Button
-            label="Add set"
-            accessibilityLabel={`Add set to ${exercise.name}`}
-            icon={Plus}
-            variant="ghost"
-            onPress={() => save(() => addSet(db, exercise.id))}
-          />
-        </View>
+      <ButtonRow>
+        <Button
+          label="Add set"
+          accessibilityLabel={`Add set to ${exercise.name}`}
+          icon={Plus}
+          variant="ghost"
+          onPress={() => save(() => addSet(db, exercise.id))}
+        />
         {place && nextName ? (
-          <View style={styles.flex}>
-            <Button
-              label={exercise.supersetNext ? 'Unlink' : 'Superset'}
-              accessibilityLabel={
-                exercise.supersetNext
-                  ? `Unlink ${exercise.name} from ${nextName}`
-                  : `Superset ${exercise.name} with ${nextName}`
-              }
-              icon={exercise.supersetNext ? Unlink2 : Link2}
-              variant="ghost"
-              onPress={() => save(() => setSupersetNext(db, exercise.id, !exercise.supersetNext))}
-            />
-          </View>
+          <Button
+            label={exercise.supersetNext ? 'Unlink' : 'Superset'}
+            accessibilityLabel={
+              exercise.supersetNext
+                ? `Unlink ${exercise.name} from ${nextName}`
+                : `Superset ${exercise.name} with ${nextName}`
+            }
+            icon={exercise.supersetNext ? Unlink2 : Link2}
+            variant="ghost"
+            onPress={() => save(() => setSupersetNext(db, exercise.id, !exercise.supersetNext))}
+          />
         ) : null}
-      </View>
+      </ButtonRow>
 
       <ConfirmDialog
         visible={confirm?.kind === 'set'}
@@ -559,7 +556,6 @@ const useStyles = makeStyles((c) => ({
   card: { gap: spacing.xs },
   /** A superset's exercises share a coloured edge. */
   inSuperset: { borderLeftWidth: 4 },
-  cardActions: { flexDirection: 'row', gap: spacing.sm },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',

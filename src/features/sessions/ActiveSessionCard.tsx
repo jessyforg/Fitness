@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { useDb, useQuery } from '@/db';
-import { Button, Card, ConfirmDialog, spacing, Text } from '@/design';
+import { Button, ButtonRow, Card, ConfirmDialog, spacing, Text } from '@/design';
 import { elapsedSeconds, formatDuration } from '@/domain/workout';
 
 import { discardSession, finishSession, getActiveSession } from './sessionRepository';
@@ -44,14 +44,10 @@ function SessionCard({ id, title, startedAt }: { id: string; title: string; star
         label="Resume"
         onPress={() => router.push({ pathname: '/session/[id]', params: { id } })}
       />
-      <View style={styles.row}>
-        <View style={styles.flex}>
-          <Button label="Finish" variant="secondary" onPress={() => setConfirm('finish')} />
-        </View>
-        <View style={styles.flex}>
-          <Button label="Discard" variant="ghost" onPress={() => setConfirm('discard')} />
-        </View>
-      </View>
+      <ButtonRow>
+        <Button label="Finish" variant="secondary" onPress={() => setConfirm('finish')} />
+        <Button label="Discard" variant="ghost" onPress={() => setConfirm('discard')} />
+      </ButtonRow>
       {error ? <Text color="danger">{error}</Text> : null}
       <ConfirmDialog
         visible={confirm === 'finish'}
@@ -76,6 +72,4 @@ function SessionCard({ id, title, startedAt }: { id: string; title: string; star
 
 const styles = StyleSheet.create({
   card: { gap: spacing.sm },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  flex: { flexGrow: 1, flexBasis: 120 },
 });

@@ -34,6 +34,7 @@ Activity kinds always wear the same plate colour (`TRACKING_TONE`): on history r
 ## Shape and layout
 
 - Cards are rounded rectangles (16). Buttons are pills. An action never looks like content.
+- Buttons side by side go in a `ButtonRow`: each gets an equal share of the width. A label stays on one line and shrinks to fit, so buttons in a row are always the same size.
 - Pages are a title, an optional date line, then sections. A section is a `SectionHeader` (title, optional "All …" link) above its card, not a heading buried inside the card.
 - `Card tone="accent"` is reserved for the one thing to act on now: today's plan.
 - One memorable element per page at most. On Home it is the week strip: seven plates, filled for days trained.

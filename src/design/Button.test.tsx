@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Play } from 'lucide-react-native';
 
-import { Button } from './Button';
+import { Button, BUTTON_LABEL_MIN_SCALE } from './Button';
 
 describe('Button', () => {
   test('is exposed as a button named by its label and fires onPress', async () => {
@@ -20,12 +20,13 @@ describe('Button', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
-  test('label can shrink and wrap beside an icon', async () => {
+  test('a long label stays on one line and shrinks its font to fit', async () => {
     await render(<Button label="Start a long workout session" icon={Play} onPress={jest.fn()} />);
-    expect(screen.getByText('Start a long workout session')).toHaveStyle({
-      flexShrink: 1,
-      textAlign: 'center',
-    });
+    const label = screen.getByText('Start a long workout session');
+    expect(label).toHaveStyle({ flexShrink: 1, textAlign: 'center' });
+    expect(label.props.numberOfLines).toBe(1);
+    expect(label.props.adjustsFontSizeToFit).toBe(true);
+    expect(label.props.minimumFontScale).toBe(BUTTON_LABEL_MIN_SCALE);
   });
 
   test('is busy and does not fire while loading', async () => {

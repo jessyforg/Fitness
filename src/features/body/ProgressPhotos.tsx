@@ -6,6 +6,7 @@ import { Image, Pressable, View } from 'react-native';
 import { useDb, useQuery } from '@/db';
 import {
   Button,
+  ButtonRow,
   Card,
   ConfirmDialog,
   makeStyles,
@@ -94,24 +95,20 @@ export function ProgressPhotos({ today }: { today: string }) {
     <>
       <SectionHeader title="Progress photos" />
       <Card style={styles.card}>
-        <View style={styles.actions}>
-          <View style={styles.flex}>
-            <Button
-              label="Take photo"
-              icon={Camera}
-              variant="secondary"
-              onPress={() => void add('camera')}
-            />
-          </View>
-          <View style={styles.flex}>
-            <Button
-              label="Choose photo"
-              icon={ImagePlus}
-              variant="secondary"
-              onPress={() => void add('library')}
-            />
-          </View>
-        </View>
+        <ButtonRow>
+          <Button
+            label="Take photo"
+            icon={Camera}
+            variant="secondary"
+            onPress={() => void add('camera')}
+          />
+          <Button
+            label="Choose photo"
+            icon={ImagePlus}
+            variant="secondary"
+            onPress={() => void add('library')}
+          />
+        </ButtonRow>
         {error ? (
           <Text color="danger" accessibilityRole="alert">
             {error}
@@ -251,7 +248,6 @@ function CompareView({ photos, today }: { photos: ProgressPhoto[]; today: string
 
 const useStyles = makeStyles((c) => ({
   card: { gap: spacing.md },
-  actions: { flexDirection: 'row', gap: spacing.sm },
   flex: { flex: 1, gap: spacing.xs },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: { width: '31%', gap: spacing.xs },

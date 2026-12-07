@@ -43,6 +43,30 @@ Repository tests use Node's built-in `node:sqlite` (no extra dependency) through
 
 ## Device checklists
 
+### Phase 10 (pending, for the owner; versionCode 8)
+
+1. Install versionCode 8 over the previous version: all workouts, routines and body entries are still there.
+2. The tab bar labels are not cut off ("Track" used to show as "Trac").
+3. Profile → Appearance: System, Light and Dark apply at once, and every screen is readable in both themes.
+4. Home shows today's date, a week strip with a filled plate on each day trained, and larger figures.
+5. Buttons are pill-shaped; history rows and Track categories carry their activity's colour; the selected tab sits on a soft pill.
+6. The new app icon and splash screen look right.
+7. In a strength workout, the calculator on a barbell exercise shows the plates per side and the warm-up sets.
+8. "Add N warm-up sets" puts the warm-ups before the working sets, marked "W"; working sets stay numbered 1, 2, 3.
+9. Change the bar weight or owned plates, then start another workout: they are kept.
+10. "Superset" joins an exercise to the next: both get a coloured edge and a "Superset A" label.
+11. In a superset the rest timer starts only after a set of the last exercise.
+12. A routine with a superset carries it into a workout started from it; "Unlink" separates them.
+13. Profile → Alert when rest ends: turn it on and allow notifications.
+14. Finish a set and lock the phone: a notification and a vibration arrive when the rest ends.
+15. Skip the rest, or tick another set before it ends: no notification arrives.
+16. Body → Progress photos: take a photo (asks for the camera) and choose one from the gallery.
+17. Tap two photos to compare them side by side with the days between; delete one.
+18. Data → Back up photos, then Restore photos: missing photos come back.
+19. Insights → Progress: sets per muscle group for week, month and year, with the front and back heatmap.
+20. Monthly report: the figures match the month's training; previous and next month work.
+21. Profile → Your data → Restore from a backup works in the release build (it fails in Expo Go).
+
 ### Phase 8 (pending, for the owner)
 
 1. Turn on TalkBack (Settings → Accessibility). Swipe through Home, Track, a running session and Goals: every button says what it does; a goal is read once, with its progress.
