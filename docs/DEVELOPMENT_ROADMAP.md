@@ -2,19 +2,20 @@
 
 Each phase ends with a report to the owner and waits for approval before the next begins. Every phase also updates the docs and runs typecheck, lint and tests.
 
-| Phase                                        | Status                    |
-| -------------------------------------------- | ------------------------- |
-| 1 Architecture                               | Complete                  |
-| 2 Setup, design system, navigation           | Complete                  |
-| 3 Database and catalogue                     | Complete                  |
-| 3.5 Exercise illustrations, larger catalogue | Complete                  |
-| 4a Strength, bodyweight and cardio tracking  | Complete                  |
-| 4b HIIT, mobility, sports and other tracking | Complete                  |
-| 5 Programs and routines                      | Complete                  |
-| 6 History, analytics, records, goals         | Complete                  |
-| 7 Profile, settings, export, backup          | Complete, awaiting review |
-| 8 Testing, optimisation, bug fixing          | Not started               |
-| 9 Personal deployment, release preparation   | Not started               |
+| Phase                                        | Status                       |
+| -------------------------------------------- | ---------------------------- |
+| 1 Architecture                               | Complete                     |
+| 2 Setup, design system, navigation           | Complete                     |
+| 3 Database and catalogue                     | Complete                     |
+| 3.5 Exercise illustrations, larger catalogue | Complete                     |
+| 4a Strength, bodyweight and cardio tracking  | Complete                     |
+| 4b HIIT, mobility, sports and other tracking | Complete                     |
+| 5 Programs and routines                      | Complete                     |
+| 6 History, analytics, records, goals         | Complete                     |
+| 7 Profile, settings, export, backup          | Complete                     |
+| 8 Testing, optimisation, bug fixing          | Complete                     |
+| 9 Personal deployment, release preparation   | Complete                     |
+| 10 Hevy-inspired features, redesign          | Built, awaiting phone review |
 
 ## Phase 1 — Architecture
 
@@ -88,7 +89,7 @@ Added at the owner's request after Phase 3. Plan: [docs/superpowers/plans/2026-1
 - **Objective:** hardening.
 - **Tasks:** end-to-end workflow tests; performance check with several years of generated data; accessibility pass (contrast, touch targets, screen-reader labels); bug fixing; documentation review.
 - **Acceptance:** all tests pass; lists and charts stay responsive on the large dataset; no known data-loss bugs.
-- **Status:** complete, awaiting review. Workflows in `src/features/workflows.test.tsx`, performance in `src/features/performance.test.ts` (data from `src/db/testing/generateHistory.ts`), accessibility audit in `src/features/accessibility.test.tsx`. Findings and fixes are listed in FEATURE_STATUS.md.
+- **Status:** complete. Workflows in `src/features/workflows.test.tsx`, performance in `src/features/performance.test.ts` (data from `src/db/testing/generateHistory.ts`), accessibility audit in `src/features/accessibility.test.tsx`. Findings and fixes are listed in FEATURE_STATUS.md.
 
 ## Phase 9 — Personal deployment and release preparation
 
@@ -109,4 +110,4 @@ Owner request 2026-11-23: research Hevy (free and Pro), choose features, build t
 - **10b — Supersets.** Migration 010 (`superset_next` on workout exercises and routine items). Join an exercise to the next from the workout or the routine editor; a superset shares a coloured edge and a "Superset A" label; rest starts only after the last exercise of the superset. Acceptance: grouping and rest rules unit-tested (`src/domain/supersets.ts`); routines carry supersets into workouts; removing the last exercise ends its superset.
 - **10d — Rest alert and progress photos.** `expo-notifications` and `expo-image-picker` (owner approved). Profile → Alert when rest ends schedules one local notification for the end of each rest (cancelled by Skip, a new set or finishing). Body → Progress photos: take or choose, kept in the app's private folder, compare two side by side. Migration 011. Data → Back up photos / Restore photos, a separate file; restoring adds missing photos and removes none.
 - **10e — Muscle heatmap.** Front and back figures drawn for Galaw from simple SVG shapes (no outside artwork), each muscle shaded in four steps by its share of the most-trained muscle's sets (`src/domain/heatmap.ts`). Shown with the sets-per-muscle bars in Insights and in the monthly report.
-- **Status:** 10a–10e built on `feature/phase-10` (2026-11-23), awaiting the owner's review on the phone. Not merged; versionCode unchanged.
+- **Status:** 10a–10e built (2026-11-23) and on `main`; the Galaw rename (versionCode 7, 2026-12-05) and the tab-label fix (versionCode 8) followed. Awaiting the owner's check on the phone: the "device check pending" items in FEATURE_STATUS.md.

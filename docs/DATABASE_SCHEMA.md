@@ -45,7 +45,9 @@ Derived values (pace, speed, volume, estimated one-rep max) are calculated, not 
 
 ## Catalogue
 
-**activity_categories** — the seven top-level categories.
+### activity_categories
+
+The seven top-level categories.
 
 | Column                             | Notes                                                   |
 | ---------------------------------- | ------------------------------------------------------- |
@@ -53,7 +55,9 @@ Derived values (pace, speed, volume, estimated one-rep max) are calculated, not 
 | tracking_mode                      | `strength`, `cardio`, `interval`, `mobility`, `general` |
 | is_builtin                         |                                                         |
 
-**activity_types** — what a session is: Running, Weight Training, Yoga, Swimming, custom types.
+### activity_types
+
+What a session is: Running, Weight Training, Yoga, Swimming, custom types.
 
 | Column                                      | Notes                             |
 | ------------------------------------------- | --------------------------------- |
@@ -61,7 +65,9 @@ Derived values (pace, speed, volume, estimated one-rep max) are calculated, not 
 | supports_distance                           | Whether distance fields are shown |
 | is_builtin, archived_at                     |                                   |
 
-**exercises** — movements and poses used inside sessions.
+### exercises
+
+Movements and poses used inside sessions.
 
 | Column                                          | Notes                                                                                          |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -71,11 +77,15 @@ Derived values (pace, speed, volume, estimated one-rep max) are calculated, not 
 | media_uri                                       | Nullable; reserved for future illustrations                                                    |
 | is_builtin, archived_at, created_at, updated_at |                                                                                                |
 
-**exercise_muscles** — `(exercise_id, muscle, role)` with role `primary` or `secondary`. Primary key on all three.
+### exercise_muscles
+
+`(exercise_id, muscle, role)` with role `primary` or `secondary`. Primary key on all three.
 
 ## Sessions
 
-**sessions** — shared by every activity.
+### sessions
+
+Shared by every activity.
 
 | Column                                       | Notes                                    |
 | -------------------------------------------- | ---------------------------------------- |
@@ -92,7 +102,7 @@ Derived values (pace, speed, volume, estimated one-rep max) are calculated, not 
 
 Unique partial index on `status` where `status = 'in_progress'`: at most one active session.
 
-**session_exercises**
+### session_exercises
 
 | Column                                                                  | Notes                                                                                               |
 | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -102,7 +112,7 @@ Unique partial index on `status` where `status = 'in_progress'`: at most one act
 | target_rest_s, notes                                                    |                                                                                                     |
 | superset_next                                                           | 0/1 (migration 010): joined to the next exercise in a superset; rest follows only the last of a run |
 
-**session_sets**
+### session_sets
 
 | Column                                                          | Notes                                                     |
 | --------------------------------------------------------------- | --------------------------------------------------------- |
@@ -113,22 +123,28 @@ Unique partial index on `status` where `status = 'in_progress'`: at most one act
 | reps, weight_g, hold_s, rest_s                                  | Nullable; which apply depends on the exercise's `measure` |
 | completed_at                                                    | Null until the set is ticked off                          |
 
-**cardio_details** — one row per session, keyed by `session_id`.
+### cardio_details
+
+One row per session, keyed by `session_id`.
 
 | Column                                                                        | Notes                         |
 | ----------------------------------------------------------------------------- | ----------------------------- |
 | distance_m, steps, avg_hr_bpm, max_hr_bpm, elevation_gain_m, resistance_level | All nullable                  |
 | environment                                                                   | `indoor`, `outdoor`, nullable |
 
-**interval_details** — one row per session: `rounds_planned`, `rounds_completed`, `work_s`, `rest_s`.
+### interval_details
 
-**metric_definitions** and **session_metrics** — typed custom metrics for sports and other activities. A definition has a key, name, unit and value kind; `session_metrics` holds `(session_id, metric_id, value)`.
+One row per session: `rounds_planned`, `rounds_completed`, `work_s`, `rest_s`.
+
+### metric_definitions and session_metrics
+
+Typed custom metrics for sports and other activities. A definition has a key, name, unit and value kind; `session_metrics` holds `(session_id, metric_id, value)`.
 
 Mobility sessions need no detail table: they use the shared session plus `session_exercises` and `session_sets` with `hold_s`.
 
 ## Planning
 
-**programs**
+### programs
 
 | Column                                                | Notes                                                     |
 | ----------------------------------------------------- | --------------------------------------------------------- |
@@ -140,9 +156,11 @@ Mobility sessions need no detail table: they use the shared session plus `sessio
 | source_program_id → programs                          | Set on the user's copy when a built-in program is adopted |
 | is_active, adopted_at, archived_at                    |                                                           |
 
-**program_days** — `id, program_id (cascade), week_no, day_no, routine_id, label`.
+### program_days
 
-**routines**
+`id, program_id (cascade), week_no, day_no, routine_id, label`.
+
+### routines
 
 | Column                                          | Notes                                                        |
 | ----------------------------------------------- | ------------------------------------------------------------ |
@@ -151,7 +169,7 @@ Mobility sessions need no detail table: they use the shared session plus `sessio
 | rounds, work_s, interval_rest_s                 | Nullable; interval routines only                             |
 | is_builtin, archived_at, created_at, updated_at |                                                              |
 
-**routine_items**
+### routine_items
 
 | Column                                                                        | Notes                                                                |
 | ----------------------------------------------------------------------------- | -------------------------------------------------------------------- |
@@ -161,7 +179,7 @@ Mobility sessions need no detail table: they use the shared session plus `sessio
 | target_duration_s, target_distance_m, rest_s, notes                           | Nullable                                                             |
 | superset_next                                                                 | 0/1 (migration 010), copied into the session when the routine starts |
 
-**scheduled_activities**
+### scheduled_activities
 
 | Column                                       | Notes                                                     |
 | -------------------------------------------- | --------------------------------------------------------- |
@@ -172,7 +190,9 @@ Mobility sessions need no detail table: they use the shared session plus `sessio
 
 ## Progress
 
-**personal_records** — a cache derived from completed sessions. It can be rebuilt at any time and is recomputed, in the same transaction, when a session is finished, edited or deleted from history. Each row is one occasion a record was strictly beaten (a tie keeps the earlier date), which gives a record timeline. Pace is seconds per km and only counts sessions of at least 1 km.
+### personal_records
+
+A cache derived from completed sessions. It can be rebuilt at any time and is recomputed, in the same transaction, when a session is finished, edited or deleted from history. Each row is one occasion a record was strictly beaten (a tie keeps the earlier date), which gives a record timeline. Pace is seconds per km and only counts sessions of at least 1 km.
 
 | Column                                               | Notes                                                                                                                  |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -181,7 +201,7 @@ Mobility sessions need no detail table: they use the shared session plus `sessio
 | value                                                | Integer in the canonical unit for that kind                                                                            |
 | session_id (cascade), set_id (nullable), achieved_at |                                                                                                                        |
 
-**goals**
+### goals
 
 | Column                                     | Notes                                                                                                                                  |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -193,15 +213,25 @@ Mobility sessions need no detail table: they use the shared session plus `sessio
 | status                                     | `active`, `achieved`, `archived`. The app writes `active` and `archived`; progress, including "achieved", is computed and never stored |
 | achieved_at, created_at, updated_at        |                                                                                                                                        |
 
-**body_measurements** — `id, metric, value, measured_at, local_date, note`. No session references a measurement, so deleting one is a real delete. `metric` is one of `weight`, `body_fat`, `waist`, `chest`, `hips`, `arm`, `thigh`, `calf`, `neck`. Values are grams, millimetres, or hundredths of a percent for body fat.
+### body_measurements
 
-**app_settings** (migration 009) — `key, value`, both text. Parsed by `src/domain/settings.ts`, which falls back to a default for any missing or unreadable value. Keys: `theme` (`system`, `light`, `dark`); `platesKg` and `platesLb` (`bar|plate,plate,…` in hundredths of the unit, e.g. `2000|2500,2000,1500`); `warmup` (`light`, `standard`, `thorough`); `restAlert` (`true`/`false`, off by default). Included in backups like every table; reset clears it.
+`id, metric, value, measured_at, local_date, note`. No session references a measurement, so deleting one is a real delete. `metric` is one of `weight`, `body_fat`, `waist`, `chest`, `hips`, `arm`, `thigh`, `calf`, `neck`. Values are grams, millimetres, or hundredths of a percent for body fat.
 
-**progress_photos** (migration 011) — `id, local_date, taken_at, file_name, width, height, note, created_at`. The image is `file_name` in the app's private `progress-photos/` folder. Nothing references a photo, so deleting is a real delete (row and file). The data backup carries these rows but not the images; the separate photo backup (`src/domain/photoBackup.ts`) carries the images. Reset deletes the folder.
+### app_settings
 
-**user_profile** — a single row: `display_name, fitness_level, weight_unit (kg|lb), distance_unit (km|mi), height_mm, week_starts_on, created_at, updated_at`.
+Migration 009. Columns `key, value`, both text. Parsed by `src/domain/settings.ts`, which falls back to a default for any missing or unreadable value. Keys: `theme` (`system`, `light`, `dark`); `platesKg` and `platesLb` (`bar|plate,plate,…` in hundredths of the unit, e.g. `2000|2500,2000,1500`); `warmup` (`light`, `standard`, `thorough`); `restAlert` (`true`/`false`, off by default). Included in backups like every table; reset clears it.
 
-**profile_preferences** — `(kind, value)` rows for preferred categories, objectives and available equipment.
+### progress_photos
+
+Migration 011. Columns `id, local_date, taken_at, file_name, width, height, note, created_at`. The image is `file_name` in the app's private `progress-photos/` folder. Nothing references a photo, so deleting is a real delete (row and file). The data backup carries these rows but not the images; the separate photo backup (`src/domain/photoBackup.ts`) carries the images. Reset deletes the folder.
+
+### user_profile
+
+A single row: `display_name, fitness_level, weight_unit (kg|lb), distance_unit (km|mi), height_mm, week_starts_on, created_at, updated_at`.
+
+### profile_preferences
+
+`(kind, value)` rows for preferred categories, objectives and available equipment.
 
 ## Indexes
 

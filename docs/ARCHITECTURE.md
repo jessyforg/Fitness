@@ -33,7 +33,7 @@ Added, with reasons:
 
 ## Layers
 
-```
+```text
 app/ (routes)  →  features (screens, hooks, repositories)  →  domain (pure logic)
                                    ↓
                               db (driver, migrations, seed)
@@ -49,7 +49,7 @@ Rules:
 
 ## Folder structure
 
-```
+```text
 app/
   _layout.tsx                 root providers, database bootstrap
   (tabs)/                     home, plans, track, insights, profile

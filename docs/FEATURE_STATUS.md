@@ -1,6 +1,6 @@
 # Feature status
 
-Last updated: 2026-11-23 (Phase 10 in progress on `feature/phase-10`).
+Last updated: 2026-12-08. Phase status lives in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md); Phase 10 is built and on `main`, awaiting the owner's check on the phone.
 
 Legend:
 
@@ -63,6 +63,12 @@ Phase 2 to 8 items are covered by automated tests and the Android bundle builds,
 - Backups now carry `app: "galaw"`; backups and photo backups made by FitTrack (`app: "fittrack"`) still restore (`LEGACY_BACKUP_APP` in `src/domain/backup.ts`, unit-tested).
 - Unchanged on purpose: the release key, its folder and `FITTRACK_UPLOAD_*` property names (see [RELEASE.md](RELEASE.md)), and dated plans in `docs/superpowers/plans/`.
 
+## Fixes (2026-12-05)
+
+- Tab bar (ships as versionCode 8): the "Track" label was clipped to "Trac" on Android (seen on a 1080×2400 emulator). `adjustsFontSizeToFit` measured the label narrower than it drew; it is removed. The 1.3× font-scale cap already keeps the longest label ("Insights") inside its tab, checked at Android's largest font size (2.0×). `navigation.test.tsx` covers it.
+- Flaky tests: the first screen test in a suite paid for loading the whole app (about 8 s, more on a cold Jest cache under load) inside its 15 s timeout, so a different test timed out on each slow run. `jest.setup.ts` now loads the routes in a `beforeAll` with its own budget, for suites that call `renderRouter`. A full cold-cache run under load passes (98 suites, 1158 tests).
+- Known limitation, Expo Go only: Restore from a backup fails with "Missing 'READ' permission". Expo Go limits each project to its own folder, and the document picker copies the file outside it. The release build allows its own cache folder, so Restore is expected to work there; still to be checked on a device.
+
 ## Phase 8 changes
 
 - Performance: migration 008 adds an index on `sessions(status, started_at, id)`. On five years of generated data (about 1,180 sessions and 18,000 sets), the first page of history went from 44 ms to 1 ms and an exercise's history from 59 ms to 3 ms (Node on a desktop). The Body screen lists 30 measurements at a time with "Show more", instead of every entry.
@@ -95,7 +101,7 @@ Phase 2 to 8 items are covered by automated tests and the Android bundle builds,
 
 - Strength and mobility workouts show each exercise as a compact table, one row per set: SET · PREVIOUS · KG (or +KG / −KG / SEC) · REPS · ✓, in the style common to workout loggers. Inputs are small boxes with no −/+ buttons (`NumberField compact`). Tapping the previous value copies last time's set into the row; tapping the set number asks to remove it; ticking turns the row green (`doneSurface`) and gives a short vibration. Warm-up sets show "W". A Volume · Sets strip replaces the Total lifted card. The separate "Last time: …" line under each exercise was removed (2026-11-21); the PREVIOUS column shows it per set.
 
-## Phase 10 (2026-11-23, owner request; branch `feature/phase-10`)
+## Phase 10 (2026-11-23, owner request)
 
 - **Theme (10c):** Profile → Appearance: System, Light or Dark, applied at once. Both palettes are contrast-tested. Titles and figures use Barlow Semi Condensed.
 - **Redesign (10c):** pill-shaped buttons; section titles above cards with "All …" links; Home has today's date, a week strip (a filled plate for each day trained) and larger figures; history rows and Track categories carry their activity's plate colour; the selected tab sits on a soft pill; workout exercises show their drawing; new icon and splash colours. Not yet checked on the phone.
