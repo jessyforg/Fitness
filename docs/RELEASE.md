@@ -41,7 +41,13 @@ Before building an update: raise `expo.android.versionCode` in `app.json` (and `
 
 ## Install
 
-- **USB:** `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe install -r dist\galaw-1.0.0-1.apk` (`-r` replaces the app and keeps its data).
+- **USB:** in PowerShell, from the project folder, install the newest APK in `dist\` (`-r` replaces the app and keeps its data):
+
+  ```powershell
+  $apk = Get-ChildItem dist\galaw-*.apk | Sort-Object LastWriteTime | Select-Object -Last 1
+  & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r $apk.FullName
+  ```
+
 - **Without a cable:** copy the APK to the phone (Drive, USB file transfer), open it, and allow "Install unknown apps" for that app when asked.
 
 ### Moving your data from Expo Go
