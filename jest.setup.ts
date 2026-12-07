@@ -55,3 +55,24 @@ jest.mock('expo-notifications', () => ({
   AndroidImportance: { HIGH: 6 },
   SchedulableTriggerInputTypes: { TIME_INTERVAL: 'timeInterval' },
 }));
+
+// Screen tests render the whole app with renderRouter. Loading the app's modules takes ~8 s
+// (more on a cold transform cache under parallel load), and inside the first test it counted
+// against that test's timeout, so whichever test rendered first timed out at random. Load the
+// routes up front in a beforeAll with its own budget, so a test's time is its own. It must be a
+// beforeAll, not top-level code here: setup runs before the test file, and loading the app then
+// would bind it to the real modules before the test file's own jest.mock() calls take effect.
+const ROUTE_LOAD_TIMEOUT_MS = 120_000;
+const testPath = expect.getState().testPath;
+if (testPath && require('node:fs').readFileSync(testPath, 'utf8').includes('renderRouter(')) {
+  const fs: typeof import('node:fs') = require('node:fs');
+  const path: typeof import('node:path') = require('node:path');
+  const loadRoutes = (dir: string): void => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) loadRoutes(full);
+      else if (/\.tsx?$/.test(entry.name)) require(full);
+    }
+  };
+  beforeAll(() => loadRoutes(path.join(__dirname, 'app')), ROUTE_LOAD_TIMEOUT_MS);
+}

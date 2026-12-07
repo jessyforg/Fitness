@@ -50,12 +50,12 @@ function TabIconPill({ focused, icon }: { focused: boolean; icon: ReactNode }) {
 
 function tabLabel(title: string) {
   return function TabLabel({ color }: { color: ColorValue }) {
-    // Capped scaling plus shrink-to-fit keeps long labels readable at the largest font sizes.
+    // Capped scaling keeps the longest label inside its tab at the largest font sizes. No
+    // adjustsFontSizeToFit: on Android it measured "Track" narrower than it drew, clipping it.
     return (
       <Text
         variant="label"
         numberOfLines={1}
-        adjustsFontSizeToFit
         maxFontSizeMultiplier={TAB_LABEL_MAX_SCALE}
         style={{ color, fontWeight: typography.label.fontWeight }}
       >

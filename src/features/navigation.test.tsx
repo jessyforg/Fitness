@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 
 import { tabScreenOptions } from '../../app/(tabs)/_layout';
 
@@ -32,12 +32,16 @@ describe('tab navigation', () => {
     expect(screen.queryByText(FAKE_STAT)).not.toBeOnTheScreen();
   });
 
-  test('tab labels cap font scaling and shrink to fit instead of clipping', async () => {
+  test('tab labels cap font scaling and do not shrink to fit', async () => {
     await renderRouter(APP_DIR, { initialUrl: '/' });
-    const label = screen.getByText('Insights');
-    expect(label.props.maxFontSizeMultiplier).toBe(1.3);
-    expect(label.props.adjustsFontSizeToFit).toBe(true);
-    expect(label.props.numberOfLines).toBe(1);
+    for (const tab of ['Home', 'Plans', 'Track', 'Insights', 'Profile']) {
+      const label = within(screen.getByRole('button', { name: tab })).getByText(tab);
+      expect(label.props.maxFontSizeMultiplier).toBe(1.3);
+      expect(label.props.numberOfLines).toBe(1);
+      // On Android, adjustsFontSizeToFit measured "Track" narrower than it drew and clipped it
+      // to "Trac". The 1.3x cap already keeps the longest label inside its tab.
+      expect(label.props.adjustsFontSizeToFit).toBeFalsy();
+    }
   });
 
   test('the component gallery redirects home in release builds', async () => {
